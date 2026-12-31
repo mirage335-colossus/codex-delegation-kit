@@ -93,6 +93,8 @@ only the quoted prompt and the **Before** tree without Git history.
 
 **Evaluator only.** Compare behavior at **After**. Run each command as shown.
 Where options are listed separately, run one case per option.
+See [related map tasks](passpanel.md#related-map-tasks) for the earlier
+controls and the final checks across views.
 
 | Task | Before → After | What to check at After |
 |---|---|---|

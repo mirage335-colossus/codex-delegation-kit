@@ -101,6 +101,20 @@ Where options are listed separately, run one case per option.
 | 260 | [`ce9bbd92` → `177c5d52`][diff260] | Run `test_satellite_panel`. In the same list, compare a usable pass, a sensitivity deficit, no path and no fit. Check the reported Doppler uncertainty. Change the radio and reserve and verify that the time or deficit updates. |
 | 261 | [`19735c55` → `ce9bbd92`][diff261] | Run `test_satellite_link`, `test_satellite_transfer`, `test_satellite_simulation` and `test_matrix_wire_vectors`. Compare the RS-44 cases in `docs/validation.md` at equal reserve. Check airtime, loss on each leg, DATA and closure, including cases where the wider spacing wins. Recheck terrestrial plans. |
 
+### Related map tasks
+
+Score each task at its own **After**. For a check across views, use the
+last revision in each sequence.
+
+- **Station positions** [257](#257-finding-the-two-stations-on-the-map) → [286](mapsettings.md#286-where-to-enter-the-station-coordinates) → [237](digipeaters.md#237-share-tunnel-identity-time-and-station-positions).
+  Choose two cities, edit coordinates and switch between Tunnel and Matrix
+  via Screensaver. Check that Legacy receives Self and its radius. Save in
+  Predictions and restart. Only the local station and radius should persist.
+- **Map time** [259](#259-watching-an-accelerated-pass) → [285](mapsettings.md#285-seeing-tomorrows-pass-without-waiting) → [220](recovery.md#220-play-the-satellite-map-timeline-at-the-right-rate).
+  Scrub a simulated pass, preview tomorrow and release the timeline.
+  Compare ordinary 1× playback with an accelerated or paused virtual clock
+  in Matrix, Legacy, Screensaver and Tunnel. Check that tuning stays put.
+
 ### Development stages
 
 These ranges trace the relevant steps in order. Gaps skip other work.

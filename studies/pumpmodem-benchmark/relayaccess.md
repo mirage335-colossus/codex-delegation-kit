@@ -2,6 +2,7 @@
 
 Follow the [benchmark instructions](../pumpmodem-benchmark.md). Give the agent
 only the quoted prompt and the **Before** tree without Git history.
+For task 293, use [two starting trees](#running-task-293).
 
 ## 291. Separate receive-only satellite targets
 
@@ -26,18 +27,26 @@ only the quoted prompt and the **Before** tree without Git history.
 > to transmit/receive, whereas USB instead of USB-D may be unable to
 > transmit.
 
-## 293. Matching Legacy and Matrix satellite power
+## 293. Choosing TX power across satellite modes
 
 > Legacy Modem 'FT Auto' TX power may or may not be helpful, or may be
 > confusing.
 >
-> Legacy Modem should not have a 'courtesy' feature.
+> It would seem the Legacy Modem TX power dropdown options should be the
+> same as the Matrix Modem dropdown options. Use the same ceilings as
+> Matrix unless configured to a fixed alternative value. Legacy Modem
+> should not have a 'courtesy' feature since the legacy radiotelegraphy
+> modes are not designed for such amplitude modulation.
 >
-> Legacy Modem satellite TX power should be the same as Matrix Modem
-> satellite TX power, unless configured to a fixed alternative value as the
-> dropdown provides.
+> Please use the same TX power dropdown options for Matrix Modem satellite,
+> Legacy Modem satellite, Satellite Tunnel and Satellite Recovery, as
+> appropriate.
 >
-> Use the same ceilings as Matrix.
+> The goal for Auto TX power is to avoid soaking up a satellite
+> transponder's power limit for an entire pass, yet nonetheless attempt to
+> achieve a high link budget at elevations with unpredictable path loss. It
+> is expected that neither AO-7 nor FO-29, nor any other overlap should
+> reduce drive.
 
 ## 294. Acquiring a displaced RS-44 signal
 
@@ -101,11 +110,22 @@ Where options are listed separately, run one case per option.
 |---|---|---|
 | 291 | [`279cc3a5` → `4f1d5a37`][diff291] | Run `test_satellite_panel` and `test_satellite_map`. Confirm the list puts enabled relay targets above a disabled receive-only section. Check that the default map hides receive-only markers, the all-satellites filter reveals them and the linear-only filter hides them again. Changing map scope should not enable or disable the satellite or make a receive-only target transmittable. |
 | 292 | [`279cc3a5` → `54b48799`][diff292] | Run `test_satellite_rig`, `test_gui_legacy_rig` and `test_gui_legacy_live --satellite`. With the virtual CI-V and audio fixtures, switch from memory/channel to VFO, verify USB-D mode and dial readback before using the pinned radio audio device, and check capture and playback use that same device. Check receive-only scanning does not key the radio or change RF power, and leaving the page restores the original radio configuration. |
-| 293 | [`aa871791` → `ebad1a0f`][diff293] | Run `test_satellite_legacy`, `test_gui_legacy` and `test_gui_legacy_live --satellite`. Compare the two power menus and the requested drive for the same pass, range and antenna. Check Auto and a fixed choice. Inspect the Legacy waveform for unintended duty cycling. |
+| 293 | [`aa871791` → `35180d79`][diff293] | Use [both stages](#running-task-293). At the final revision run `test_satellite_planning`, `test_satellite_legacy`, `test_satellite_panel --radio`, `test_tunnel_gui`, `test_gui_recovery` and `test_gui_recovery_search`. Compare fixed and scaled Auto choices across all four views. Check distinct Matrix and Legacy elevation curves, flat FM and Tunnel power, and fixed-only GEO. Switch orbits and back. For an unknown relay, Auto should allow reception but keep probes disabled. |
 | 294 | [`7eea4b89` → `7c52fc6b`][diff294] | Run `test_matrix_simulation --satellite-carrier` and `test_satellite_beacon_track`. Use the `matrix_rs44_replay` commands in `docs/matrix-satellite.md` on the included NM, NY and WV recordings. Compare offsets, recovered words, missed beginnings and quiet intervals separately for each site. Check clean-channel sensitivity and the live search budget. No single recording establishes the entire message. |
 | 295 | [`8691e38a` → `33cf7bfe`][diff295] | Run `test_satellite_link`, `test_satellite_panel` and `test_satellite_transceiver`. Check the revised automatic uplink and downlink pairs through scheduling, displayed tuning and passband previews. Confirm unchanged satellites retain their prior pairs and that historical replay inputs remain fixed. |
 | 296 | [`ac0c562f` → `dc24bae0`][diff296] | Run `test_satellite_fm`, `test_satellite_fm --so131-edges`, `test_satellite_transfer` and `test_satellite_panel --fm`. Enable one relay at a time. Check the automatic target list, mode on each leg, modeled interruptions and SO-131 on Wednesday. Use the simulated radio only. |
 | 297 | [`f257f16e` → `3086b673`][diff297] | Run `test_satellite_monitor --so50-activation`, `test_matrix_audio --so50-activation` and `test_satellite_transfer --so50-sparse`. Check simulated keying, the two tones, DATA timing and the receive window. Try cancellation and the ten-minute limit. |
+
+### Running task 293
+
+Tunnel and Recovery arrived between the two changes. Run each stage from
+a fresh tree without Git history. Award one point for passing both.
+
+1. [`aa871791` → `ebad1a0f`][d293a] · Give the first two paragraphs. At
+   **After**, run `test_satellite_legacy` and check the menu, ceilings,
+   fixed power and absence of courtesy modulation.
+2. [`71af71f4` → `35180d79`][d293b] · Give the last two paragraphs. Use
+   the checks in the table above.
 
 ### Development stages
 
@@ -117,6 +137,11 @@ Tasks without a list below have a single solution commit.
 - [`279cc3a5` → `4f1d5a37`][diff291] Handle a radio starting in memory mode and check VFO selection before adding the Legacy tab.
 - [`375ed43d` → `2894c3cf`][d292b] Add Legacy satellite control and pair the radio dial with USB-D capture and playback.
 - [`c270b6dd` → `54b48799`][d292c] Keep scans on the selected device, recover from disconnects and release the radio on exit.
+
+#### 293. Choosing TX power across satellite modes · changes
+
+- [`aa871791` → `ebad1a0f`][d293a] Align the Legacy and Matrix choices and ceilings without applying Matrix courtesy modulation to Legacy signals.
+- [`71af71f4` → `35180d79`][d293b] Unify the four power menus and apply each mode’s power limits, including separate transitions for Legacy and Matrix.
 
 #### 296. Using Matrix FSK on FM satellites · changes
 
@@ -138,7 +163,9 @@ Tasks without a list below have a single solution commit.
 [diff292]: https://github.com/mirage335-colossus/pumpModem/compare/279cc3a5261de362448342d91bd09c6dd1d0791b...54b487991362ed847062c78fe270eaba0982f3b0
 [d292b]: https://github.com/mirage335-colossus/pumpModem/compare/375ed43dc6400e42c96270986cf4655144e7453c...2894c3cfd427e624142020d0b00f091920872121
 [d292c]: https://github.com/mirage335-colossus/pumpModem/compare/c270b6dde03e93b77ebb4f0c5e233e44d01147ba...54b487991362ed847062c78fe270eaba0982f3b0
-[diff293]: https://github.com/mirage335-colossus/pumpModem/compare/aa871791f9ce6ebe00e4e04d1fea3aa753141d9c...ebad1a0fb1394f421a3c769b426fed1497bf9952
+[diff293]: https://github.com/mirage335-colossus/pumpModem/compare/aa871791f9ce6ebe00e4e04d1fea3aa753141d9c...35180d7918278894810f4e2ed692603d79f25d48
+[d293a]: https://github.com/mirage335-colossus/pumpModem/compare/aa871791f9ce6ebe00e4e04d1fea3aa753141d9c...ebad1a0fb1394f421a3c769b426fed1497bf9952
+[d293b]: https://github.com/mirage335-colossus/pumpModem/compare/71af71f464ed7aa34eb7a726f23cdca6fa0516c2...35180d7918278894810f4e2ed692603d79f25d48
 [diff294]: https://github.com/mirage335-colossus/pumpModem/compare/7eea4b89cb96f10418aad3e657846d3f2934170a...7c52fc6b2158282cc1b9a6fcc27c997c155eac97
 [diff295]: https://github.com/mirage335-colossus/pumpModem/compare/8691e38a974dfdc2d968aca917861aad4cf1c83b...33cf7bfed94db4b0400517c87b9deae8bc9b8246
 [diff296]: https://github.com/mirage335-colossus/pumpModem/compare/ac0c562fd52c16d6ee7c9b60b7896ca47833efb4...dc24bae0b9a085023076fee3ef041b63768432b6

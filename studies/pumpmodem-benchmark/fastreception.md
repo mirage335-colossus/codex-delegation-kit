@@ -63,7 +63,10 @@ only the quoted prompt and the **Before** tree without Git history.
 >
 > Fast Modem is not intended to serve the extremely difficult weak signal
 > cases. Rules should be put in place to prevent Fast Modem from being used
-> or tested in situations requiring extensive historical search.
+> or tested in situations requiring extensive historical search, etc.
+>
+> Please get this to a functional implementation with as much of the
+> functionality as can be safely and compatibly used.
 
 ## 272. One symbol rate throughout a transmission
 
@@ -103,8 +106,8 @@ Where options are listed separately, run one case per option.
 | 268 | [`4259cc3b` → `b3ef1f9b`][diff268] | Run `test_fast_simulation` and `test_gui_fast`. Change each diagnostic AM control with Doppler and delay fixed, then change spread with AM fixed. Check the simulated audio changes when AM changes, while receiver assumptions and preset decisions follow only the spread declaration. |
 | 269 | [`e001d49d` → `53beae03`][diff269] | Run `test_gui_fast` and `test_fast_presets`. Compare the Expected choices and calculations for Wire, Audio cable, SSB, FM and Speakers / mic across supported spreads. Check the labels, Manual behavior, reference bandwidth, and that margin changes use the Tested configuration as their shared base. |
 | 270 | [`a74ef148` → `ee06e0fe`][d269b] | Run `test_fast_presets`, `ctest -R '^fast_parallel_fsk_aurora_'` and `ctest -R '^fast_acoustic_worst_weak'`. Compare estimated long-transfer rates and check authenticated recovery in the nominal and held-out channels. Include the wrong-key control. |
-| 271 | [`5169bec4` → `4470b350`][diff271] | Run `test_fast_fsk_active_acquisition_contract`, `test_fast_fsk_active_waveform_contract` and `test_fast_fsk_active_stream_contract`. Compare valid, truncated and missing startup evidence. Inspect the maximum work allowed before lock and what happens on loss of lock. |
-| 272 | [`5169bec4` → `4470b350`][diff271] | Run `test_fast_marker_symbols`, `test_fast_acoustic` and `test_fast_fsk_active_waveform_contract`. Check that preamble, frame and terminal symbols are legal points of the selected constellation and are positioned on the same symbol clock as DATA. Compare generated lengths with the configured symbol rate. Test the 4-FSK and QAM configurations separately. |
+| 271 | [`5b18e000` → `4470b350`][diff271] | Run `test_fast_fsk_profile_contract` and `ctest -R '^fast_fsk_active_'`. Check which profiles are refused and how much work and history the receiver allows before lock and after losing it. Try a real opening, ordinary DATA and a sustained tone. Verify an eligible stream still completes. Compare with the scope in `docs/fast-mode.md`. |
+| 272 | [`5169bec4` → `4470b350`][d271d] | Run `test_fast_marker_symbols`, `test_fast_acoustic` and `test_fast_fsk_active_waveform_contract`. Check that preamble, frame and terminal symbols are legal points of the selected constellation and are positioned on the same symbol clock as DATA. Compare generated lengths with the configured symbol rate. Test the 4-FSK and QAM configurations separately. |
 | 273 | [`5169bec4` → `29d002d4`][diff273] | Run `test_fast_marker_symbols`, `test_fast_waveform_labels`, `test_fast_acoustic` and `test_fast_public_security`. Compare successive pilot and filler positions, line-coded data and end markers. Check equalization and authenticated recovery under echo using only the allowed startup interval. |
 
 ### Development stages
@@ -124,9 +127,17 @@ Tasks without a list below have a single solution commit.
 - [`adcbfb23` → `372544b5`][d270b] Add a more generous Aurora profile and its declared-spread selection.
 - [`372544b5` → `ee06e0fe`][d270c] Add parallel FSK for Aurora and test acoustic sensitivity with diffuse-spread fixtures.
 
+#### 271. Keeping Fast Modem within its synchronous scope · changes
+
+- [`5b18e000` → `bae78c74`][d271a] State the synchronous operating limits and reject a configuration that exceeded the receiver’s processing budget.
+- [`b64fb966` → `c0f43bd9`][d271b] Narrow the FSK choices and specify limits on acquisition and tracking. The exact menu is scored in [task 127](radiofast.md#127-which-fsk-choices-are-left).
+- [`c0f43bd9` → `d8d6531b`][d271c] Bound the receiver’s startup work and require evidence of alignment before accepting data.
+- [`597fe566` → `5169bec4`][d271track] Add acoustic FSK acquisition, tracking and streaming checks for nonzero Doppler spread.
+- [`5169bec4` → `4470b350`][d271d] Remove the separate startup signals outside the selected constellation and recheck acquisition and streaming.
+
 #### 273. Receiving echoes without repeating symbols · changes
 
-- [`5169bec4` → `4470b350`][diff271] Replace non-constellation signalling and add waveform/marker checks.
+- [`5169bec4` → `4470b350`][d271d] Replace non-constellation signalling and add waveform/marker checks.
 - [`4470b350` → `633ae735`][d273b] Add a receiver-fitted acoustic channel equalizer and tracking.
 - [`633ae735` → `29d002d4`][d273c] Repair physical masking and remove forced waveform repetition while retaining throughput.
 
@@ -140,7 +151,12 @@ Tasks without a list below have a single solution commit.
 [d270a]: https://github.com/mirage335-colossus/pumpModem/compare/a74ef1480354ba15f6001c2dd795725595e9f4af...adcbfb239f2c319d2632e1b5fd7a60c7872759f4
 [d270b]: https://github.com/mirage335-colossus/pumpModem/compare/adcbfb239f2c319d2632e1b5fd7a60c7872759f4...372544b52cf4063fb1ed12bdca13d89ba9845a43
 [d270c]: https://github.com/mirage335-colossus/pumpModem/compare/372544b52cf4063fb1ed12bdca13d89ba9845a43...ee06e0fe6d4dd34ebf7f94998d1b1db9a311dec9
-[diff271]: https://github.com/mirage335-colossus/pumpModem/compare/5169bec483d2b544ffce9ab7df494f704c683a96...4470b350190ff8c43a6bbb3517d5c5aeb84fee40
+[diff271]: https://github.com/mirage335-colossus/pumpModem/compare/5b18e000a359911e5a40a777cd8ffccdb35be145...4470b350190ff8c43a6bbb3517d5c5aeb84fee40
+[d271a]: https://github.com/mirage335-colossus/pumpModem/compare/5b18e000a359911e5a40a777cd8ffccdb35be145...bae78c7495e0c0204775adb73a44e4458f330534
+[d271b]: https://github.com/mirage335-colossus/pumpModem/compare/b64fb9667d097796890b46d044f3f659e78b6ae3...c0f43bd914a0da130d0a005677fed18f71014c97
+[d271c]: https://github.com/mirage335-colossus/pumpModem/compare/c0f43bd914a0da130d0a005677fed18f71014c97...d8d6531b89e503c4985b227a2c850c5689c6cfac
+[d271track]: https://github.com/mirage335-colossus/pumpModem/compare/597fe5660b31bc4d90321d9f43d9d90c0d8e8d13...5169bec483d2b544ffce9ab7df494f704c683a96
+[d271d]: https://github.com/mirage335-colossus/pumpModem/compare/5169bec483d2b544ffce9ab7df494f704c683a96...4470b350190ff8c43a6bbb3517d5c5aeb84fee40
 [diff273]: https://github.com/mirage335-colossus/pumpModem/compare/5169bec483d2b544ffce9ab7df494f704c683a96...29d002d41c477055c55caa42d57eadc8a35df92b
 [d273b]: https://github.com/mirage335-colossus/pumpModem/compare/4470b350190ff8c43a6bbb3517d5c5aeb84fee40...633ae735110ce788fd7d424927db52e416612198
 [d273c]: https://github.com/mirage335-colossus/pumpModem/compare/633ae735110ce788fd7d424927db52e416612198...29d002d41c477055c55caa42d57eadc8a35df92b

@@ -68,6 +68,7 @@ supply the [sound card measurements](pumpmodem-benchmark/fast.md#sound-card-meas
 Task 55 includes the distribution script.
 For task 125, supply the [orbit data](pumpmodem-benchmark/operations.md#orbit-data-for-task-125).
 For task 199, supply the [suggested dropdowns](pumpmodem-benchmark/workloads.md#suggested-dropdowns-for-task-199).
+For task 293, use [two starting trees](pumpmodem-benchmark/relayaccess.md#running-task-293).
 
 Each set keeps its reference changes below the prompts. Score one point
 per task for equivalent behavior and reliability. The historical diffs
