@@ -6,6 +6,8 @@ without later Git history. Ask for implementation and testing offline in
 native C++. Keep headings and [reference changes](#reference-changes) with
 the evaluator. Task 2 already includes its recordings. For task 5, attach
 the [two audio files](#5-hand-sent-morse) and their credits separately.
+For task 13, attach the [station records](#13-station-reports). For task 14,
+attach the [orbit archives](#14-satellite-tunnel-forecasts).
 
 ## 1. Missing the beginning of a transmission
 
@@ -113,12 +115,66 @@ the [two audio files](#5-hand-sent-morse) and their credits separately.
 > for Virtual transceivers. This should help users practice being ready for this
 > situation and maintaining quick offset fine tuning skill.
 
+## 10. Live duplex audio
+
+> Please implement Live duplex audio for Matrix Modem.
+
+## 11. Losing individual hops
+
+> Please improve the tolerance for random FHSS hop obstruction.
+
+## 12. A local frequency reference
+
+> Please add and implement a checkbox to use the strongest 10MHz tone as a
+> reference from a GPS DO or an atomic clock, and to use that to the greatest
+> extent possible to improve the usefulness of the other measurements.
+>
+> It may be possible to use the same 10MHz reference to measure baseband and
+> shift oscillator accuracy separately.
+>
+> It is important to not waste much time attempting to calibrate beyond a
+> point of diminishing returns.
+
+## 13. Community GNSS
+
+> Please add GNSS subtab using accumulated FT8/FT4 to estimate position.
+> A button should allow making this the user's position on the satellite maps,
+> etc.
+>
+> With a checkbox enabled, it should be possible to write and rewrite, but
+> never read, `~/GNSS-community` with very approximate GPS coordinates and time.
+>
+> If previously identified FT8/FT4 frequencies are all collectively shifting,
+> this may provide a doppler measurement, providing a direction vector to add
+> to the file.
+>
+> The catalog of known FT8/FT4 callsigns and QTH should only be used to
+> reject wildly disagreeing FT8/FT4.
+
+## 14. Older satellite predictions
+
+> Longer predictions lifespan for SONATE-2 would be useful. Please
+> comprehensively implement improvements.
+>
+> All Satellite Tunnel satellites should use the longer predictions lifespan
+> capability.
+
+## 15. A short acoustic transmission
+
+> Speakers / mic - short, Acoustic worst 0.5Hz 35ms spread, 10dB SNR...
+> can this be made to complete such a transmission as 'the quick brown fox
+> jumps over the lazy dog Lorem ipsum dolor sit amet, consectetur adipiscing
+> elit, sed do eiusmod tempor' in 10 seconds?
+>
+> That would be a very helpful convenient default.
+
 ## Reference changes
 
 **Evaluator only.** Compare the result with the complete **After** revision,
-including the later corrections. Run each test option separately. Award one
-point per task for equivalent behavior and reliability. The implementation
-can differ from the historical one.
+including the later corrections. Run each command as shown. Where options
+are listed separately, run one case per option. Award one point per task for
+equivalent behavior and reliability. The implementation can differ from the
+historical one.
 
 | Task | Before → After | What to check at After |
 |---|---|---|
@@ -131,11 +187,17 @@ can differ from the historical one.
 | 7 | [`13775e38` → `1f439872`][diff7] | `test_matrix_simulation --fhss` matches serial scores and coverage with under half the projected cells. Noise gives no DATA. Word 173 arrives at the correct address, then quiet. Also check the [live queue](#7-queue-overflow). |
 | 8 | [`7246de1b` → `afeff7b1`][diff8] | `test_gui_recovery_discovery`, `test_gui_recovery_map`, `test_gui_recovery_store` and `test_gui_recovery_search --save-unknown`. Both modes predict the next simulated peak within 10 s. Ground-track error stays below 100 km at 24 points. Reopen the saved forecast and verify `SIM UNKNOWN` on export. |
 | 9 | [`e6ee8844` → `52fa4146`][diff9] | `test_satellite_scale` and `test_satellite_transceiver`. On RS-44 the downlink snaps on press, a drag across regions preserves 200 Hz, and double-click restores Auto. Linux `test_virtual_satellite` and `test_virtual_scene` check the shared error and its bounds. |
+| 10 | [`d6ee3c2e` → `563073e8`][diff10] | `test_gui_matrix_duplex`. Decode a peer during playback. Keep the same capture running through a failed output open, cancellation and normal completion. Ordinary Live stays half-duplex. |
+| 11 | [`4918552f` → `004307df`][diff11] | `test_matrix_simulation --fhss`. Recover ordered words through muted and noisy hops and close on quiet. Reject noise and wrong keys. In the separate [paired replay][hops] at 30% obstruction, complete messages rose from 14/66 to 57/66. |
+| 12 | [`4b26b69a` → `76e2b5b9`][diff12] | `test_legacy_time_carrier`, `test_gui_legacy_clock` and `test_gui_legacy_live --reference-scan`. A short sweep recovers +0.12 ppm shift and −6 ppm sample error on Apply. A pure tone supplies no time. Skip a missing reference without keying the radio. |
+| 13 | [`83629fda` → `2b5a9b13`][diff13] | `test_gui_legacy_live` with `--gnss-scan` and `--gnss-park`, plus `test_gui_legacy_ft_motion` and `test_gui_legacy_ft_catalog`. Apply the simulated region to both maps. Check opt-in export, clock drift, conflicting reports and missing evidence. |
+| 14 | [`822a5015` → `ced2d2a5`][diff14] | `test_tunnel_offline` and `test_tunnel_sonate_live`. Score ISS and SONATE-2 plans against later orbital elements. In the September–December replay, 7 of 17 complete day-ten SONATE-2 windows agreed throughout. Check the adverse pass separately. |
+| 15 | [`539624b5` → `27807d25`][diff15] | `test_fast_acoustic_moving_ofdm --acoustic-worst-weak --seed 20261206 --example-message`. Recover all 122 bytes and verify the terminal in all three modes. The [10 dB trial][airtime] used 9.899 s of active audio. Reception completed about 10.09 s after transmission began. |
 
 ### Inputs and development stages
 
 These ranges trace the relevant steps in order. Gaps skip other work.
-Tasks 2, 3, 4 and 7 each have a single solution commit.
+Tasks 2, 3, 4, 7, 10, 11 and 12 each have a single solution commit.
 
 #### 1. Late acquisition
 
@@ -188,6 +250,35 @@ the modeled limit and ±170 Hz.
 - [`e6ee8844` → `06f18be4`][d9a] Tune downlink at the top and uplink at the bottom by drag or wheel. Check snapping, reset, the brief readout and the Matrix search range in Legacy.
 - [`06f18be4` → `52fa4146`][d9b] Anchor the downlink on the initial middle press and preserve the split throughout the gesture, including on inverting relays.
 
+#### 13. Station reports
+
+Supply only the [station records][stations] as additional input. Each row
+contains a packed FT callsign, a one-based grid number and UTC days since
+1970. The estimates are approximate. The tests use simulated traffic.
+
+- [`83629fda` → `80d5cef2`][d13a] Estimate a region and slot time. Export only with consent. Clearing received signals clears both estimates.
+- [`80d5cef2` → `afaa9dff`][d13b] Measure drift while parked and withhold a direction when drift can explain the shift.
+- [`afaa9dff` → `7b3ac95e`][d13c] Compare received locations with historical reports.
+- [`7b3ac95e` → `2b5a9b13`][d13d] Retain a plausible live estimate when the catalog is sparse or only slightly disagrees.
+
+#### 14. Satellite Tunnel forecasts
+
+Supply `sonate-aging.tle` and `sonate-winter.tle` from the [orbit archives][orbits].
+The ISS archive is already in **Before**. Give the planner only the earlier
+elements in each pair. Agreement does not establish delivery.
+
+- [`822a5015` → `fd2ce596`][d14a] Extend SONATE-2 planning and replay stale forecasts.
+- [`fd2ce596` → `cca4ab66`][d14b] Cover both ISS bands. At day 14, 43 of 69 VHF FM-D plans agreed with later elements. Auto offered none on either band.
+- [`cca4ab66` → `7205904a`][d14c] Show the age and timing allowance and recheck the received fields at pass end.
+- [`fc2b70e3` → `2ca923e7`][d14d] Require a complete window for a new Auto page and check the final positions before closing.
+- [`2ca923e7` → `ced2d2a5`][d14e] On Linux, run `DATAPUMP_TEST_TUNNEL_AGED=1 ./test_virtual_tunnel`. Auto skips the adverse pass. Explicit Page receives some positions without delivering a message.
+
+#### 15. Short acoustic messages
+
+- [`539624b5` → `5c03aeae`][d15a] Shorten the 22 dB transmission. The 10 dB case still needs the longer schedule.
+- [`3fb5806b` → `17d94a0a`][d15b] Bring the 10 dB example under ten seconds of active audio with 40% of the band missing.
+- [`17d94a0a` → `27807d25`][d15c] Recover the two missed 128-path cases and retain clean reception. Run CTest cases `fast_acoustic_worst_dense_lower`, `fast_acoustic_worst_dense_center` and `fast_acoustic_worst_clean_signed_terminal`.
+
 [diff1]: https://github.com/mirage335-colossus/pumpModem/compare/1400f6e5047db3eec7bf23095d9337917564a180...50d07fb929076add0dcac44124d1915f031cd666
 [d1a]: https://github.com/mirage335-colossus/pumpModem/compare/1400f6e5047db3eec7bf23095d9337917564a180...1a227cc9ae142bbd01e3efa00f91e625400e1595
 [d1b]: https://github.com/mirage335-colossus/pumpModem/compare/366989eeee04febba10f6589fa7f789eb6e7200e...6a27b95adb27829d97bc712540b196609a0d7eb3
@@ -214,5 +305,27 @@ the modeled limit and ±170 Hz.
 [diff9]: https://github.com/mirage335-colossus/pumpModem/compare/e6ee88443f9d1fb1b7ced7bfda5cb29812524c89...52fa4146343d36b922dd8bf665402b8fb7494c6a
 [d9a]: https://github.com/mirage335-colossus/pumpModem/compare/e6ee88443f9d1fb1b7ced7bfda5cb29812524c89...06f18be42f5348e7c84987ba51a6b2dfd734d0a1
 [d9b]: https://github.com/mirage335-colossus/pumpModem/compare/06f18be42f5348e7c84987ba51a6b2dfd734d0a1...52fa4146343d36b922dd8bf665402b8fb7494c6a
+[diff10]: https://github.com/mirage335-colossus/pumpModem/compare/d6ee3c2ed43c254cf7f3bf1b2105043c0b38dd09...563073e87ee7fb47aa35d8e8ea5a071052942721
+[diff11]: https://github.com/mirage335-colossus/pumpModem/compare/4918552f6adb4239eb5e094d8f80d8daef46f609...004307dfa402acceb542539a917803244d2c904f
+[diff12]: https://github.com/mirage335-colossus/pumpModem/compare/4b26b69a70ebd8625b840f936d98eeac05f87faa...76e2b5b9881da613d45840beea7b26bb9490fbe9
+[diff13]: https://github.com/mirage335-colossus/pumpModem/compare/83629fda084b29d00ff9ef09d8647a42434fc56c...2b5a9b138af4ba7e9a1450747fc5b37c2cd92a8e
+[d13a]: https://github.com/mirage335-colossus/pumpModem/compare/83629fda084b29d00ff9ef09d8647a42434fc56c...80d5cef2ec781a90a96dd12697c709880f0b1b17
+[d13b]: https://github.com/mirage335-colossus/pumpModem/compare/80d5cef2ec781a90a96dd12697c709880f0b1b17...afaa9dff3920ee6db1407e027fdfba1da4f2a67f
+[d13c]: https://github.com/mirage335-colossus/pumpModem/compare/afaa9dff3920ee6db1407e027fdfba1da4f2a67f...7b3ac95ee2357e7a5680bdcd478f68150142783f
+[d13d]: https://github.com/mirage335-colossus/pumpModem/compare/7b3ac95ee2357e7a5680bdcd478f68150142783f...2b5a9b138af4ba7e9a1450747fc5b37c2cd92a8e
+[diff14]: https://github.com/mirage335-colossus/pumpModem/compare/822a5015dfc71678fa1a7936073fc9e1a843ab55...ced2d2a5b7d73037d18eabe0ff9ed2b868ed838e
+[d14a]: https://github.com/mirage335-colossus/pumpModem/compare/822a5015dfc71678fa1a7936073fc9e1a843ab55...fd2ce596c9caefdda11b203e5ed1db1426d9fc4d
+[d14b]: https://github.com/mirage335-colossus/pumpModem/compare/fd2ce596c9caefdda11b203e5ed1db1426d9fc4d...cca4ab66bd1796b778b99e97ee53c1898e764ff3
+[d14c]: https://github.com/mirage335-colossus/pumpModem/compare/cca4ab66bd1796b778b99e97ee53c1898e764ff3...7205904a01fbbecc23d7b70461a346f42eb65300
+[d14d]: https://github.com/mirage335-colossus/pumpModem/compare/fc2b70e3d5d682a938bf9ab370e0cb5978eec15a...2ca923e7591f83dfaa25edabfa54df061f4ad5e4
+[d14e]: https://github.com/mirage335-colossus/pumpModem/compare/2ca923e7591f83dfaa25edabfa54df061f4ad5e4...ced2d2a5b7d73037d18eabe0ff9ed2b868ed838e
+[diff15]: https://github.com/mirage335-colossus/pumpModem/compare/539624b591aea7de7fa70f18d40dc4c0f184ddb1...27807d252b9f69afa96e979043a26a31937b98d2
+[d15a]: https://github.com/mirage335-colossus/pumpModem/compare/539624b591aea7de7fa70f18d40dc4c0f184ddb1...5c03aeaec3e9d9f0d59cff1f107ed44a98216cf3
+[d15b]: https://github.com/mirage335-colossus/pumpModem/compare/3fb5806b9fca1b75f3c898b62edff2d3ba969847...17d94a0a3509909b68bae940748ef1d197583b4e
+[d15c]: https://github.com/mirage335-colossus/pumpModem/compare/17d94a0a3509909b68bae940748ef1d197583b4e...27807d252b9f69afa96e979043a26a31937b98d2
+[hops]: https://github.com/mirage335-colossus/pumpModem/blob/004307dfa402acceb542539a917803244d2c904f/docs/matrix-modem.md#paired-fhss-obstruction-replays
+[stations]: https://github.com/mirage335-colossus/pumpModem/blob/7b3ac95ee2357e7a5680bdcd478f68150142783f/src/gui/legacy/ft_catalog_data.inc
+[orbits]: https://github.com/mirage335-colossus/pumpModem/tree/fd2ce596c9caefdda11b203e5ed1db1426d9fc4d/_ref/satellite/Astra-6.3/measurements
+[airtime]: https://github.com/mirage335-colossus/pumpModem/blob/27807d252b9f69afa96e979043a26a31937b98d2/docs/validation.md#acoustic-worst-at-10-db-generous
 [clips]: https://github.com/mirage335-colossus/pumpModem/tree/0655e57be474c56719330b36702c24ed795a77c6/tests/fixtures/legacy
 [queue]: https://github.com/mirage335-colossus/pumpModem/blob/1f43987228fdd4345346b2647b76a3109fcbae3a/docs/matrix-modem.md#matrix-rf-hopping
