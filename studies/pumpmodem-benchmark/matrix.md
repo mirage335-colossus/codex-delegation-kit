@@ -48,8 +48,13 @@ only the quoted prompt and the **Before** tree without Git history.
 > specifically and exclusively for Sub9kHz use. Sub9 Best, Sub9 Moderate. The
 > 'None' spread declaration is also valid for Sub9kHz.
 >
-> Carrier frequency 8125.00. TX power 50mW. Loss 109dB Night, 117dB Day. Noise
-> -89dBm/Hz Night, -94dBm/Hz Day.
+> Carrier frequency should be editable. The only dropdown options should be
+> Auto and Sub9kHz 8125.00 through 8125.95 Hz in 0.05 Hz increments.
+> Carrier frequency includes the shift frequency, which in the Sub9kHz case
+> is usually 0Hz.
+>
+> TX power 50mW. Loss 109dB Night, 117dB Day. Noise -89dBm/Hz Night,
+> -94dBm/Hz Day.
 >
 > Substantial SNR margins beyond what is requested are shown in the GUI. This
 > suggests the automatic configuration may be able to transmit messages more
@@ -108,7 +113,8 @@ only the quoted prompt and the **Before** tree without Git history.
 > Regarding Matrix Modem FHSS...
 >
 > Very little transmission per dwell seems to actually happen, with longer
-> dwells.
+> dwells. With a 4-second dwell and more data queued, keep the 4-second hop
+> cadence and send successive words on that frequency.
 >
 > Unnecessary shift oscillator retunes during a hop could break phase
 > continuity more than necessary, possibly reducing receiver sensitivity more
@@ -141,12 +147,12 @@ Where options are listed separately, run one case per option.
 | 28 | [`19b06bed` → `52df8962`][diff28] | `test_gui_matrix` and `test_matrix_simulation`. Check the measured waveform against the ideal cycles. Equal excursions on weak and strong tones differ in brightness. Zooming past the strongest tone or adding one large sample must leave that comparison intact. |
 | 29 | [`e6fb5d9d` → `373ba156`][diff29] | `test_matrix_simulation` and `test_gui_matrix`. Exercise the declared oscillator environments and a restart during DATA. Recover one word across opposite frequency offsets. A lone fragment must not supply the missing evidence. |
 | 30 | [`373ba156` → `4982482a`][diff30] | `test_gui_matrix` and `test_matrix_simulation --sub9`. Compare logged energy loss with the available margin. Vary the position and duration of a single interruption per word. Check repeated tone visits, successful decoding and quiet closure. |
-| 31 | [`50756929` → `c82444fd`][diff31] | `test_gui_matrix --sub9` and `test_matrix_simulation --sub9`. Check the 8.125 kHz presets, allowed spreads and infeasible links. Compare automatic and long holds at 50 mW. Verify acquisition on the actual carrier and completion after quiet. |
+| 31 | [`50756929` → `c82444fd`][diff31] | `test_gui_matrix --sub9` and `test_matrix_simulation --sub9`. Check Auto and all 20 presets. Type 8.125175 kHz with a 100 Hz shift and verify 8025.175 Hz audio. Check spreads, infeasible links, Auto versus long holds at 50 mW, acquisition and quiet closure. |
 | 32 | [`63ce2088` → `befe360e`][diff32] | `test_matrix_simulation --sub9`. Replay the reported seed with unknown start time. Recover the word and one quiet closure. Include the clipped Moderate case and reject noise, a carrier alone and a wrong key. |
 | 33 | [`4982482a` → `f5b6f5a7`][diff33] | `test_gui_matrix --sub9-suites`. Continue past the first round with fresh inputs. Preserve failures, omit successes and keep settings fixed until cancellation. Cancel restores the controls without adding a spurious failure. |
 | 34 | [`be250751` → `5ffe0f82`][diff34] | `test_matrix_audio --eme-wide` and `test_gui_matrix` with `--eme-lead-in`, `--eme-auto-tuning` and `--eme-suite`. Recover both ±5.75 kHz edges. Mask the first sweep. Keep partial lead-in separate from the exact payload and score both quiet intervals. |
 | 35 | [`e7cbb8b0` → `f8804f3c`][diff35] | `test_gui_matrix` and `test_matrix_simulation`. Try the 2,564 ms Earth–Moon–Earth path and independent audio uncertainty. Confirm the guided search still recovers the message and retains the declared oscillator tolerances. Check custom values and reset. |
-| 36 | [`e8722fa9` → `13775e38`][diff36] | `test_matrix_simulation --fhss`, `test_matrix_audio` and `test_gui_matrix`. Confirm the 40 s case reports 39.88 s active, with 1,245 words per 32 dwells. Check phase and guard intervals in the samples and recover ordered data across boundaries. |
+| 36 | [`e8722fa9` → `13775e38`][diff36] | `test_matrix_simulation --fhss`, `test_matrix_audio` and `test_gui_matrix`. Check 15 words across four 4 s dwells without retuning inside a dwell. The 40 s case reports 39.88 s active and 1,245 words per 32 dwells. Verify phase, guards and word order. |
 | 37 | [`cce79ccb` → `ad6fd42c`][diff37] | `test_matrix_simulation --fhss` and `test_matrix_wire_vectors`. Check both signs of the oscillator error at the actual hop frequencies and a phase change at retune. Keep the transmitted data and receiver schedule aligned. |
 | 38 | [`ad6fd42c` → `4918552f`][diff38] | `test_matrix_simulation --fhss`. Compare identical samples with and without tracking. Recover the weak second word, 173, and close on quiet. Prior history must leave an ordinary strong decision unchanged and produce no data with a wrong key. |
 

@@ -7,8 +7,12 @@ native Linux application for these tasks.
 ## 58. Sharing a virtual radio channel
 
 > Virtual (host), Virtual (guest), as transceiver row alternatives to Manual
-> and IC-7100, may be useful. It is desirable to connect multiple Data Pump
-> instances, without network services, etc.
+> and IC-7100, may be useful. The instances should be separate processes,
+> equivalent to running the same executable, without network services, etc.
+>
+> Each instance would effectively have their own simplex radio, but if tuned
+> to the same frequency, would share their transmissions with all the other
+> radios through the host instance.
 >
 > The time acceleration dropdown may be best just kept synchronized to all
 > instances. Time is something everything everywhere shares after all.
@@ -62,7 +66,7 @@ Where options are listed separately, run one case per option.
 
 | Task | Before → After | What to check at After |
 |---|---|---|
-| 58 | [`40a5c22b` → `2ca923e7`][diff58] | Linux `test_virtual_operating`, `test_virtual_transport` and `test_virtual_scene`. Decode a guest’s FT8 at a 500 Hz offset. Admit a second listener during playback without rewinding or interrupting the first. Check shared time, independent tuning and guest shutdown. |
+| 58 | [`40a5c22b` → `2ca923e7`][diff58] | Linux `test_virtual_operating`, `test_virtual_transport` and `test_virtual_scene`. Decode FT8 from a separate guest process at a 500 Hz offset. Admit a second listener without interrupting playback. Check simplex operation, shared time, independent tuning and guest shutdown. |
 | 59 | [`40a5c22b` → `e6ee8844`][diff59] | Linux `test_virtual_recording`, `test_virtual_archive`, `test_virtual_replay` and `test_virtual_gui`. Use a writable, empty directory for the replay executable. Check consent, cancellation and lossless append. Retune across a preset, decode archived FT8 and pick same-band noise away from it. |
 | 60 | [`200e46d5` → `7205904a`][diff60] | Linux `test_virtual_pass` and `test_virtual_operating`. Pick the earliest enabled rise, skip again, and try a continuously visible satellite. Guests cannot move the clock. Returning to 1× keeps the shifted time. Reset restores system UTC. |
 | 61 | [`fc2b70e3` → `ced2d2a5`][diff61] | Linux `test_virtual_gui`, `test_virtual_operating` and `test_virtual_tunnel`. Distinguish missed positions from local reception decisions. Include CPU/GPU assignments. Exclude message text, callsigns, exact sites, dials and absolute time. Leave virtual mode and check that history and pending copies expire. |

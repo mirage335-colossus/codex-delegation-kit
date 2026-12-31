@@ -23,8 +23,12 @@ only the quoted prompt and the **Before** tree without Git history.
 
 > I thought Matrix Modem was designed to cope with interruption...
 >
-> Regarding TO-108, RS-44, AO-73, JO-97, etc, please implement improvements.
-> The specific needs of every satellite should be accommodated.
+> TO-108 seems to be approximately 2 seconds on, 5 seconds off. An entire
+> word could be missed. Would the receiver also mistake the interruption
+> for the end of the message?
+>
+> Please implement improvements. The specific needs of every satellite
+> should be accommodated, RS-44, AO-73, JO-97, etc.
 
 ## 50. Keeping time between passes
 
@@ -128,7 +132,7 @@ Where options are listed separately, run one case per option.
 |---|---|---|
 | 47 | [`fcc34e72` → `7246de1b`][diff47] | `test_gui_recovery_cold_channel` and `test_gui_recovery_cold` with `44881`, `44909` and `43803`. Keep the simulated orbit hidden. Validate on later observations, predict a peak within 120 seconds and leave live predictions untouched. |
 | 48 | [`84ae9d15` → `6d8cf54b`][diff48] | `test_satellite_link` and `test_satellite_beacon_track`. Check the acquisition windows for RS-44 and AO-73, including stale predictions. Change satellites, interrupt tracking and restart. Earlier corrections must not move an unrelated downlink. |
-| 49 | [`029eaecc` → `61b0dcbf`][diff49] | `test_satellite_interruptions`. Recover complete ordered messages through TO-108’s two seconds on, five off, RS-44 fades and a frequency step. Check a scheduled pass. A fully erased transmission yields neither DATA nor completion. |
+| 49 | [`029eaecc` → `61b0dcbf`][diff49] | `test_satellite_interruptions`. Try three starting phases of TO-108’s cycle and a scheduled pass. Recover both words in order and close once. Check RS-44 fades, an AO-73 dropout and a JO-97 frequency step. A full blackout yields neither DATA nor completion. |
 | 50 | [`884dc512` → `d2473260`][diff50] | `test_satellite_clock` and `test_satellite_clock_evidence`. Follow drift in both directions across passes. Reject ambiguous slot counts. Clear a pending estimate and check that old buffered observations cannot reinstate it. Verify new evidence can qualify again. |
 | 51 | [`25f0592d` → `ca773eb7`][diff51] | `test_compression_short`, `test_matrix_wire_vectors`, `test_tunnel_stream` and `test_tunnel_sensitivity` with `--nano-page` and `--short-page`. Compare [interrupted streams][streams] at equal airtime. Check both reserved entries and unchanged raw Matrix words. Use matching builds for text. |
 | 52 | [`ca773eb7` → `6b6776ab`][diff52] | `test_tunnel_sonate` and `test_tunnel_sonate --survey`. Compare actual page delivery with time above the horizon. In the reference week, a 50× page needed 267.2 s, roughly 11° peak above a clear 5° horizon or 25° with a 10° mask. |
