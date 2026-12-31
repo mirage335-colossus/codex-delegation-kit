@@ -48,6 +48,25 @@
 | 284–290 | [Satellite maps and shared predictions](pumpmodem-benchmark/mapsettings.md) | Waiting for a pass, sunlight, coordinates, scanning between contacts |
 | 291–297 | [Operating radios and satellite repeaters](pumpmodem-benchmark/relayaccess.md) | IC-7100 audio, Legacy power, RS-44 reception, FM repeater access |
 | 298–301 | [Virtual radio recordings and propagation](pumpmodem-benchmark/virtualaudio.md) | Lossless replay, signal margins, pass fading, terrestrial spread |
+| 302–307 | [Missed replies and recovered passes](pumpmodem-benchmark/passreceipts.md) | AO-73 interruptions, SONATE-2 replay and planning, orbit export |
+| 308–312 | [Monitoring and shared radio controls](pumpmodem-benchmark/stationmonitor.md) | Off-channel chat, a second window, radio settings, scheduled tuning |
+| 313–316 | [Satellite maps and messages](pumpmodem-benchmark/sitesandspots.md) | GEO coverage, shared locations, AO-7 in shadow, files and drafts |
+| 317–322 | [The portable application and its controls](pumpmodem-benchmark/portablegui.md) | Native GUI, two toolkits, offline releases, QR, CQ, transmit keys |
+| 323–327 | [Short messages and reception in progress](pumpmodem-benchmark/earlysignals.md) | A few bits, provisional text, simultaneous edits, loopback plots |
+| 328–333 | [Matrix reception and interference](pumpmodem-benchmark/matrixobservations.md) | Transmit preview, replay, live history, GPSDO, strong interference |
+| 334–337 | [Audio startup and Robust Modem settings](pumpmodem-benchmark/receiverdefaults.md) | Default audio, automatic calibration, Symbol Burst, HF presets |
+| 338–340 | [Bit streams and missed symbols](pumpmodem-benchmark/messageboundaries.md) | Finding byte boundaries, missing symbols, short text |
+| 341–345 | [The signal browser and desktop controls](pumpmodem-benchmark/consoledrafts.md) | Duplicate messages, full-window QR, live bits, loading link settings |
+| 346–349 | [Pass duration and competing signals](pumpmodem-benchmark/passlimits.md) | Five quiet slots, short messages in fades, test runs, ground interference |
+
+### Historical prompts
+
+The opening prompts for tasks **317–327, 334 and 338–345** are historical
+reconstructions. They draw on pumpModem’s [original specification](https://github.com/mirage335-colossus/pumpModem/blob/ae06e105bfa4d7f46e8d6dda9fa4c67ae415727b/docs/original-specification.md)
+and September 2026 commit descriptions. Report these 20 tasks separately
+when comparing results on remixed user requests.
+
+### Running a task
 
 For each run, give the agent just the quoted prompt and a copy of
 [pumpModem](https://github.com/mirage335-colossus/pumpModem) at **Before**,
@@ -57,7 +76,8 @@ revision. Robust Modem tasks use the historical version before its retirement.
 Use disposable test keys and local hardware. For tasks 175–179, 207,
 241–245 and 250, use fake providers and temporary storage. Keep all cloud
 operations simulated and use no real credentials. Use the historical
-Python tools for task 248 and Linux for the virtual radio tests in 298–301.
+Python tools for task 248 and Linux for the virtual radio tests in 298–305
+and 316, the simulated live scheduler in 312 and the audio stubs in 334.
 Keep headings and [reference changes](#reference-changes) with
 the evaluator. Task 2 already includes its recordings. For task 5, attach
 the [two audio files](#5-hand-sent-morse) and their credits separately.
@@ -68,7 +88,16 @@ supply the [sound card measurements](pumpmodem-benchmark/fast.md#sound-card-meas
 Task 55 includes the distribution script.
 For task 125, supply the [orbit data](pumpmodem-benchmark/operations.md#orbit-data-for-task-125).
 For task 199, supply the [suggested dropdowns](pumpmodem-benchmark/workloads.md#suggested-dropdowns-for-task-199).
-For task 293, use [two starting trees](pumpmodem-benchmark/relayaccess.md#running-task-293).
+For tasks 317 and 318, supply the [offline GUI dependencies](pumpmodem-benchmark/portablegui.md#offline-dependencies-for-tasks-317-and-318).
+
+**Use separate starting trees** for [293](pumpmodem-benchmark/relayaccess.md#running-task-293),
+[310](pumpmodem-benchmark/stationmonitor.md#310-one-shared-transceiver-row),
+[314 and 316](pumpmodem-benchmark/sitesandspots.md#reference-changes),
+[320](pumpmodem-benchmark/portablegui.md#320-dimming-the-qr-code-across-consoles)
+and [342](pumpmodem-benchmark/consoledrafts.md#342-presenting-the-qr-code-at-full-window-size).
+These features reached other modems later. For each start, give only the
+indicated paragraphs and a fresh copy of that start’s **Before** tree.
+Use the listed ranges as checkpoints. Award one point for passing all starts.
 
 Each set keeps its reference changes below the prompts. Score one point
 per task for equivalent behavior and reliability. The historical diffs
