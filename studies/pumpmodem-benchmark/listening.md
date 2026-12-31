@@ -8,16 +8,34 @@ only the quoted prompt and the **Before** tree without Git history.
 > Please diligently implement. Intuitive usability is important.
 >
 > SQIsign-I--v3.0_2026 for Legacy Modem. Amateur Radio Callsign (MANDATORY
-> for Legacy Modem signatures). Generate Legacy private/public keyfile,
-> nothing to do with the keyfiles used by other modems. Transmit signed
-> public key button. Received signed keys may not override existing keys
-> without permission and must not override any key with a private key.
+> for Legacy Modem signatures). Generate Legacy private/public keyfiles
+> ending in `CALLSIGN-YYYY-MM-DD.SQIsign-I--v3.0_2026.key` and
+> `CALLSIGN-YYYY-MM-DD.SQIsign-I--v3.0_2026.pub`, nothing to do with the
+> keyfiles used by other modems. If there is one private key, the user's
+> callsign should be inferred from that short filename.
 >
-> Signed messages should be readable plaintext.
+> Transmit signed public key button. Signature checkbox. 'Transmit Signed
+> Selected Public Keys' and 'Receive Signed Public Keys'. Signed messages
+> should be readable plaintext. An uneditable text box should show the type
+> of authentication cipher used if a public key is loaded.
 >
-> For the web of trust, there should be a tab. A scrollable list, 'Check
-> all', 'Uncheck all', 'Filter', and an editable filter bar. A '!NOT Filter'
-> checkbox and 'Quarantine all' button should be available.
+> Received signed keys may not override existing keys without permission
+> and must not override any key with a private key.
+>
+> For the web of trust, there should be a tab. A scrollable list of all
+> public key files, 'Check all', 'Uncheck all'. By default, the editable
+> filter bar field should have `party-*`, greyed out, with the 'Filter'
+> checkbox unchecked.
+>
+> A '!NOT Filter' checkbox and 'Quarantine all' button should be available
+> to quarantine all public keyfiles which do not have private keys and which
+> match the corresponding filter.
+>
+> Hovering over an authenticated message in chat or on the waterfall should
+> show the public key short filename, copyable to clipboard. A 'quarantine
+> public key' button should move that public key and all keys accepted
+> through the web of trust exclusively by signature from that public key,
+> to a '.quarantine' subdirectory.
 
 ## 158. Two open copies of Data Pump
 
@@ -75,7 +93,7 @@ Where options are listed separately, run one case per option.
 
 | Task | Before → After | What to check at After |
 |---|---|---|
-| 157 | [`743b3eb6` → `0e354eeb`][diff157] | Run `test_gui_legacy_keys` and `test_legacy_auth` with temporary stores. Check callsign inference, approval of incoming keys, signed plaintext and replay rejection. Exercise endorsements through distinct roots, a duplicate endorsement, inverted filtering and quarantine. Protect identities with private keys. |
+| 157 | [`743b3eb6` → `0e354eeb`][diff157] | Run `test_gui_legacy_keys` and `test_legacy_auth` with temporary stores. Check callsign inference, signed plaintext, approval, replay and duplicate endorsements. Preserve selections across filtering and inversion. Test individual and bulk quarantine. Spare private identities and their aliases. Keep independently trusted keys, then remove the last trusted root and check that dependent keys move too. |
 | 158 | [`0e354eeb` → `f9162e48`][diff158] | Run `test_gui_legacy_keys` and `test_legacy_auth` with temporary stores. Try a partial copy, completion, a message immediately after an endorsement and external quarantine. Preserve checked rows and manual callsigns. Also verify inferred callsigns follow directory changes. |
 | 159 | [`44a1a60d` → `95da73ec`][diff159] | Run `test_legacy_lf_time` and `test_gui_legacy_clock`. Use the fake setter. Check the signed correction, Hold, Release and confirmation. Try an older observation during a pending request, a denied adjustment, a retune and ended input. Never set the host clock. |
 | 160 | [`85c81621` → `345a1199`][diff160] | Run `test_gui_native`, `test_gui_legacy` and `test_gui_legacy_world_map`. Check the monitor opens immediately, the active draft survives and a new explicit choice wins during confirmation. Expand the map, select a point and restore it. |

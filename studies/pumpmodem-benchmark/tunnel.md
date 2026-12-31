@@ -5,6 +5,8 @@ only the quoted prompt and the **Before** tree without Git history.
 
 ## 167. Two hours for a single pass
 
+> For Satellite Tunnel...
+>
 > For the 100x divider intended for higher sensitivity to be useful, it must
 > complete transmission within satellite pass duration. 2hours is well beyond
 > what LEO satellites can usually support.
@@ -13,7 +15,12 @@ only the quoted prompt and the **Before** tree without Git history.
 > capture more of the 1200bps native throughput to complete transmission of
 > substantial file chunks or entire files within a single pass.
 >
-> 25x and 50x also seem useful.
+> Additional 25x and 50x rate dividers also seem possibly useful.
+>
+> Paging in particular benefits from completing during a single pass.
+> Allow short read-only pages, but this should be transparent to the
+> operator. If effective encryption is not used, the absence of effective
+> signature as well is important for the user to notice.
 >
 > Default rate divider should be Auto. Auto should prefer the lowest rate,
 > highest divider, 100x, if the pass is long enough duration to support that.
@@ -115,7 +122,7 @@ Where options are listed separately, run one case per option.
 
 | Task | Before → After | What to check at After |
 |---|---|---|
-| 167 | [`1d8d3063` → `d55b1871`][diff167] | Run `test_tunnel_pass`, `test_tunnel_security`, `test_tunnel_gui` and `test_tunnel_sensitivity`. Check a short read-only page and an authenticated 1× file against their pass budgets. Auto should use an earlier feasible 50× pass and prefer 100× when it fits. Lose replies at either edge. |
+| 167 | [`1d8d3063` → `d55b1871`][diff167] | Run `test_tunnel_pass`, `test_tunnel_security`, `test_tunnel_gui` and `test_tunnel_sensitivity`. Check a short page and an authenticated 1× file against their pass budgets. The unsigned public page must be clearly labeled and read-only. Auto should use an earlier feasible 50× pass and prefer 100× when it fits. Lose replies at either edge. |
 | 168 | [`d55b1871` → `ec5088e8`][diff168] | Run `test_tunnel_sideband`, `test_tunnel_tracking`, `test_tunnel_pass` and `test_tunnel_simulation`. Compare clean FM and SSB, then weak signals, residual Doppler and missing pass edges. Check delivery once, no page from noise and correct behavior after a tracking reset. |
 | 169 | [`ec5088e8` → `adb9bfb1`][diff169] | Run `test_tunnel_maintenance`, `test_tunnel_evolution`, `test_tunnel_sparse` and `test_tunnel_endurance`. Check predictions on later unseen passes, renewal from independent observations, rejection after conflicting evidence, shared withdrawal and reload. Distinguish improvement from simply extending an expiry date. |
 | 170 | [`437b39c1` → `adb9bfb1`][diff170] | Run `test_tunnel_probe` and `test_tunnel_probe_sweep` in simulation. Check both receive widths, three quiet passes, prior quiet confirmation, intervening traffic and an operator message. Compare held-out forecasts with and without useful returns. Check bounded airtime and no duplicate attempts. |

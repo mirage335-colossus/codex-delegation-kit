@@ -19,14 +19,18 @@ only the quoted prompt and the **Before** tree without Git history.
 > specifically intended not to interfere from an adjacent frequency.
 >
 > This could be particularly problematic for AMATEUR key users, as everyone
-> is using the same public key.
+> using the same public key could send confusing messages into the chats of
+> users on adjacent frequencies.
 >
-> The interval should be the lesser of 40% of the nominal total bandwidth of
-> the modulation, or 25Hz. Scheduled FHSS hops would still be on essentially
-> the same FDMA channel.
+> Please consider the carrier or shift frequency configured, rounded to the
+> nearest interval of the lesser of 40% of the nominal total bandwidth of
+> the modulation, or 25Hz. Different rounded frequencies should be different
+> FDMA channels. Scheduled FHSS hops would still be on essentially the same
+> FDMA channel.
 >
 > Also, it may be worth adding a CDMA Channels dropdown with options '0
-> (default)', '1', '2', up to '10'. Please implement appropriately.
+> (default)', '1', '2', up to '10', to similarly keep the chats separate.
+> Please implement appropriately.
 
 ## 138. Transmitting Matrix test noise
 
@@ -78,7 +82,7 @@ Where options are listed separately, run one case per option.
 | Task | Before → After | What to check at After |
 |---|---|---|
 | 136 | [`987d4ecc` → `fc725095`][diff136] | Run `test_matrix_wire_vectors`, `test_matrix_simulation` and `test_matrix_audio`. Try both clock offsets with and without hopping. After a gap, check each word arrives once at the right address and the next quiet opportunity ends the message. Time alone must never produce DATA. |
-| 137 | [`3d66ec0f` → `38b90ba4`][diff137] | Run `test_matrix_simulation --channel-identity`, `test_matrix_wire_vectors`, `test_gui_matrix` and `test_gui_launch_command`. Recover a detuned transmission on the intended channel. Reject the same content on an adjacent channel even within the receiver search window. Check narrow and wide frequency boundaries. |
+| 137 | [`3d66ec0f` → `38b90ba4`][diff137] | Run `test_matrix_simulation --channel-identity`, `test_matrix_wire_vectors`, `test_gui_matrix` and `test_gui_launch_command`. At the same physical offset, recover the intended channel and reject an adjacent one inside the search window. Check narrow and wide frequency boundaries, scheduled hops and matching and mismatched CDMA selections. |
 | 138 | [`38b90ba4` → `eb11f0d0`][diff138] | Run `test_matrix_audio --noise`, `test_gui_matrix` and `test_gui_layout`. Check fresh simulated playback across runs, cancellation, the ordinary message draft and the distinction between noise and a receivable message. The public helper may still be detectable. |
 | 139 | [`f8804f3c` → `e8722fa9`][diff139] | Run `test_matrix_wire_vectors` and `test_gui_matrix`. Compare EME and terrestrial presets with hopping off, both preset lists and a three-frequency list. Check the displayed ratio against actual DATA and guard times. An unfinished list edit must preserve the last accepted schedule. |
 | 140 | [`3d9ae3ba` → `8418fe30`][diff140] | Run `test_gui_matrix --cdma-channel`, `test_gui_launch_command`, `test_gui_layout` and `test_matrix_wire_vectors`. Check 0–10, a name and a five-digit suggestion across editing, launch and reception. Reject mixed names such as `dog25`. Confirm that changing the channel distinguishes transmissions. |

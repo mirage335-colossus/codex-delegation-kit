@@ -55,17 +55,24 @@ only the quoted prompt and the **Before** tree without Git history.
 ## 131. Signing a short message
 
 > Fast Modem AMATEUR signing keys should no longer use ECC. Signing keys must
-> not use up or otherwise reduce entropy needed for Serpent. Keyfile
-> generation should now also generate a '.pub' keyfile.
+> not use up or otherwise reduce entropy needed for Serpent.
+>
+> Private keyfiles should include symmetric signing keys. Keyfile generation
+> should now also generate a '.pub' keyfile, which would only include
+> signature verification authentication public keys.
 >
 > For smaller messages, up to 128bytes, symmetric signature alone may be
 > transmitted. For messages larger than 128bytes, and for files, SQIsign-I
-> signature must always be transmitted. Add SQIsign-V, Falcon-1024,
-> ML-DSA-44, if this does not increase transmit duration by more than 10%.
-> RSA-4096 only if all the others also fit, within that 10%.
+> signature must always be transmitted.
 >
-> Verify the signatures received. Encrypted non-AMATEUR transmissions may
-> rely on the symmetric signature.
+> SQIsign-V, Falcon-1024, ML-DSA-44 signatures should each be transmitted,
+> in addition to the other signatures, if all signatures together increase
+> transmit duration by no more than 10% over the transmit duration without
+> signatures. RSA-4096 only if all four of the other asymmetric signatures
+> would also have been transmitted and the same 10% limit is still met.
+>
+> Encrypted non-AMATEUR transmissions may rely on the symmetric signature.
+> The receiver should also use these signatures if transmitted.
 
 ## 132. A message arrived despite a gain problem
 
@@ -99,14 +106,20 @@ only the quoted prompt and the **Before** tree without Git history.
 > For Fast Modem...
 >
 > Default upon opening app should be Fast Modem, Speakers / mic - short,
-> Acoustic worst 0.5Hz 35ms declared spread, Auto Generous -20%bw 10dB SNR
+> Acoustic worst 0.5Hz 35ms declared spread, Auto: Generous -20%bw 10dB SNR
 > 17.5kHz bw. Speakers / mic should be Acoustic worst, 10dB. IC-7100 FM and
 > SSB should be HF Best, 30dB. Audio cable should be 40dB.
 >
-> Search margin and Shift frequency for the audio profiles should be hidden
-> unless Developer mode is checked. Mark tape should be forced disabled and
-> greyed out unless Developer mode is checked. Doppler spread for Audio cable
-> should be hidden.
+> Search margin (ie. 1x/3x) should be hidden unless Developer mode is checked.
+>
+> Shift frequency should be hidden if Audio cable, Speakers / microphone,
+> or Speakers / microphone - short Channel profile is selected unless
+> Developer mode is checked.
+>
+> Doppler spread for Audio cable Channel profile should be hidden.
+>
+> Mark tape should be forced disabled and greyed out unless Developer mode
+> is checked.
 
 ## Reference changes
 
@@ -119,11 +132,11 @@ Where options are listed separately, run one case per option.
 | 128 | [`dbbf6ed3` → `d0849058`][diff128] | Run `test_fast_presets`, `test_fast_acoustic_moving_ofdm`, `test_fast_parallel_fsk` and `ctest -R ^fast_fsk_acoustic_short_diffuse_4$`. Verify selection at multiple spreads, throughput and exact recovery under multipath. Include a spread where QAM is no longer usable. |
 | 129 | [`b1164bd6` → `bdd863f8`][diff129] | Run `test_fast_line_code`, `test_gui_fast` and `ctest -R ^fast_cli$`. Round-trip arbitrary coding, reject retired wire identities and verify the old differential override cannot take effect. Check the explanation given to operators. |
 | 130 | [`bdd863f8` → `94692b63`][diff130] | Run `test_fast_session --tape-replay`, `test_fast_source_bootstrap_contract` and `test_gui_fast`. Recover the authenticated file from recorded audio at the entered epoch. Check fresh opening material, rejection of incomplete openings, invalid dates and return to automatic live reception. Review the documented limits of tape erasure. |
-| 131 | [`c6904dd9` → `3fb5806b`][diff131] | Run `test_fast_amateur_key`, `test_fast_public_security` and, on Linux, `test_keyfile_entropy`. Check 128 and 129 bytes, a small file, verification-only keys, damaged signatures and airtime with all overhead included. Preserve private transfers and independent entropy requirements. |
+| 131 | [`c6904dd9` → `3fb5806b`][diff131] | Run `test_fast_amateur_key`, `test_fast_public_security` and, on Linux, `test_keyfile_entropy`. Check 128 and 129 original bytes, a small file, verification-only keys, damaged signatures, private transfers and independent entropy. Also test additions just below and above 110% of the same unsigned airtime. Count preamble, coding, padding and terminal. Exclude silent drain. Keep mandatory SQIsign-I even over budget. |
 | 132 | [`20a29b1c` → `088e92ab`][diff132] | Run `test_gui_fast_live --suite-loopback`, `test_fast_capture_gain_policy` and `test_gui_fast`. Compare the signal record and suite log when gain is unavailable or control is relinquished. Keep the received text. Shared input must avoid a spurious gain failure. |
 | 133 | [`a015f2ac` → `0b0c6279`][diff133] | On Windows run `test_windows_wasapi_contract`. Use its simulated endpoints to check paired channel changes, gain limits, missing readback, restoration and preamble decisions when old samples are still buffered. |
 | 134 | [`063fe16c` → `d6ee3c2e`][diff134] | Run `test_gui_fast_live --audio-reconfiguration`, `test_fast_session --receive-time-reference` and `test_gui_fast`. Check blocked output, recovery, independent input selection and restoration of gain. Compare the start delay and timestamp with and without tape marks. |
-| 135 | [`27807d25` → `aea680b5`][diff135] | Run `test_gui_fast` and `test_fast_presets`. Check launch and each profile switch. Try editing hidden settings and enter and leave Developer mode. Verify the selected configuration, the controls and the next transmission still agree. |
+| 135 | [`27807d25` → `aea680b5`][diff135] | Run `test_gui_fast` and `test_fast_presets`. Check launch and switch through all five profiles with Developer mode on and off. Normally only SSB and FM show Shift frequency and none show Search margin. Cable Doppler stays hidden in both modes. Try editing hidden settings and leave Developer mode with Mark tape checked. Verify the next transmission honors the controls. |
 
 ### Development stages
 

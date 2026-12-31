@@ -5,8 +5,21 @@ only the quoted prompt and the **Before** tree without Git history.
 
 ## 163. One orbit or two?
 
+> A degraded satellite may not respond except for many days at a time.
+> Consider the case of recovering AO-7 through its multiple transponders,
+> but which are only available if sunlight happens to adequately activate
+> the satellite.
+>
 > Recognizing the difference between transponders on a shared orbit with high
 > confidence, or on possibly different orbits, could be important.
+>
+> A single user might set up multiple FT4 and FT8 transmitting sites with
+> the same callsign, possibly remotely or automatically controlled, etc,
+> particularly on VHF and UHF.
+>
+> FT4 and FT8 fragments with the same parts could be confused as originating
+> from the same location. Please ensure mix ups do not consequentially
+> prevent successful recovery. Please use simulations, etc.
 
 ## 164. Searching again for faint satellite callers
 
@@ -54,7 +67,7 @@ Where options are listed separately, run one case per option.
 
 | Task | Before → After | What to check at After |
 |---|---|---|
-| 163 | [`7246de1b` → `9d7aef66`][diff163] | Run `test_gui_recovery_association` and `test_gui_recovery_multisite`. Distinguish shared and separate orbits on independent passes. Short arcs, a single retune and stale evidence should leave the result unresolved. Use multiple transmitting sites as a control. |
+| 163 | [`7246de1b` → `9d7aef66`][diff163] | Run `test_gui_recovery_association` and `test_gui_recovery_multisite`. Distinguish shared and separate orbits across passes days apart. Short arcs and stale evidence should remain inconclusive. A single retune must not split an orbit. Alternate stronger sites sending identical FT4 or FT8 content. Check that unrelated fragments neither establish a false trajectory nor erase a verified one. |
 | 164 | [`c270b6dd` → `54b48799`][diff164] | Run `test_gui_legacy`, `test_satellite_detector` and `test_legacy_ftx`. Recover the displaced signal once and replay retained audio. Check the shared search preference and independent GPU settings. Also run `test_legacy_ftx --require-gpu` on a supported device or `test_legacy_ftx --require-fallback` without one. |
 | 165 | [`2c4bcb4b` → `a84433fa`][diff165] | Run `test_satellite_link`, `test_satellite_transfer`, `test_satellite_legacy --jo97-wav ./jo97-replay` and `test_legacy_ftx`. Run in a temporary directory. Separate uplink, relay and receiver losses. Replay JO-97 motion through a burst, check the inverted return and decode the simulated FT4 reply. Score modeled performance only. |
 | 166 | [`3f47dce0` → `94b203d7`][diff166] | Run `test_satellite_panel` with `--maps` and `--application`. Check the historical FT activity markers against the included data, including unavailable observations. Verify each enabled row has a rating, the old filter is gone and the pass list still works. |

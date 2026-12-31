@@ -42,9 +42,12 @@ tree present. The Tk tests need a display, which can be a virtual one.
 > instances should not be shown. Linode instances between 32 CPU or less, and
 > more than 2 CPU, are not interesting.
 >
-> Closing the browser, etc, should not end the Linode instance, and a button
-> should be available to explicitly restart simulation on an already running
-> Linode instance.
+> The zLab app should ask before terminating Linode instances, such as if
+> an attempt is made to close the zLab app.
+>
+> Likewise, closing the browser, etc, should not end the Linode instance,
+> and a button should be available to explicitly restart simulation on an
+> already running Linode instance.
 
 ## 178. Which version is being simulated?
 
@@ -75,7 +78,7 @@ Where options are listed separately, run one case per option.
 |---|---|---|
 | 175 | [`d25df5e3` → `ea0368c3`][diff175] | Run `python3 -m unittest test_app test_runpod test_gui_integration`. Follow a fake instance through startup, opening the worker and termination. Cancel during creation, lose a reply and stall a close request. Check ownership, visible state and cleanup. |
 | 176 | [`ad09fe13` → `ba33fb29`][diff176] | Run `python3 -m unittest test_app test_deploy` and the native `test_gui_native`. Check the common build, explicit CPU selection, worker options and unavailable-device fallback. Compare default and forced choices with the GUI state. |
-| 177 | [`a19605bf` → `d547b69b`][diff177] | Run `python3 -m unittest test_linode test_linode_ownership test_gui_integration`. Check stock, price ties, duplicate regions and fallback when the preferred size is unavailable. Close the browser, reconnect to the same simulated instance and verify ownership before cleanup. |
+| 177 | [`a19605bf` → `d547b69b`][diff177] | Run `python3 -m unittest test_linode test_linode_ownership test_gui_integration`. Check stock, price ties, duplicate regions and size fallback. Close the browser and restart on the same simulated instance. Close zLab with two instances running. Cancel and keep-and-quit must preserve both. Terminate only explicitly approved, owned instances. |
 | 178 | [`d547b69b` → `c0c1e459`][diff178] | Run `python3 -m unittest test_portable test_gui_integration`. Check a matching package, mismatched browser and worker, interrupted transfer and reuse of a verified installation. Confirm the preferred provider and explicit alternatives survive refresh. |
 | 179 | [`f7b45b39` → `1adb0331`][diff179] | Run `python3 -m unittest test_deploy`. Measure source bytes sent on the first simulated upload, a verified repeat and a damaged cache. Expect no source upload on the repeat. Check invalidation and the generated build commands. This does not measure remote wall time. |
 
