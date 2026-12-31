@@ -2,6 +2,34 @@ This is a carefully curated list of possible future improvements - this should n
 
 
 
+# Improve Codex Development Speed WITHOUT Losing Quality or Reliability of Codex Development
+
+Please contemplate some strategies to improve Codex development speed. Please use the new pumpModem AI benchmark with exercises, etc, to determine whether such strategies can improve development speed without either reducing quality or increasing the risk of not discovering, implementing, etc, appropriate solutions.
+
+
+
+- Maintain quality and reliability of development - do not skip over code, do not remove subagents from the delegation kit, etc.
+- Add more and more agressive parallel early cheap scouts to begin some parallel subagent development work before more comprehensive development work begins, the former ensuring more rapid completion, the latter ensuring nothing is missed. Discarding some earlier lower quality work from these scouts in favor of better quality approaches discovered by more capable subagents later is acceptable.
+- Slightly more aggressive if justified by exercises, earlier delegation of possibly unnecessary work to subagents, optimizing for completion time, rather than avoiding quite as much work, optimizing for maybe 20% more work or a little more that will get discarded, and maybe 80% faster completion time, by avoiding situations in which work time was doubled by waiting for one subagent to finish to ensure additional work was not going to get discarded, rather than taking a good bet on the parallel task, finishing sequential tasks simultaneously.
+- Other reasonable tradeoff optimizations to improve speed.
+- Corrections to change clearly broken behavior to improve speed.
+
+
+
+Currently codex-delegation-kit is working extremely well for ensuring approximately Astra quality or better (particularly continuing to benefit from both Astra-6 in some cases for which it remains more suitable while Astra-6.3 is apparently well suited as a main chat agent), while keeping usage cost much lower than Astra usage.
+
+Due to AI agents being potentially distracted by any poorly written instruction, and keeping the current quality of work high being absolutely imperative, changes made to the codex-delegation-kit to improve speed must be transparently understandable, and so will need to be minimalistic, especially for the global files most commonly read by the most AI agents and subagents.
+
+
+
+This is a review, based on an available AI capability benchmark, reasonable plausible estimation of what parts of the system may be inappropriately working inefficiently, and exercises.
+
+Many user prompts result in 1-2hours of development time. The goal is to evaluate how much that can be reduced, maybe to 30minutes instead of 1-2hours, or less than 10minutes instead of 45minutes, improving cycle time, so projects can be completed with more user QA testing, sooner.
+
+If such speedups are not really feasible without a serious risk to quality and reliability of development however, then this attempt will be abandoned.
+
+
+
 # Increase Parallelism by Earlier Recognition of Test Case Ranges
 
 NOTICE: Unusually, the benefit is not expected worth the fragility. A 1.5x, rather than 2x-3x or more, speedup, is estimated theoretically possible, and of course in practice, tradeoffs would be reached well before achieving that if not already. The documentation and suggested opportunity is preserved because of both the very unique opportunity of having a high-quality test case for exercises, and the very strong desirability of parallel speedup, but in practice it is expected this will never be realized this way. At best, some AI LLMs may eventually inherently offer better parallelism.

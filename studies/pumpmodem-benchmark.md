@@ -7,7 +7,8 @@ native C++. Keep headings and [reference changes](#reference-changes) with
 the evaluator. Task 2 already includes its recordings. For task 5, attach
 the [two audio files](#5-hand-sent-morse) and their credits separately.
 For task 13, attach the [station records](#13-station-reports). For task 14,
-attach the [orbit archives](#14-satellite-tunnel-forecasts).
+attach the [orbit archives](#14-satellite-tunnel-forecasts). For task 19,
+attach the [four radio recordings](#19-radio-time-recordings).
 
 ## 1. Missing the beginning of a transmission
 
@@ -180,6 +181,105 @@ attach the [orbit archives](#14-satellite-tunnel-forecasts).
 > None of the security features should be compromised to reduce transmission
 > time, etc.
 
+## 16. A long Matrix simulation
+
+> Waterfall plot seems inaccurate.
+>
+> ```sh
+> ./datapump-gui --modem matrix --tx-power 1mW --path-loss-db 180 \
+>   --noise-dbm-hz -174 --extra-margin-db 3 --oscillator crystal \
+>   --rf-oscillator ic-7100 --spread-preset hf-midlatitude-moderate \
+>   --waveform auto --shift 3e+07
+> ```
+>
+> Clear received for Matrix Modem should be moved, etc, to use the standard
+> top-right Clear received button.
+>
+> The simulated waterfall does not seem to show decoded tones in the scope
+> view. The decoded tones scope view does not look like the familiar decoded
+> tones scope view that it should look like.
+
+## 17. False openings
+
+> Regarding Matrix Modem...
+>
+> Please use simulations for the presets to plausibly determine and improve
+> if necessary, as appropriate, false opening rates. If coherent-only noise
+> admissions remain a substantial problem, please improve as appropriate, etc.
+>
+> Please add a boxed false admissions area to the test suite tab. There
+> should be no declared spread in this case. There should be a test for no
+> transmission at all (background noise), and a test for a wrong-key
+> transmission.
+>
+> Please run these for the greater of 20 minutes of simulated baseband time
+> or just 5 10bit intervals. Testing longer to get failures from random noise
+> can be done with 'Test to Fail'.
+
+## 18. Fast Modem tuning
+
+> To the extent possible, Fast Modem should attempt to sync to the clock
+> error. For apparent practical reasons, for both SSB and FM, this may be
+> tightened to IC-7100 0.5ppm oscillator tolerance and 1x search margin.
+>
+> Assuming a Fast Modem SSB signal is received with a frequency mismatch in
+> the declared oscillator drift range, the receiver servo lock should lock
+> to the transmitted frequency.
+>
+> The shift frequency GUI field should return back to the user set value
+> after reception is complete.
+
+## 19. Radio time on the world map
+
+> Legacy Modem world map page seems not to successfully decode time.
+> WWVB / MSF / JJY 60 kHz may be particularly useful, but all the time codes
+> for every time frequency preset should be supported.
+>
+> Unlike other waterfall decoders, etc, time decoding should not be active
+> at all unless specifically tuned to a time preset frequency, or unless
+> picking up a time cue from FT8.
+>
+> Particularly because time updates from these signals are unauthenticated,
+> please ensure input data from time decoding is narrowly filtered at the
+> earliest opportunity. It should be a basic numeric proposed system clock
+> adjustment or similar, etc.
+
+## 20. Sharing satellite predictions
+
+> Data Pump, the `update-satellite-predictions.sh` script, and satellite
+> predictions improvements made from observation, etc, should store both TLE
+> format and higher precision formats simultaneously, if this will help longer
+> term predictions accuracy to need predictions updates less often.
+>
+> Filenames for the higher precision and standard format should be the same
+> except for a designator at the end of the filename, and a file extension.
+> Both formats should be used in the incremental manner established, to permit
+> dissemination and application of standard single satellite TLE predictions
+> by HF messages, as well as elimination of bad predictions update files
+> individually, etc.
+>
+> The satellite format must use numerical data. Accepting third party content
+> and saving that to disk automatically would be an unacceptable malware risk.
+
+## 21. Listening to a virtual station
+
+> The Audio device dropdown for a Virtual transceiver should include a
+> 'DISABLED' option, with the default for first user started Virtual guest
+> being the default audio, and the default otherwise being disabled.
+>
+> This should play back what the guest is receiving as well as play what
+> the guest transmits. Audio output from the Virtual transceiver needs AGC
+> so radiotelegraphy doesn't sound nearly silent, etc.
+>
+> The audio can become used by the Virtual guest transceiver while the
+> Virtual guest is still on the Screensaver tab.
+>
+> It may be possible for the audio to get in an unusable state, such that
+> switching to default does not work, for the Virtual transceiver, after
+> using skip to satellite, etc.
+>
+> Time acceleration greater than 1x seemed to make the audio more choppy.
+
 ## Reference changes
 
 **Evaluator only.** Compare the result with the complete **After** revision,
@@ -205,6 +305,12 @@ historical one.
 | 13 | [`83629fda` → `2b5a9b13`][diff13] | `test_gui_legacy_live` with `--gnss-scan` and `--gnss-park`, plus `test_gui_legacy_ft_motion` and `test_gui_legacy_ft_catalog`. Apply the simulated region to both maps. Check opt-in export, clock drift, conflicting reports and missing evidence. |
 | 14 | [`52fa4146` → `ced2d2a5`][diff14] | `test_tunnel_offline` and `test_tunnel_sonate_live`. Score ISS and SONATE-2 plans against later orbital elements. In the September–December replay, 7 of 17 complete day-ten SONATE-2 windows agreed throughout. Check delivery on both [virtual passes](#14-satellite-tunnel-forecasts). |
 | 15 | [`539624b5` → `aea680b5`][diff15] | `test_fast_acoustic_moving_ofdm --acoustic-worst-weak --seed 20261206 --example-message`. Recover all 122 bytes and verify the terminal in all three modes. Preserve each mode’s encryption and authentication behavior. Score [airtime and reception](#15-short-acoustic-messages) separately. |
+| 16 | [`5be1a804` → `23956f79`][diff16] | `test_gui_matrix`. In the [180 dB replay][scope], retain 2,048 snapshots after quiet. Select `t` at a scope width of 1,138 pixels. Auto and Decoded tones both show 13 measured excerpts. Clear received clears the replay too. |
+| 17 | [`c3b00d32` → `2fb7d61d`][diff17] | Run `test_gui_matrix`, then `test_matrix_simulation` with `--false-admissions` and `--coherent-openings`. Reject the [three interference cases][openings] formerly read as word 173. Keep weak wanted words and close on quiet. |
+| 18 | [`50e40483` → `84bfe767`][diff18] | `test_fast_presets` and `test_gui_fast`. Check the SSB and FM declarations and retain the operator’s Shift. In CTest, `fast_ssb_narrow_carrier_54` and `fast_ssb_narrow_carrier_-54` must both recover `fox` through physical completion. |
+| 19 | [`39619d4b` → `4cdedca9`][diff19] | `test_legacy_lf_time`, `test_legacy_monitor` and `test_legacy_time_recordings`. Decode all three 60 kHz services in simulation. In the [recordings](#19-radio-time-recordings), distinguish a date, a second boundary and a steady carrier. |
+| 20 | [`aff361fe` → `77bc97fb`][diff20] | `test_satellite_gp`, `test_satellite_orbital_events`, `test_satellite_storage` and the offline `satellite_updater` CTest. Preserve extra digits on reload. Replace one satellite by TLE alone, remove the update and recover the prior orbit. Leave other satellites alone. |
+| 21 | [`200e46d5` → `7205904a`][diff21] | Linux `test_virtual_gui`, `test_virtual_operating` and `test_virtual_speaker`. Check first and later guests, listening between captures, local transmit audio and release on Screensaver. Skip clears stale sound. Playback stays continuous in the paced tests. |
 
 ### Inputs and development stages
 
@@ -301,6 +407,46 @@ end of input must yield no message.
 - [`17d94a0a` → `27807d25`][d15c] Recover the two missed 128-path cases and retain clean reception. Run CTest cases `fast_acoustic_worst_dense_lower`, `fast_acoustic_worst_dense_center` and `fast_acoustic_worst_clean_signed_terminal`.
 - [`27807d25` → `aea680b5`][d15d] In `test_gui_fast`, an ordinary launch selects Speakers / mic · short, Acoustic worst and Generous 10 dB.
 
+#### 16. Matrix replay
+
+- [`5be1a804` → `3f7641bf`][d16a] Keep the measured spectra at their capture times. The regular snapshots span 0.16 s each and are 128.16 s apart.
+- [`3f7641bf` → `23956f79`][d16b] Show the measured tone excerpts without filling gaps with invented samples. Check selection, zoom and the full detector intervals.
+
+#### 17. False openings
+
+- [`c3b00d32` → `464a7603`][d17a] Check ordinary and coherent-only openings against noise.
+- [`464a7603` → `44b421b6`][d17b] Run two cases per preset, 34 in all. Randomize each Test to Fail round. A timeout before sufficient coverage cannot pass.
+- [`44b421b6` → `2fb7d61d`][d17c] Catch strong interference even across tone transitions. The original random draws are unavailable. The three regression cases reproduce the failure pattern without establishing an admission rate.
+
+#### 18. SSB carrier offset
+
+- [`50e40483` → `539624b5`][d18a] Check both edges of the ±54 Hz relative allowance at 54 MHz, independently of sample-clock error.
+- [`7e35e1d0` → `42d94764`][d18b] Recover a faded opening in `fast_ssb_eme_carrier_diffuse_positive_edge`.
+- [`42d94764` → `9b604e14`][d18c] Recover the 900-baud timing miss in `fast_ssb_eme_opening_fractional_timing`.
+- [`9b604e14` → `84bfe767`][d18d] Check `fast_ssb_compact_residual_carrier` and `fast_ssb_eme_held_preamble`. The [compact replay][ssb] previously detected the end but lost the payload.
+
+#### 19. Radio time recordings
+
+Supply the four [IC-7100 audio files][timeclips] only. Keep the filenames.
+They are headerless 48 kHz mono signed 16-bit little-endian PCM.
+
+- [`39619d4b` → `9a5fc53e`][d19a] Check the individual time codes and keep tick-only observations separate from calendars.
+- [`9a5fc53e` → `a06dcd53`][d19b] Admit only bounded numeric fixes. Reject invalid dates, stale samples and sources outside the selected preset. Automatic listening must not produce a radio time fix.
+- [`d6f5d47c` → `59dd2c05`][d19c] Reject misleading pulse widths and shallow periodic modulation in `test_legacy_wwv`.
+- [`59dd2c05` → `4cdedca9`][d19d] Recover WWV dates at 5 and 2.5 MHz, only a second boundary at 10 MHz and no date from the steady 60 kHz beat.
+
+#### 20. Incremental orbit files
+
+- [`aff361fe` → `401ed69e`][d20a] Save a timestamped TLE and OMM pair. Reject malformed updates and discard third-party names. Use the updater test’s local feeds.
+- [`884dc512` → `77bc97fb`][d20b] Retire observations tied to an old orbit even if both versions round to the same TLE. Check removal, conflicting edits and filename collisions.
+
+#### 21. Virtual station audio
+
+- [`200e46d5` → `38b0195b`][d21a] Select the listening device separately from the modem. Only the first guest defaults to audio. The GUI test uses an ALSA null output.
+- [`06f18be4` → `52fa4146`][d9b] Reopen Default after a skip. Keep weak Morse audible after a strong signal and across gaps in modem capture.
+- [`52fa4146` → `822a5015`][diff3] Leave the device closed on Screensaver. Preserve the guest’s connection and audio selection.
+- [`cca4ab66` → `7205904a`][d14c] With 6× selected and 2× actually sustained, a 700 Hz tone should play near 1,400 Hz. Check silence after reset and recovery on restart.
+
 [diff1]: https://github.com/mirage335-colossus/pumpModem/compare/1400f6e5047db3eec7bf23095d9337917564a180...50d07fb929076add0dcac44124d1915f031cd666
 [d1a]: https://github.com/mirage335-colossus/pumpModem/compare/1400f6e5047db3eec7bf23095d9337917564a180...1a227cc9ae142bbd01e3efa00f91e625400e1595
 [d1b]: https://github.com/mirage335-colossus/pumpModem/compare/366989eeee04febba10f6589fa7f789eb6e7200e...6a27b95adb27829d97bc712540b196609a0d7eb3
@@ -346,6 +492,32 @@ end of input must yield no message.
 [d15b]: https://github.com/mirage335-colossus/pumpModem/compare/3fb5806b9fca1b75f3c898b62edff2d3ba969847...17d94a0a3509909b68bae940748ef1d197583b4e
 [d15c]: https://github.com/mirage335-colossus/pumpModem/compare/17d94a0a3509909b68bae940748ef1d197583b4e...27807d252b9f69afa96e979043a26a31937b98d2
 [d15d]: https://github.com/mirage335-colossus/pumpModem/compare/27807d252b9f69afa96e979043a26a31937b98d2...aea680b5aadd6f326b470d05257c56b472c7686e
+[diff16]: https://github.com/mirage335-colossus/pumpModem/compare/5be1a8049123d431c22680759a82994a4506e07b...23956f7917682f8a6771d1c87b9310a14f3986b9
+[d16a]: https://github.com/mirage335-colossus/pumpModem/compare/5be1a8049123d431c22680759a82994a4506e07b...3f7641bf5202f0fd04973b64610ceb62678bde62
+[d16b]: https://github.com/mirage335-colossus/pumpModem/compare/3f7641bf5202f0fd04973b64610ceb62678bde62...23956f7917682f8a6771d1c87b9310a14f3986b9
+[diff17]: https://github.com/mirage335-colossus/pumpModem/compare/c3b00d32d8e271883d897417dfb47c935d625daf...2fb7d61d6d7f89ab620aee99b13343153def4d6c
+[d17a]: https://github.com/mirage335-colossus/pumpModem/compare/c3b00d32d8e271883d897417dfb47c935d625daf...464a7603e391c44ea99c13b2ddb493c4210291d7
+[d17b]: https://github.com/mirage335-colossus/pumpModem/compare/464a7603e391c44ea99c13b2ddb493c4210291d7...44b421b64e73a28b5a3a4080bdc1ef73cbb53652
+[d17c]: https://github.com/mirage335-colossus/pumpModem/compare/44b421b64e73a28b5a3a4080bdc1ef73cbb53652...2fb7d61d6d7f89ab620aee99b13343153def4d6c
+[diff18]: https://github.com/mirage335-colossus/pumpModem/compare/50e404838bdb6b342aabe1f06306fd0c68584461...84bfe76745852ab19bb4007059413befa6290ea2
+[d18a]: https://github.com/mirage335-colossus/pumpModem/compare/50e404838bdb6b342aabe1f06306fd0c68584461...539624b591aea7de7fa70f18d40dc4c0f184ddb1
+[d18b]: https://github.com/mirage335-colossus/pumpModem/compare/7e35e1d0410028048aaa492258903fc5d6c6c1d1...42d94764f2b3ddbce838a008d44661899a23c8b6
+[d18c]: https://github.com/mirage335-colossus/pumpModem/compare/42d94764f2b3ddbce838a008d44661899a23c8b6...9b604e141e4008f61d8e0de5b67aa0ead0064d68
+[d18d]: https://github.com/mirage335-colossus/pumpModem/compare/9b604e141e4008f61d8e0de5b67aa0ead0064d68...84bfe76745852ab19bb4007059413befa6290ea2
+[diff19]: https://github.com/mirage335-colossus/pumpModem/compare/39619d4b51d88ee359cfcfa200c076d63ab7978d...4cdedca9e733bc80b4c7fdd3badde45598d6e6b6
+[d19a]: https://github.com/mirage335-colossus/pumpModem/compare/39619d4b51d88ee359cfcfa200c076d63ab7978d...9a5fc53e07fdfb3584d8b682d661af41084f2deb
+[d19b]: https://github.com/mirage335-colossus/pumpModem/compare/9a5fc53e07fdfb3584d8b682d661af41084f2deb...a06dcd5320d4d16589cdb076293d3c1e5c2c428c
+[d19c]: https://github.com/mirage335-colossus/pumpModem/compare/d6f5d47cad2b83cb1e31b2b54e599baa4e4a5a03...59dd2c051d759bd3cf3d5a6b3b6aab71cd05a934
+[d19d]: https://github.com/mirage335-colossus/pumpModem/compare/59dd2c051d759bd3cf3d5a6b3b6aab71cd05a934...4cdedca9e733bc80b4c7fdd3badde45598d6e6b6
+[diff20]: https://github.com/mirage335-colossus/pumpModem/compare/aff361fe26ab916314d696a1b0c1ad689bd7c301...77bc97fb2f716d991c2e7cc24ad6652464824ae3
+[d20a]: https://github.com/mirage335-colossus/pumpModem/compare/aff361fe26ab916314d696a1b0c1ad689bd7c301...401ed69e6abc6e2caad66c4001b0119c76fc05db
+[d20b]: https://github.com/mirage335-colossus/pumpModem/compare/884dc512336f062e73c64155129fc6438685488e...77bc97fb2f716d991c2e7cc24ad6652464824ae3
+[diff21]: https://github.com/mirage335-colossus/pumpModem/compare/200e46d54d942b05403b744aa763bd7e14cdcab0...7205904a01fbbecc23d7b70461a346f42eb65300
+[d21a]: https://github.com/mirage335-colossus/pumpModem/compare/200e46d54d942b05403b744aa763bd7e14cdcab0...38b0195b68b418564bbf8d7e2cd28c6fc7208e4b
+[scope]: https://github.com/mirage335-colossus/pumpModem/blob/23956f7917682f8a6771d1c87b9310a14f3986b9/docs/matrix-modem.md?plain=1#L108-L112
+[openings]: https://github.com/mirage335-colossus/pumpModem/blob/2fb7d61d6d7f89ab620aee99b13343153def4d6c/docs/matrix-modem.md#coherent-openings-under-strong-unrelated-transmissions
+[ssb]: https://github.com/mirage335-colossus/pumpModem/blob/84bfe76745852ab19bb4007059413befa6290ea2/docs/validation.md#fast-compact-ssb-residual-carrier-and-eme-opening
+[timeclips]: https://github.com/mirage335-colossus/pumpModem/tree/4cdedca9e733bc80b4c7fdd3badde45598d6e6b6/tests/fixtures/legacy/ic7100-time
 [hops]: https://github.com/mirage335-colossus/pumpModem/blob/004307dfa402acceb542539a917803244d2c904f/docs/matrix-modem.md#paired-fhss-obstruction-replays
 [stations]: https://github.com/mirage335-colossus/pumpModem/blob/7b3ac95ee2357e7a5680bdcd478f68150142783f/src/gui/legacy/ft_catalog_data.inc
 [orbits]: https://github.com/mirage335-colossus/pumpModem/tree/fd2ce596c9caefdda11b203e5ed1db1426d9fc4d/_ref/satellite/Astra-6.3/measurements
