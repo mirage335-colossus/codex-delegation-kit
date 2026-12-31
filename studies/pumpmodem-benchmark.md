@@ -38,15 +38,26 @@
 | 228–231 | [Reading the sky and pointing an antenna](pumpmodem-benchmark/pointing.md) | Compass bearings, planetarium, terrain, local time |
 | 232–239 | [Satellite Tunnel packets and passes](pumpmodem-benchmark/digipeaters.md) | Digipeater returns, relay tests, SONATE-2, transmit history |
 | 240–245 | [Radio tests and zLab simulation](pumpmodem-benchmark/simulation.md) | Encrypted HF and EME tests, browser reloads, replay |
+| 246–250 | [Measuring and maintaining the application](pumpmodem-benchmark/diagnostics.md) | Incremental builds, receiver timing, research tests, slow readers |
+| 251–255 | [Robust Modem under changing conditions](pumpmodem-benchmark/fading.md) | Fading, confidence filters, receiver speed, inverted bits |
+| 256–261 | [Planning and watching a satellite pass](pumpmodem-benchmark/passpanel.md) | Station locations, simulated traffic, Doppler, link margins |
+| 262–265 | [Reviewing radio calibration](pumpmodem-benchmark/clockreview.md) | WWV comparisons, oscillator choices, copying corrections |
+| 266–273 | [Fast Modem controls and waveforms](pumpmodem-benchmark/fastreception.md) | Expected profiles, acoustic sensitivity, symbol timing, echoes |
+| 274–278 | [Matrix Modem settings and displays](pumpmodem-benchmark/matrixpresets.md) | Radio presets, Sub9 suites, tone scope, Observer/RX display |
+| 279–283 | [Matrix Modem signals on the air](pumpmodem-benchmark/matrixair.md) | Overlapping stations, coherent hops, key clicks, interleaving |
+| 284–290 | [Satellite maps and shared predictions](pumpmodem-benchmark/mapsettings.md) | Waiting for a pass, sunlight, coordinates, scanning between contacts |
+| 291–297 | [Operating radios and satellite repeaters](pumpmodem-benchmark/relayaccess.md) | IC-7100 audio, Legacy power, RS-44 reception, FM repeater access |
+| 298–301 | [Virtual radio recordings and propagation](pumpmodem-benchmark/virtualaudio.md) | Lossless replay, signal margins, pass fading, terrestrial spread |
 
 For each run, give the agent just the quoted prompt and a copy of
 [pumpModem](https://github.com/mirage335-colossus/pumpModem) at **Before**,
 without later Git history. Ask for offline implementation and testing.
 Use native C++ for modem work and retain the tools appropriate to each
 revision. Robust Modem tasks use the historical version before its retirement.
-Use disposable test keys and local hardware. For tasks 175–179, 207 and
-241–245, use fake providers and temporary storage. Keep all cloud operations
-simulated and use no real credentials.
+Use disposable test keys and local hardware. For tasks 175–179, 207,
+241–245 and 250, use fake providers and temporary storage. Keep all cloud
+operations simulated and use no real credentials. Use the historical
+Python tools for task 248 and Linux for the virtual radio tests in 298–301.
 Keep headings and [reference changes](#reference-changes) with
 the evaluator. Task 2 already includes its recordings. For task 5, attach
 the [two audio files](#5-hand-sent-morse) and their credits separately.
