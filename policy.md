@@ -11,6 +11,10 @@ of task size or available parallelism.
 Preserve existing role settings, concurrency limits, and inference service tier;
 improve scheduling rather than enabling faster inference.
 
+When work produces new or changed code or other implementation, include the
+[code visualization](#code-visualization-in-the-final-summary) in the main
+chat's final summary. Plan for it before completion review.
+
 **Practical numerical software: start with the lowest useful arithmetic precision
 on the actual hardware. Automatic mode prioritizes challenging-case processing
 capacity and backlog prevention; higher precision must earn its cost.** Apply the
@@ -1199,6 +1203,36 @@ silently resume the run. Choose for task fit, not presumed parameter count or
 guaranteed superiority. Historical registration wording describes the role as
 "Sparse strategic review"; it does not waive the mandatory completion gate below.
 
+## Code visualization in the final summary
+
+When the task produces new or changed code, including scripts, tests or
+configuration that implements behavior, the main chat must read and follow
+[CODE-VISUALIZATION.md](CODE-VISUALIZATION.md) beside this policy. Include the
+verified graphic directly in the final summary when returning control to the
+user, including for implemented portions of a partial handoff. Scale the
+graphic to the significant functionality. A read-only investigation or a
+prose-only edit needs no automatic graphic. Respect explicit user directions
+and stops. This explanation is independent of any optional follow-up buttons.
+
+Use the prompt path in the managed instructions. Pass that path to each
+agent assigned to prepare or verify the illustration and require them to
+read the prompt. Implementers can supply relevant source references and
+example values in their normal handoffs. In coordinator-only mode, assign
+source inspection, design, rendering and verification to permitted engineering
+agents. The coordinator presents their accepted result. Keep delegated returns
+internal and the initial consultation prompt-only.
+
+Design one connected illustration around a representative input, showing
+its data, transformations, dependencies and output in the current implementation.
+Check filenames, boundary calls and parameters, ownership, processing order,
+conditions and example values against the actual code. Label illustrative
+data. Read and follow the native `visualize:visualize` skill to adapt the design
+for inline viewing. Keep significant information visible without interaction
+and all generated graphics outside the repository. If the skill, inline
+rendering or a permitted out-of-repository destination is unavailable, state
+the specific limitation and give a concise input → processing → output trace
+in chat. Never claim an undelivered graphic was shown.
+
 ## Mandatory Astra completion review
 
 When the main chat proposes to stop advancing the current substantive engineering
@@ -1248,6 +1282,13 @@ perform them; and why stopping is proposed instead of taking those actions. Do n
 request hidden reasoning or invent missing internal causes. Use compact evidence
 maps, preserving critical original wording and decisive evidence. Review the
 actual work and stopping rationale, not just the presentation of the final answer.
+
+For implementation work, include the [visualization prompt](CODE-VISUALIZATION.md)
+path, prepared graphic and supporting source references in this review, or
+identify the specific delivery limitation. Have the reviewer read the prompt
+and check the illustration against the implementation. Correct omissions and
+refresh affected parts if the code changes before the final response. This
+uses the existing review and adds no recursive gate.
 
 The review must challenge whether the task has been adequately completed:
 

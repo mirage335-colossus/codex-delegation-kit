@@ -14,9 +14,9 @@ For the current Luna evidence-discovery strategy and its limits, see
 [policy.md](policy.md#evidence-discovery-and-terra-screening).
 
 The maintained runtime source includes the policy, installer, advisory helper,
-controller modules, operating and cloud guides, and eleven files in `agents/`. The
-installed bundle is a copy of the explicit twenty-four-file `FILES` list in
-`install.py`;
+controller modules, operating and cloud guides, [visualization prompt](CODE-VISUALIZATION.md)
+and eleven files in `agents/`. The installed bundle is a copy of the explicit
+twenty-five-file `FILES` list in `install.py`.
 `CONTRIBUTING.md`, `tests/`, and `examples/` remain clone-only resources. Keep the
 manifest and bundle version behavior compatible with existing installations. If
 changing the bundle list or managed installation format, update its compatibility handling
@@ -45,9 +45,11 @@ and engineering manifests, the twenty-file, eight-role swarm manifest, and the
 twenty-one/twenty-two-file Astra manifests, and the twenty-three-file cloud-guide
 manifest with its ten roles and all three published instruction gateways. It
 migrates their exact owned registration blocks to the current eleven roles.
-The twenty-four-file bundle adds native `sol_researcher` at Sol/ultra; preserve
-the ten earlier role blocks, descriptions and order, and the managed instruction
-gateway. Historical gateway exceptions remain scoped to their supported inventories.
+The twenty-four-file bundle registers native `sol_researcher` at Sol/ultra
+and uses the final twenty-three-file instruction gateway. The twenty-five-file
+bundle keeps those eleven role registrations in order and adds the prompt and
+its managed instruction. Use the normal installer to upgrade. Keep the exact
+gateways and role blocks scoped to their supported inventories.
 Keep active and disabled legacy installations compatible, preserve unrelated
 configuration and evidence, and refuse collisions with unowned files or role
 registrations. The four inherited role files deliberately omit model and

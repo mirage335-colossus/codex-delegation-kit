@@ -43,13 +43,18 @@ evidence handling. Before the main chat decides to stop advancing a substantive
 request and return control to the user, submit that proposed stopping decision to
 the [mandatory Astra completion review](policy.md#mandatory-astra-completion-review).
 Before a final response ends work, require a current applicable review and resolve
-its feasible authorized follow-ups, regardless of the response's wording. Keep the
-runtime bundle at the explicit `FILES` inventory in [`install.py`](install.py)
+its feasible authorized follow-ups, regardless of the response's wording.
+For new or changed implementation, the main chat and agents preparing or
+checking the graphic must read [CODE-VISUALIZATION.md](CODE-VISUALIZATION.md).
+Include the [verified inline graphic](policy.md#code-visualization-in-the-final-summary)
+in the final summary and keep generated graphics outside the checkout.
+
+Keep the runtime bundle at the explicit `FILES` inventory in [`install.py`](install.py)
 unless a deliberate, reviewed manifest-compatible change updates the installer
 and its checks.
 The installer recognizes earlier eight-file, eleven-file, seventeen-file,
-eighteen-file, twenty-file, twenty-one-file, twenty-two-file, and twenty-three-file
-inventories; the current source bundle has twenty-four files and eleven roles.
+eighteen-file, twenty-file, twenty-one-file, twenty-two-file, twenty-three-file
+and twenty-four-file inventories. The current bundle has twenty-five files and eleven roles.
 Preserve all three supported twenty-three-file instruction gateways and the exact role
 blocks and upgrade and disable paths for all supported inventories when
 changing the bundle.

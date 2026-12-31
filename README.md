@@ -70,6 +70,15 @@ execution/evidence guidance; the controller keeps its separate run policy and do
 Astra reviews. This is instruction-level guidance, not a runtime interceptor or
 compliance guarantee. Ordinary fixes need no new arithmetic or evaluation phase.
 
+When a task produces new or changed implementation, the main chat includes an
+inline graphic in its final summary. The main chat and agents preparing or
+checking it read the [visualization prompt](CODE-VISUALIZATION.md). A worked
+example follows the same data through the current code and its interfaces.
+The [summary policy](policy.md#code-visualization-in-the-final-summary) covers
+verification and clients without inline rendering. Generated graphics stay
+outside the repository. Installation supplies instructions for agents and
+relies on the host for the native `visualize:visualize` skill.
+
 In a suitable task, assign a scout to gather source evidence, a worker to make
 a bounded change, and an independent reviewer to assess the patch and its
 evidence. Keep consequential design and acceptance with an authorized owner.
@@ -319,7 +328,7 @@ For controller recovery, holds, and continuation behavior, use the
 
 ## Installed files and license
 
-The runtime bundle has 24 files: this README, `policy.md`, `CLOUD.md`,
+The 25 runtime files include this README, `policy.md`, `CODE-VISUALIZATION.md`, `CLOUD.md`,
 `ORCHESTRATION.md`, `supervisor.py`, `install.py`, `uninstall.py`,
 `controller.py`, `controller_store.py`, `execution.py`, `agent_backend.py`,
 `scheduling.py`, `engineering.py`, and eleven role TOML files in `agents/`.

@@ -21,7 +21,7 @@ BUNDLE_FILES = (
     "scheduling.py", "ORCHESTRATION.md", "engineering.py",
     "agents/inherited_swarm.toml", "agents/luna_swarm.toml",
     "agents/astra_expert.toml", "agents/astra_initial.toml", "CLOUD.md",
-    "agents/sol_researcher.toml",
+    "agents/sol_researcher.toml", "CODE-VISUALIZATION.md",
 )
 
 
@@ -281,6 +281,31 @@ class DistributionTests(unittest.TestCase):
                     self.assertIn(marker, source_role["developer_instructions"])
                     self.assertIn(marker, installed_role["developer_instructions"])
                 self.assertEqual(source_role, installed_role)
+
+    def test_code_visualization_prompt_is_reachable_from_the_installed_instructions(self):
+        source = self.root / "bundle source"
+        home = self.root / "custom Codex home"
+        self.copy_bundle(source)
+        result = self.run_installer(source, home, "--apply")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        target = home / "delegation-kit"
+        prompt = target / "CODE-VISUALIZATION.md"
+        instructions = (home / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertEqual(instructions.count(f"`{prompt}`"), 1)
+        self.assertIn("include the verified inline visualization in its final summary", instructions)
+        for name in ("policy.md", "README.md"):
+            self.assertIn(f"]({prompt.name})", (target / name).read_text(encoding="utf-8"))
+        contents = prompt.read_text(encoding="utf-8")
+        for marker in ("Input → Processing → Output", "representative worked example",
+                       "verify the illustrations against the actual implementation",
+                       "not saved in the repository", "`visualize:visualize`", "inline HTML and SVG"):
+            self.assertIn(marker, contents)
+        for role in ("sol_expert", "inherited_reviewer", "luna_worker", "inherited_worker",
+                     "astra_expert", "astra_initial"):
+            with self.subTest(role=role):
+                path = target / "agents" / f"{role}.toml"
+                guidance = tomllib.loads(path.read_text(encoding="utf-8"))["developer_instructions"]
+                self.assertEqual(prompt.name in guidance, role != "astra_initial")
 
     def test_relocated_source_update_idempotent_reinstall_and_disable_retain_state(self):
         original_source = self.root / "original source"

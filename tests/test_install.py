@@ -154,6 +154,12 @@ class InstallerTests(unittest.TestCase):
         """Create the frozen 23-file, ten-role inventory with its final gateway."""
         return self.seed_layout(kit.OLD23_FILES, kit.OLD23_ROLES, active=active)
 
+    def seed_old24(self, *, active=True):
+        """Create the published 24-file, eleven-role layout before the visual guide."""
+        return self.seed_layout(
+            kit.OLD24_FILES, kit.OLD24_ROLES, active=active,
+            agents_block=lambda target: kit.blocks(target, kit.OLD23_ROLES)["AGENTS.md"])
+
     def seed_old23_with_old22_gateway(self, *, active=True):
         """Create the published 23-file inventory with its initial-only gateway."""
         target = self.seed_old23(active=active)
@@ -710,19 +716,55 @@ class InstallerTests(unittest.TestCase):
                          "8bb4b1d7ed9cf29b39487afa0bc5b5b1fc7302497e5c93ab518d7aa35c3ca504")
         self.assertEqual(kit.digest(published["AGENTS.md"].encode()),
                          "dfd90c2855a9c2299aeda89551c4b36e9a63014cf8a746d695994dffd35e157b")
-        self.assertEqual(kit.blocks(target)["AGENTS.md"], published["AGENTS.md"])
-        self.assertEqual(tuple(kit.ROLES)[:-1], tuple(kit.OLD23_ROLES))
-        self.assertEqual(tuple(kit.ROLES)[-1], "sol_researcher")
-        self.assertEqual(kit.FILES, kit.OLD23_FILES + ("agents/sol_researcher.toml",))
 
-    def test_old23_current_gateway_upgrade_adds_only_owned_research_registration(self):
+    def test_published_old24_inventory_and_activation_bytes_are_frozen(self):
+        target = Path("/codex/delegation-kit")
+        self.assertEqual(kit.OLD24_FILES, kit.OLD23_FILES + ("agents/sol_researcher.toml",))
+        self.assertEqual(tuple(kit.OLD24_ROLES), (*kit.OLD23_ROLES, "sol_researcher"))
+        published = kit.blocks(target, kit.OLD24_ROLES, gateway=kit.OLD23_AGENTS_GATEWAY)
+        self.assertEqual(published["AGENTS.md"], kit.blocks(target, kit.OLD23_ROLES)["AGENTS.md"])
+        self.assertEqual(kit.digest(published["config.toml"].encode()),
+                         "8ace5088ec15d0979aecdd7d3822324ec76a9206d8b1e01c7f27b0731f58e83b")
+        self.assertEqual(kit.blocks(target)["config.toml"], published["config.toml"])
+        self.assertEqual(kit.FILES, kit.OLD24_FILES + ("CODE-VISUALIZATION.md",))
+
+    def test_old24_upgrade_adds_prompt_and_updates_managed_gateway(self):
+        target = self.seed_old24()
+        self.config.write_bytes(self.config.read_bytes() +
+                                b'\n[agents.personal]\nconfig_file = "personal.toml"\n')
+        before_globals = {path: kit.read_state(path) for path in (self.agents, self.config)}
+        prompt = target / "CODE-VISUALIZATION.md"
+        self.assertFalse(prompt.exists())
+        kit.apply(kit.plan(self.home, self.source))
+        self.assertEqual(prompt.read_bytes(), (self.source / "CODE-VISUALIZATION.md").read_bytes())
+        self.assert_only_role_block_updated(
+            target, before_globals, kit.OLD24_ROLES,
+            prior_agents_block=kit.blocks(target, kit.OLD23_ROLES)["AGENTS.md"].encode())
+        self.assertIn(str(prompt), self.agents.read_text())
+        self.assertEqual(kit.read_state(self.config), before_globals[self.config])
+        self.assertEqual(set(kit.parse_toml(self.config.read_bytes(), self.config)["agents"]),
+                         {*kit.ROLES, "personal"})
+        manifest = json.loads((target / ".installation/manifest.json").read_text())
+        self.assertEqual(set(manifest["bundle_digests"]), set(kit.FILES))
+        self.assertEqual(kit.plan(self.home, self.source), [])
+
+    def test_old24_upgrade_refuses_unowned_identical_prompt(self):
+        target = self.seed_old24()
+        prompt = target / "CODE-VISUALIZATION.md"
+        prompt.write_bytes((self.source / "CODE-VISUALIZATION.md").read_bytes())
+        before = self.snapshot_home()
+        with self.assertRaisesRegex(kit.Refusal, "not owned"):
+            kit.plan(self.home, self.source)
+        self.assertEqual(self.snapshot_home(), before)
+
+    def test_old23_final_gateway_upgrade_preserves_personal_registration(self):
         target = self.seed_old23()
         self.config.write_bytes(self.config.read_bytes() +
                                 b'\n[agents.personal]\nconfig_file = "personal.toml"\n')
         before = {path: kit.read_state(path) for path in (self.agents, self.config)}
         changes = kit.plan(self.home, self.source)
         self.assertFalse((target / "agents/sol_researcher.toml").exists())
-        self.assertFalse(any(change.path == self.agents for change in changes))
+        self.assertTrue(any(change.path == self.agents for change in changes))
         kit.apply(changes)
         self.assert_only_role_block_updated(target, before, kit.OLD23_ROLES)
         self.assertEqual(set(kit.parse_toml(self.config.read_bytes(), self.config)["agents"]),
@@ -743,6 +785,7 @@ class InstallerTests(unittest.TestCase):
             (self.seed_old23, kit.OLD23_FILES),
             (self.seed_old23_with_old22_gateway, kit.OLD23_FILES),
             (self.seed_old23_with_previous_completion_gateway, kit.OLD23_FILES),
+            (self.seed_old24, kit.OLD24_FILES),
         )
         for seed, files in layouts:
             for active in (True, False):
@@ -771,13 +814,16 @@ class InstallerTests(unittest.TestCase):
                     manifest = json.loads((target / ".installation/manifest.json").read_text())
                     self.assertEqual(set(manifest["bundle_digests"]), set(files))
                     self.assertFalse(manifest["active"])
-                    self.assertFalse((target / "agents/sol_researcher.toml").exists())
+                    self.assertEqual((target / "agents/sol_researcher.toml").exists(),
+                                     "agents/sol_researcher.toml" in files)
+                    self.assertEqual((target / "CODE-VISUALIZATION.md").exists(),
+                                     "CODE-VISUALIZATION.md" in files)
                     self.assertEqual(kit.plan(self.home, self.source, uninstall=True), [])
 
                     self.activate()
                     manifest = json.loads((target / ".installation/manifest.json").read_text())
                     self.assertEqual(set(manifest["bundle_digests"]), set(kit.FILES))
-                    self.assertEqual(len(manifest["bundle_digests"]), 24)
+                    self.assertEqual(len(manifest["bundle_digests"]), 25)
                     loaded = kit.parse_toml(self.config.read_bytes(), self.config)
                     self.assertEqual(loaded["model"], "primary")
                     self.assertEqual(loaded["model_reasoning_effort"], "ultra")
@@ -833,17 +879,21 @@ class InstallerTests(unittest.TestCase):
                     self.assertEqual(kit.read_state(personal), before[personal.relative_to(self.home)])
                 self.assertFalse((target / "agents/sol_researcher.toml").exists())
 
-    def test_current24_does_not_accept_old_gateway_exceptions(self):
-        self.activate()
-        target = self.home / "delegation-kit"
+    def assert_rejects_mismatched_activation(self, target, wrong_gateway):
         path = target / ".installation/manifest.json"
         original = json.loads(path.read_text())
-        for gateway in (published_old22_agents_block(target),
-                        published_old23_previous_agents_block(target),
-                        published_old21_agents_block(target), published_legacy_agents_block(target)):
-            with self.subTest(gateway=gateway):
+        mismatches = (
+            ("AGENTS.md", wrong_gateway),
+            ("AGENTS.md", published_old22_agents_block(target)),
+            ("AGENTS.md", published_old23_previous_agents_block(target)),
+            ("AGENTS.md", published_old21_agents_block(target)),
+            ("AGENTS.md", published_legacy_agents_block(target)),
+            ("config.toml", kit.blocks(target, kit.OLD23_ROLES)["config.toml"]),
+        )
+        for name, block in mismatches:
+            with self.subTest(name=name, block=block):
                 manifest = json.loads(json.dumps(original))
-                manifest["activation"]["AGENTS.md"]["inserted"] = gateway
+                manifest["activation"][name]["inserted"] = block
                 path.write_text(json.dumps(manifest))
                 before = self.snapshot_home()
                 for uninstall in (False, True):
@@ -852,18 +902,14 @@ class InstallerTests(unittest.TestCase):
                         kit.plan(self.home, self.source, uninstall=uninstall)
                     self.assertEqual(self.snapshot_home(), before)
 
-    def test_current24_cannot_claim_old_ten_role_activation(self):
+    def test_old24_rejects_mismatched_gateways_and_ten_role_activation(self):
+        target = self.seed_old24()
+        self.assert_rejects_mismatched_activation(target, kit.blocks(target)["AGENTS.md"])
+
+    def test_current_rejects_historical_gateways_and_ten_role_activation(self):
         self.activate()
         target = self.home / "delegation-kit"
-        path = target / ".installation/manifest.json"
-        manifest = json.loads(path.read_text())
-        manifest["activation"]["config.toml"]["inserted"] = kit.blocks(target, kit.OLD23_ROLES)["config.toml"]
-        path.write_text(json.dumps(manifest))
-        before = self.snapshot_home()
-        for uninstall in (False, True):
-            with self.subTest(uninstall=uninstall), self.assertRaisesRegex(kit.Refusal, "unexpected managed block"):
-                kit.plan(self.home, self.source, uninstall=uninstall)
-            self.assertEqual(self.snapshot_home(), before)
+        self.assert_rejects_mismatched_activation(target, kit.blocks(target, kit.OLD23_ROLES)["AGENTS.md"])
 
     def test_current_modified_gateway_refused_without_writes(self):
         self.seed_current_with_legacy_gateway()

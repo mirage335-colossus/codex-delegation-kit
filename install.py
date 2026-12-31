@@ -140,11 +140,21 @@ OLD23_ROLES = {
     "astra_initial": "One-time consultation of the original prompt and available context before substantive work.",
 }
 OLD23_FILES = OLD22_FILES + ("CLOUD.md",)
-ROLES = {
+OLD24_ROLES = {
     **OLD23_ROLES,
     "sol_researcher": "Scientific authorship, research leadership, and independent scientific critique.",
 }
-FILES = OLD23_FILES + ("agents/sol_researcher.toml",)
+OLD24_FILES = OLD23_FILES + ("agents/sol_researcher.toml",)
+# The 24-file release used the final 23-file gateway with eleven roles.
+ROLES = OLD24_ROLES.copy()
+FILES = OLD24_FILES + ("CODE-VISUALIZATION.md",)
+AGENTS_GATEWAY = OLD23_AGENTS_GATEWAY + (
+    "When the task produces new or changed code or other implementation, the main chat must read "
+    "and follow `{visualization}` and include the verified inline visualization in its final summary "
+    "before returning control to the user. Give this path to agents preparing or reviewing the graphic "
+    "and require them to read it. Follow the policy for review and unavailable rendering. "
+    "Keep generated graphics out of the repository.\n"
+)
 BEGIN = "# >>> CODEX GLOBAL DELEGATION KIT (managed; do not edit) >>>"
 END = "# <<< CODEX GLOBAL DELEGATION KIT <<<"
 LEGACY_AGENTS_GATEWAY = (
@@ -221,13 +231,18 @@ def parse_toml(data: bytes | None, path: Path) -> dict:
         raise Refusal(f"Invalid TOML in {path}: {error}") from error
 
 
-def blocks(target: Path, roles: dict[str, str] = ROLES) -> dict[str, str]:
-    if roles in (ROLES, OLD23_ROLES):
-        gateway = OLD23_AGENTS_GATEWAY.format(policy=target / "policy.md")
-    elif roles == OLD21_ROLES:
-        gateway = OLD21_AGENTS_GATEWAY.format(policy=target / "policy.md")
-    else:
-        gateway = LEGACY_AGENTS_GATEWAY.format(policy=target / "policy.md")
+def blocks(target: Path, roles: dict[str, str] = ROLES, *,
+           gateway: str | None = None) -> dict[str, str]:
+    if gateway is None:
+        if roles == ROLES:
+            gateway = AGENTS_GATEWAY
+        elif roles == OLD23_ROLES:
+            gateway = OLD23_AGENTS_GATEWAY
+        elif roles == OLD21_ROLES:
+            gateway = OLD21_AGENTS_GATEWAY
+        else:
+            gateway = LEGACY_AGENTS_GATEWAY
+    gateway = gateway.format(policy=target / "policy.md", visualization=target / "CODE-VISUALIZATION.md")
     instructions = f"{BEGIN}\n{gateway}{END}\n"
     config = [BEGIN]
     for role, description in roles.items():
@@ -284,7 +299,7 @@ def load_manifest(path: Path, home: Path, expected: dict[str, str]) -> tuple[Sta
         inventory = set(value["bundle_digests"])
         if inventory not in (set(LEGACY_FILES), set(ADVISORY_FILES), set(CONTROLLER_FILES),
                              set(ENGINEERING_FILES), set(SWARM_FILES), set(OLD21_FILES),
-                             set(OLD22_FILES), set(OLD23_FILES), set(FILES)):
+                             set(OLD22_FILES), set(OLD23_FILES), set(OLD24_FILES), set(FILES)):
             raise ValueError("unexpected bundle file list")
         if inventory == set(LEGACY_FILES):
             known_blocks = blocks(home / "delegation-kit", LEGACY_ROLES)
@@ -293,12 +308,11 @@ def load_manifest(path: Path, home: Path, expected: dict[str, str]) -> tuple[Sta
         elif inventory == set(OLD21_FILES):
             known_blocks = blocks(home / "delegation-kit", OLD21_ROLES)
         elif inventory == set(OLD22_FILES):
-            known_blocks = blocks(home / "delegation-kit", OLD23_ROLES)
-            target = home / "delegation-kit"
-            old_gateway = OLD22_AGENTS_GATEWAY.format(policy=target / "policy.md")
-            known_blocks["AGENTS.md"] = f"{BEGIN}\n{old_gateway}{END}\n"
+            known_blocks = blocks(home / "delegation-kit", OLD23_ROLES, gateway=OLD22_AGENTS_GATEWAY)
         elif inventory == set(OLD23_FILES):
             known_blocks = blocks(home / "delegation-kit", OLD23_ROLES)
+        elif inventory == set(OLD24_FILES):
+            known_blocks = blocks(home / "delegation-kit", OLD24_ROLES, gateway=OLD23_AGENTS_GATEWAY)
         elif inventory == set(FILES):
             known_blocks = expected
         else:
