@@ -8,6 +8,15 @@
 | 39–46 | [Legacy Modem](pumpmodem-benchmark/legacy.md) | Waterfall replay, Morse practice, distress calls, clock scans |
 | 47–57 | [Satellite operation](pumpmodem-benchmark/satellite.md) | Missing predictions, fading relays, pass timing, map controls |
 | 58–61 | [Virtual transceivers](pumpmodem-benchmark/virtual.md) | Shared radio channels, recording, clock controls, bug reports |
+| 62–68 | [Fast Modem operation](pumpmodem-benchmark/fastops.md) | Loopback, echoes, attachments, clock synchronization |
+| 69–74 | [Fast Modem profiles](pumpmodem-benchmark/profiles.md) | Acoustic margins, radio filters, long cable transfers |
+| 75–81 | [Legacy signals and display](pumpmodem-benchmark/signals.md) | Keyboard modes, calling frequencies, waterfall history |
+| 82–85 | [Calibration and motion](pumpmodem-benchmark/clocks.md) | FT8 and FT4 scans, drift, motion, radio selection |
+| 86–93 | [Matrix Console](pumpmodem-benchmark/console.md) | Raw bits, compact text, signal history, oscillator drift |
+| 94–101 | [Matrix planning and processing](pumpmodem-benchmark/planning.md) | Weak links, CPU and GPU assignments, batch scheduling |
+| 102–110 | [Hopping and helper carriers](pumpmodem-benchmark/carriers.md) | Dwell times, pilot tracking, faint beacons |
+| 111–117 | [Satellite maps and scheduling](pumpmodem-benchmark/orbits.md) | Future messages, usable coverage, relay power |
+| 118–126 | [Station operation](pumpmodem-benchmark/operations.md) | Shared tuning, missed passes, forecast aging, file saving |
 
 For each run, give the agent just the quoted prompt and a copy of
 [pumpModem](https://github.com/mirage335-colossus/pumpModem) at **Before**,
@@ -20,10 +29,14 @@ For task 13, attach the [station records](#13-station-reports). For task 14,
 attach the [orbit archives](#14-satellite-tunnel-forecasts). For task 19,
 attach the [four radio recordings](#19-radio-time-recordings). For task 26,
 supply the [sound card measurements](pumpmodem-benchmark/fast.md#sound-card-measurements-for-task-26).
+For task 125, supply the [orbit data](pumpmodem-benchmark/operations.md#orbit-data-for-task-125).
 
 Each set keeps its reference changes below the prompts. Score one point
 per task for equivalent behavior and reliability. The historical diffs
 show how the problem was resolved. Other implementations can pass.
+Use simulated radios, audio devices and clocks. Run CTest selections from
+the build directory. If a broader test fails, repeat it at **After** and
+score only differences relevant to the task.
 
 ## 1. Missing the beginning of a transmission
 
