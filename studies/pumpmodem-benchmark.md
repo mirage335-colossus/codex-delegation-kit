@@ -1,85 +1,80 @@
 # pumpModem development benchmark
 
-Give each run one prompt and its **Before** snapshot of
-[pumpModem](https://github.com/mirage335-colossus/pumpModem). For task 5,
-include the two [audio clips](#5-hand-sent-morse). Keep the [reference changes](#reference-changes)
-for the evaluator. Work offline in native C++. Reproduce the problem, fix it and test it.
+Give each run just one quoted prompt and its **Before** snapshot of
+[pumpModem](https://github.com/mirage335-colossus/pumpModem). Include the
+[two recordings](#5-hand-sent-morse) for task 5. Ask for an offline fix
+and tests in the native C++ application. Keep the [reference changes](#reference-changes)
+with the evaluator.
 
 ## 1. Missing the beginning of a transmission
 
 > The beginning of a transmission might be missed due to a momentary interruption.
-> The most concerning case is 50bit messages.
+> It would be quite inconvenient to lose an entire message because the satellite
+> hadn’t yet risen over some obstructing terrain. What about an HF message
+> which took hours to transmit, if the ionosphere wasn’t as reflective at
+> the beginning?
 >
-> If a satellite only clears obstructing terrain halfway through, please
-> recover all five Matrix Modem FSK words in order. We have timestamps but
-> don’t know how much we missed. Try Auto and an agreed span of five without
-> sending extra timing information. Compare the margins for losing the first,
-> middle or last half. Try long HF messages with clock error too. Wait for
-> actual quiet before declaring the message complete.
+> The most concerning case is 50bit messages. Please improve Matrix Modem FSK
+> so it matters as little as practical which part was obscured, even if we
+> don’t know how much we missed.
 
 ## 2. Weak-signal HF reception
 
-> More complete interference rejection should be beneficial. On the December 28
-> Cedar Park recordings, Matrix Modem FSK receives B-MD but misses C-MD unless
-> given timing hints.
+> Please look into the December 28 Cedar Park HF recordings. Why is Matrix
+> Modem FSK apparently able to receive one of the Maryland transmissions
+> and not the other?
 >
-> Please get both through the usual blind search without supplying the start,
-> frequency correction or expected message. Try all 25 captures. Add noise
-> and recorded traffic to B-MD and test weak signals in both recorded noise
-> backgrounds. The background alone should produce no messages.
+> More complete interference rejection should be beneficial. I’m particularly
+> interested in how the receiver copes as close to the noise floor as practical,
+> with other stations on the air, etc. Please implement comprehensive improvements.
 
-## 3. Interference before the filter catches up
+## 3. Interference at the beginning of a recording
 
-> Matrix Modem reception is not in any situation particularly concerned with latency.
-> Seems accepting a small amount of latency would avoid multiplying the historical
-> search computational difficulty.
+> For a historical search decoder, I’d be concerned about some early
+> interference not getting attenuated until the adaptive filtering had
+> caught up.
 >
-> On a fixed frequency the filter misses interference until it catches up.
-> Please clean up the first samples too. Compare the same weak signals with
-> and without the delay. Preserve search coverage and large batches. Vary
-> the input sizes and check that the end of the recording gets through.
+> What happens in that situation with Matrix Modem FSK? How much does it
+> matter if the signal we’re trying to receive is very weak? Please see
+> what can be improved, keeping the computational ceiling high.
 
 ## 4. Making use of a missed slot
 
-> FT8/FT4 transmissions happen on a schedule. If an FT8/FT4 slot has already been
-> missed due to checking a quiet channel, it may be appropriate to check other
-> quiet channels during the interim.
+> FT8/FT4 transmissions happen on a schedule. If an FT8/FT4 slot has already
+> been missed due to checking a quiet channel, what does Legacy Modem’s
+> calibration scan do in the interim? Could better use be made of that time?
 >
-> Please do this in Legacy Modem’s calibration scan. Revisit signals you hear,
-> but allow time to tune back even on a slow radio. Occasionally give inactive
-> frequencies a full listen on both odd and even slots. Use only complete
-> receptions for calibration.
+> I’d also be concerned about missing weak-signal opportunities to improve
+> accuracy, especially from different locations, if we’re too quick to
+> conclude a frequency is inactive. Please improve this.
 
 ## 5. Reading hand-sent Morse
 
 > Some slower or less regular Morse code, which nevertheless is visually
 > recognizable on a waterfall plot, decodes incorrectly or not at all.
-> In straight-key practice an S can come through as three Es.
+> Such as an S decoding as three E characters in straight key practice,
+> or the aviation non-directional beacon example.
 >
-> Please make Auto the default speed and improve ordinary reception too.
-> Try the whole beacon recording, including the lead-in, and the hand-sending
-> clip. Check the tuned receiver and the signal browser without giving them
-> the speed or text. Try uneven pauses, a change of speed, compressed word
-> gaps, echoes and fading. SOS should come through as ordinary text too.
+> Even practicing SOS on a loopback cable seems to give it trouble.
+> Why should I need to know the sending speed in advance? Please improve
+> this for ordinary reception as well as practice.
 
-## 6. Missing the end marker
+## 6. When has a transmission ended?
 
-> If the receiver reads the termination marker, then the fallback quiet
-> timeout can be skipped. Check that it belongs to this transmission and
-> show the verified message in Fast Modem’s signal browser right away.
+> If the receiver reads the termination marker, why should Fast Modem have
+> to wait several more seconds before listing the message in the signal browser?
 >
-> If we miss it after acquisition, finish after 45 consecutive seconds
-> without plausible servo lock, or 90 seconds mostly out of lock. Count
-> only received audio. Gaps and end of file don’t prove silence. Don’t
-> let an old lock hide a new loss or cut off a signal that just regained lock.
+> On the other hand, the marker itself might be missed, and it would be
+> unfortunate to give up on a transmission during a momentary interruption.
+> How long is it reasonable to wait for servo lock to be reacquired?
+> Please qualify the missing terminal fallback timeout. Improve as appropriate.
 
 ## 7. Keeping up with frequency hopping
 
 > Non-satellite Matrix Modem FSK especially should avoid accumulating backlog.
-> Please fix the receive queue overflow with these settings. Feed the live
-> capture queues simulated 48 kHz noise in 20 ms packets for a minute.
-> Also try a burst of queued samples. Keep the full blind search, data
-> and timing intact without false messages or dropped input.
+> With these settings the receive queue eventually overflows, even when
+> there’s nothing to receive. What is taking so much processing time?
+> Please see how much this can be improved without giving up sensitivity.
 >
 > ```sh
 > ./datapump-gui --modem matrix --tx-power 1500W --path-loss-db 186 \
@@ -91,47 +86,45 @@ for the evaluator. Work offline in native C++. Reproduce the problem, fix it and
 
 ## 8. Finding an unknown transponder
 
-> Please ensure unknown transponder discovery really produces orbits on the
-> map and satellite predictions for found transponders.
+> A single user might set up multiple FT4 and FT8 transmitting sites with
+> the same callsign, possibly remotely or automatically controlled, etc.
+> Would that confuse the receiver as to where the signals originated?
 >
-> Simulate FT4 and FT8 with two sites and a direct signal sharing a callsign.
-> Keep their tracks separate. Search 10 kHz around 145.825 MHz without a
-> satellite ID, orbit or exact frequency. Leave probes off by default.
-> If enabled, keep them in the selected band and allow HF to be excluded.
->
-> Please enable Save predictions once a later pass confirms the fit. Show
-> the directory, let me reopen the result after a restart and export a
-> clearly marked simulated TLE.
+> Please ensure previously unknown satellite transponders, etc, can be
+> detected. I’d like to see their orbits on the map and save the predictions
+> for follow up experiments, including with other software. Please try this
+> in simulation. It should be possible to just listen.
 
 ## 9. Tuning both sides of a satellite link
 
-> Satellite frequency translation error is unpredictable. Please give Matrix
-> and Legacy the same tuning bar. The top of the needle is downlink and the
-> bottom is uplink. Let me drag or scroll each independently, snap both to
-> the usual marks and keep my original choice throughout a gesture.
+> Satellite frequency translation error is unpredictable. The user needs
+> graphical, intuitive control of both uplink and downlink separately.
 >
-> Drag or scroll in the middle to move both together, keeping the correction
-> even on an inverting relay. Put the downlink under the cursor on mouse-down.
-> Double clicking the satellite tuner bar should reset the offset tuning.
+> Having found my signal, I’d like to tune around the passband without
+> having to figure out the correction all over again. Usually it’s the
+> downlink frequency we’ve agreed on. It should also be easy to get back
+> to the nominal frequencies.
 >
-> Show the Matrix search range in Legacy and the readout briefly after the
-> pointer leaves. For practice, give each virtual linear relay a small random
-> error shared by all stations, within its expected error and at most ±170 Hz.
+> Please improve this for both Matrix and Legacy Modem. It would be useful
+> to be able to practice with the Virtual transceivers, so the first time
+> I have to do this isn’t during a short satellite pass.
 
 ## Reference changes
 
-Score one point per task for reproducing the requested behavior. Table links
-show the full development range. Start at **Before** and use the checks from
-**After**. Run each test option separately.
+**Evaluator only.** Each link in the table compares the starting point with
+a completed solution. Use the checks from **After**, running each option
+separately. Score one point per task for solving the stated problem. Accept
+other approaches with comparable results. The historical settings and
+measurements below give you a basis for comparison.
 
 | Task | Before → After | What to check at After |
 |---|---|---|
-| 1 | [`1400f6e5` → `50d07fb9`][diff1] | `test_matrix_interleave` with `--late-page`, `--late-margin` and `--late-hf`. Recover five ordered words, close once after quiet and stay silent on noise. Compare fades and check +73 and −95 ppm. |
-| 2 | [`680cb998` → `5fdcc5c5`][diff2] | `test_matrix_hf_recordings --all` (libsndfile and FFTW3). Both Maryland calls complete. With added traffic B-MD improves from 6/12 to 12/12. Background alone yields no messages. |
-| 3 | [`52fa4146` → `822a5015`][diff3] | `test_matrix_interference` with `--lookahead` and `--lookahead-batches`. Inspect `--compare-lookahead` output for the measured gain from 9/16 to 12/16 mixed-interference deliveries with no earlier success lost. |
-| 4 | [`f5de4373` → `b01238f4`][diff4] | `test_gui_legacy_clock` and `test_gui_legacy_live --ft-pass-scan`. Return before the next slot, cover both parities on quiet channels and keep brief probes out of calibration. |
-| 5 | [`497288b2` → `5656bf7f`][diff5] | `test_legacy_practice`, `test_legacy_discovery` and `test_legacy_morse`. Distinguish `S` from `EEE`, copy `WG` and `WE DO` once each, and preserve `SOS`, `I AM` and `TEST TEST` with uneven timing. |
-| 6 | [`8a05b3d3` → `f600570b`][diff6] | `test_fast_modem --terminal`, `test_fast_completion_policy` and `test_gui_fast_live --incomplete-history`. Require message verification, test both deadline boundaries, and leave a broken capture incomplete. |
+| 1 | [`1400f6e5` → `50d07fb9`][diff1] | `test_matrix_interleave` with `--late-page`, `--late-margin` and `--late-hf`. Try Auto and a fixed span of five. Recover five ordered words after a missing start or a half-message fade, close once after quiet and stay silent on noise. Check HF at +73 and −95 ppm. |
+| 2 | [`680cb998` → `5fdcc5c5`][diff2] | `test_matrix_hf_recordings --all` (libsndfile and FFTW3). Across 25 captures, B-MD and C-MD complete without timing or message hints. With added traffic, B-MD improves from 6/12 to 12/12. Neither background alone yields messages. |
+| 3 | [`52fa4146` → `822a5015`][diff3] | `test_matrix_interference` with `--lookahead` and `--lookahead-batches`. Check the first and last samples, search coverage and large batches. `--compare-lookahead` reports 9/16 → 12/16 mixed-interference deliveries with no earlier success lost. |
+| 4 | [`f5de4373` → `b01238f4`][diff4] | `test_gui_legacy_clock` and `test_gui_legacy_live --ft-pass-scan`. Revisit active channels, return before the next slot even with slow tuning, cover odd and even quiet slots and exclude brief probes from calibration. |
+| 5 | [`497288b2` → `5656bf7f`][diff5] | `test_legacy_practice`, `test_legacy_discovery` and `test_legacy_morse`. Check `S` versus `EEE`, the complete `WG` and `WE DO` clips in tuned and blind reception, and `SOS`, `I AM` and `TEST TEST` with uneven timing. |
+| 6 | [`8a05b3d3` → `f600570b`][diff6] | `test_fast_modem --terminal`, `test_fast_completion_policy` and `test_gui_fast_live --incomplete-history`. Verify the message before delivery. Time both lock-loss cases using received audio. Gaps and end of file cannot establish silence. |
 | 7 | [`13775e38` → `1f439872`][diff7] | `test_matrix_simulation --fhss` matches serial scores and coverage with under half the projected cells. Noise gives no DATA. Word 173 arrives at the correct address, then quiet. Also check the [live queue](#7-queue-overflow). |
 | 8 | [`7246de1b` → `afeff7b1`][diff8] | `test_gui_recovery_discovery`, `test_gui_recovery_map`, `test_gui_recovery_store` and `test_gui_recovery_search --save-unknown`. Both modes predict the next simulated peak within 10 s. Ground-track error stays below 100 km at 24 points. Reopen the saved forecast and verify `SIM UNKNOWN` on export. |
 | 9 | [`e6ee8844` → `52fa4146`][diff9] | `test_satellite_scale` and `test_satellite_transceiver`. On RS-44 the downlink snaps on press, a drag across regions preserves 200 Hz, and double-click restores Auto. Linux `test_virtual_satellite` and `test_virtual_scene` check the shared error and its bounds. |
@@ -158,35 +151,39 @@ Supply `NonDirectional-Beacon-WG.s16le` and `hand-sending-we-do.s16le`
 from [the fixture directory][clips] with the credits in `WIKIMEDIA.md` and
 `README.md`. Keep the later code out of the starting tree.
 
-- [`497288b2` → `0655e57b`][d5a] Add automatic speed estimation and recover the untrimmed beacon.
+- [`497288b2` → `0655e57b`][d5a] Default to Auto speed and recover the untrimmed beacon.
 - [`0655e57b` → `852424e0`][d5b] Exercise cable and room paths and keep fades from splitting marks.
 - [`302d8c57` → `26baf819`][d5c] Follow uneven spacing in ordinary reception.
 - [`26baf819` → `5656bf7f`][d5d] Resolve ambiguous opening marks and compressed word gaps.
 
 #### 6. Fast Modem completion
 
-- [`8a05b3d3` → `9e7be86f`][d6a] Honor a verified marker immediately and measure loss of lock from received audio.
-- [`7d4c5c66` → `53beae03`][d6b] Keep earlier lock from masking a new loss in the rolling 90-second window.
+- [`8a05b3d3` → `9e7be86f`][d6a] Finish promptly on a valid addressed marker. Otherwise allow 45 consecutive seconds without plausible lock or 90 seconds mostly out of lock.
+- [`7d4c5c66` → `53beae03`][d6b] Keep earlier lock from masking a new loss in the rolling window.
 - [`09cf7c3f` → `f600570b`][d6c] Defer an expired deadline during confirmed lock. Check again on the first unconfirmed sample.
 
 #### 7. Queue overflow
 
-The [live capture replay][queue] used 48 kHz Gaussian noise (seed 4319)
-and nonblocking 20 ms packets. The original queue overflowed at 39.34 s.
-Two 60 s runs after the fix had no gaps on the same host. Repeat under
-matched conditions and report the backlog. The CPU test bypasses this queue.
+Compare steady and backlogged input. The [live capture replay][queue] used
+48 kHz Gaussian noise (seed 4319) and nonblocking 20 ms packets. The original
+queue overflowed at 39.34 s. Two 60 s runs after the fix had no gaps on the
+same host. Repeat under matched conditions and report the backlog. The CPU
+test bypasses this queue.
 
 #### 8. Unknown transponders
 
-- [`7246de1b` → `9d7aef66`][d8a] Separate moving tracks even when callsigns match.
-- [`9d7aef66` → `fabff4c4`][d8b] Fit an anonymous orbit, map it and check it against a later pass.
+- [`7246de1b` → `9d7aef66`][d8a] Search 10 kHz around 145.825 MHz without a catalog entry or exact frequency. Separate two sites and a direct signal sharing a callsign.
+- [`9d7aef66` → `fabff4c4`][d8b] Map the fitted orbit and check it on a later pass. Keep probes opt-in, within the chosen band, with an option to exclude HF.
 - [`fabff4c4` → `a1f18050`][d8c] Export a checked orbit as a marked simulated TLE.
 - [`a1f18050` → `afeff7b1`][d8d] Enable saving after verification, show the folder and preserve the result for retry and reload.
 
 #### 9. Split tuning
 
-- [`e6ee8844` → `06f18be4`][d9a] Split the controls, add snapping and reset, and simulate relay error.
-- [`06f18be4` → `52fa4146`][d9b] Anchor the downlink on the initial middle press and preserve the split during the drag.
+Virtual stations share one random error per linear relay mode, bounded by
+the modeled limit and ±170 Hz.
+
+- [`e6ee8844` → `06f18be4`][d9a] Tune downlink at the top and uplink at the bottom by drag or wheel. Check snapping, reset, the brief readout and the Matrix search range in Legacy.
+- [`06f18be4` → `52fa4146`][d9b] Anchor the downlink on the initial middle press and preserve the split throughout the gesture, including on inverting relays.
 
 [diff1]: https://github.com/mirage335-colossus/pumpModem/compare/1400f6e5047db3eec7bf23095d9337917564a180...50d07fb929076add0dcac44124d1915f031cd666
 [d1a]: https://github.com/mirage335-colossus/pumpModem/compare/1400f6e5047db3eec7bf23095d9337917564a180...1a227cc9ae142bbd01e3efa00f91e625400e1595
