@@ -1,80 +1,82 @@
 # pumpModem development benchmark
 
-Give each run just one quoted prompt and its **Before** snapshot of
-[pumpModem](https://github.com/mirage335-colossus/pumpModem). Include the
-[two recordings](#5-hand-sent-morse) for task 5. Ask for an offline fix
-and tests in the native C++ application. Keep the [reference changes](#reference-changes)
-with the evaluator.
+For each run, give the agent just the quoted prompt and a copy of
+[pumpModem](https://github.com/mirage335-colossus/pumpModem) at **Before**,
+without later Git history. Ask for implementation and testing offline in
+native C++. Keep headings and [reference changes](#reference-changes) with
+the evaluator. Task 2 already includes its recordings. For task 5, attach
+the [two audio files](#5-hand-sent-morse) and their credits separately.
 
 ## 1. Missing the beginning of a transmission
 
-> The beginning of a transmission might be missed due to a momentary interruption.
-> It would be quite inconvenient to lose an entire message because the satellite
-> hadn’t yet risen over some obstructing terrain. What about an HF message
-> which took hours to transmit, if the ionosphere wasn’t as reflective at
-> the beginning?
+> Regarding Matrix Modem FSK acquisition after missing an unknown beginning...
 >
-> The most concerning case is 50bit messages. Please improve Matrix Modem FSK
-> so it matters as little as practical which part was obscured, even if we
-> don’t know how much we missed.
+> The beginning of a transmission might be missed due to a momentary
+> interruption. It would be quite inconvenient, if not impractical, if an entire
+> satellite pass, or a message which took hours to transmit, was missed.
+>
+> Most of all, there should be no situation in which it is not possible to
+> recover a 50bit message from any part being nearly equally obscured, as close
+> as practical to the margins in decibels requested.
 
 ## 2. Weak-signal HF reception
 
-> Please look into the December 28 Cedar Park HF recordings. Why is Matrix
-> Modem FSK apparently able to receive one of the Maryland transmissions
-> and not the other?
+> Please contemplate the December 28 Cedar Park HF recordings for Matrix Modem
+> FSK. Apparently, some serious receiver defects were identified. More complete
+> interference rejection should be beneficial.
 >
-> More complete interference rejection should be beneficial. I’m particularly
-> interested in how the receiver copes as close to the noise floor as practical,
-> with other stations on the air, etc. Please implement comprehensive improvements.
+> It may be useful to see the lowest practical transmission power, as close to
+> the noise floor as practical, to see how the receiver copes with a
+> particularly difficult situation.
+>
+> Please implement comprehensive improvements.
 
 ## 3. Interference at the beginning of a recording
 
-> For a historical search decoder, I’d be concerned about some early
-> interference not getting attenuated until the adaptive filtering had
-> caught up.
+> For a historical search decoder, removing interference in real-time would seem
+> to have the disadvantage of some early interference not getting attenuated,
+> until the adaptive filtering had caught up.
 >
-> What happens in that situation with Matrix Modem FSK? How much does it
-> matter if the signal we’re trying to receive is very weak? Please see
-> what can be improved, keeping the computational ceiling high.
+> Please improve the interference removal used by the Matrix Modem receiver,
+> keeping the computational ceiling high.
 
 ## 4. Making use of a missed slot
 
-> FT8/FT4 transmissions happen on a schedule. If an FT8/FT4 slot has already
-> been missed due to checking a quiet channel, what does Legacy Modem’s
-> calibration scan do in the interim? Could better use be made of that time?
+> Regarding Legacy Modem time/frequency calibration...
 >
-> I’d also be concerned about missing weak-signal opportunities to improve
-> accuracy, especially from different locations, if we’re too quick to
-> conclude a frequency is inactive. Please improve this.
+> FT8/FT4 transmissions happen on a schedule. If an FT8/FT4 slot has already
+> been missed due to checking a quiet channel, it may be appropriate to check
+> other quiet channels during the interim.
+>
+> Inactive frequencies should be, albeit more rarely, occasionally given an
+> FT8/FT4 listen for an entire slot, so weak-signal opportunities to improve
+> accuracy (especially to diversify originating location, etc) are not missed.
 
 ## 5. Reading hand-sent Morse
 
 > Some slower or less regular Morse code, which nevertheless is visually
-> recognizable on a waterfall plot, decodes incorrectly or not at all.
-> Such as an S decoding as three E characters in straight key practice,
-> or the aviation non-directional beacon example.
+> recognizable on a waterfall plot, decodes incorrectly or not at all. Such as
+> an S decoding as three E characters, or the aviation non-directional beacon
+> example.
 >
-> Even practicing SOS on a loopback cable seems to give it trouble.
-> Why should I need to know the sending speed in advance? Please improve
-> this for ordinary reception as well as practice.
-
-## 6. When has a transmission ended?
-
-> If the receiver reads the termination marker, why should Fast Modem have
-> to wait several more seconds before listing the message in the signal browser?
+> If relevant improvements are applicable to reasonably common Morse practice,
+> then please ensure improvements are broadly applied as appropriate across
+> Morse reception.
 >
-> On the other hand, the marker itself might be missed, and it would be
-> unfortunate to give up on a transmission during a momentary interruption.
-> How long is it reasonable to wait for servo lock to be reacquired?
-> Please qualify the missing terminal fallback timeout. Improve as appropriate.
+> More accurate reception of Morse, including straight key, is desirable.
+
+## 6. Fast Modem reception
+
+> If the Fast Modem receiver reads the termination marker, the data can be
+> immediately accepted as complete (ie. listed in signal browser) without
+> waiting for the seconds without valid symbols.
+>
+> Please qualify the missing terminal fallback timeout. It should be sufficient
+> to establish confidence servo lock will not be reacquired.
 
 ## 7. Keeping up with frequency hopping
 
 > Non-satellite Matrix Modem FSK especially should avoid accumulating backlog.
-> With these settings the receive queue eventually overflows, even when
-> there’s nothing to receive. What is taking so much processing time?
-> Please see how much this can be improved without giving up sensitivity.
 >
 > ```sh
 > ./datapump-gui --modem matrix --tx-power 1500W --path-loss-db 186 \
@@ -86,36 +88,37 @@ with the evaluator.
 
 ## 8. Finding an unknown transponder
 
-> A single user might set up multiple FT4 and FT8 transmitting sites with
-> the same callsign, possibly remotely or automatically controlled, etc.
-> Would that confuse the receiver as to where the signals originated?
+> A single user might set up multiple FT4 and FT8 transmitting sites with the
+> same callsign, possibly remotely or automatically controlled, etc,
+> particularly on VHF and UHF. Please ensure mix ups do not consequentially
+> prevent successful recovery.
 >
-> Please ensure previously unknown satellite transponders, etc, can be
-> detected. I’d like to see their orbits on the map and save the predictions
-> for follow up experiments, including with other software. Please try this
-> in simulation. It should be possible to just listen.
+> Please ensure unknown transponder discovery really produces orbits on the map
+> and satellite predictions for found transponders, so it will be possible to
+> perform follow up experiments. Please ensure the predictions can be saved.
+>
+> Please use simulations, etc, implement improvements, etc.
 
 ## 9. Tuning both sides of a satellite link
 
 > Satellite frequency translation error is unpredictable. The user needs
 > graphical, intuitive control of both uplink and downlink separately.
 >
-> Having found my signal, I’d like to tune around the passband without
-> having to figure out the correction all over again. Usually it’s the
-> downlink frequency we’ve agreed on. It should also be easy to get back
-> to the nominal frequencies.
+> The Legacy Modem satellite tuner bar might be more intuitive if more closely
+> resembling some of the features of the Matrix Modem satellite tuner bar. It
+> should be possible to retain the offset tuning when changing frequencies, or
+> reset it.
 >
-> Please improve this for both Matrix and Legacy Modem. It would be useful
-> to be able to practice with the Virtual transceivers, so the first time
-> I have to do this isn’t during a short satellite pass.
+> A slight, random frequency translation error should be specifically modeled
+> for Virtual transceivers. This should help users practice being ready for this
+> situation and maintaining quick offset fine tuning skill.
 
 ## Reference changes
 
-**Evaluator only.** Each link in the table compares the starting point with
-a completed solution. Use the checks from **After**, running each option
-separately. Score one point per task for solving the stated problem. Accept
-other approaches with comparable results. The historical settings and
-measurements below give you a basis for comparison.
+**Evaluator only.** Compare the result with the complete **After** revision,
+including the later corrections. Run each test option separately. Award one
+point per task for equivalent behavior and reliability. The implementation
+can differ from the historical one.
 
 | Task | Before → After | What to check at After |
 |---|---|---|
