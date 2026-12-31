@@ -69,13 +69,25 @@
 | 385–388 | [Choosing a usable link](pumpmodem-benchmark/earlyplanning.md) | Bitrate ceiling, whole-message estimates, weak signals, long symbols |
 | 389–396 | [Early Fast and Legacy transfers](pumpmodem-benchmark/firsttransfers.md) | Cable and acoustic throughput, damaged files, keyboard modes |
 | 397–400 | [Bursts, Helper Carrier and noise](pumpmodem-benchmark/burstsignals.md) | Slow reception, full-screen waterfall, distortion, transmit noise |
+| 401–405 | [Operating the station](pumpmodem-benchmark/stationchoices.md) | Repeated telegrams, station controls, real-time tuning, Auto power |
+| 406–408 | [Bench settings and playback](pumpmodem-benchmark/benchsettings.md) | Real transmissions, memory limits, the original Matrix prototype |
+| 409–412 | [Terminal, touchscreen and browser](pumpmodem-benchmark/frontends.md) | SSH, touch input, native and WebAssembly audio |
+| 413–415 | [Local builds](pumpmodem-benchmark/builds.md) | Parallel jobs, shell portability, stale revision reports |
+| 416–418 | [SONATE-2 reception](pumpmodem-benchmark/replywindows.md) | Continuing a page, tuning during a reply, partial reports |
+| 419–424 | [Spreading and hopping](pumpmodem-benchmark/spreading.md) | Shift lists, quiet intervals, static Doppler, weak-link estimates |
+| 425–430 | [Fast Modem on the desktop](pumpmodem-benchmark/fastchoices.md) | Cold startup, spread labels, SSB rates, loopback limits, a popup regression |
+| 431–435 | [Helper Carrier and very weak signals](pumpmodem-benchmark/pilotstudies.md) | Pilot measurements, changing paths, multi-day planning, three carriers |
+| 436–438 | [Reading Legacy signals](pumpmodem-benchmark/legacyair.md) | Tuning by eye, overlapping Morse stations, signed text |
+| 439–441 | [Practice material and operator guidance](pumpmodem-benchmark/operatorreference.md) | Morse examples, repeater coverage, choosing a modem |
+| 442–447 | [First receiver and profile controls](pumpmodem-benchmark/receiverscope.md) | Signal plots, transmission profiles, observer and Helper estimates |
 
 ### Historical prompts
 
-Tasks **317–327, 334, 338–345 and 376–400** start with reconstructed prompts.
+Tasks **317–327, 334, 338–345, 376–400, 409–424, 431–435 and 442–447**
+start with reconstructed prompts.
 They draw on pumpModem’s [original specification](https://github.com/mirage335-colossus/pumpModem/blob/ae06e105bfa4d7f46e8d6dda9fa4c67ae415727b/docs/original-specification.md),
 commit descriptions, development notes and regression tests. Report these
-45 tasks separately from the 355 remixed user requests.
+72 tasks separately from the 375 remixed user requests.
 
 ### Running a task
 
@@ -104,14 +116,27 @@ For task 199, supply the [suggested dropdowns](pumpmodem-benchmark/workloads.md#
 For tasks 317 and 318, supply the [offline GUI dependencies](pumpmodem-benchmark/portablegui.md#offline-dependencies-for-tasks-317-and-318).
 For task 390, make the [offline reference tables](pumpmodem-benchmark/firsttransfers.md#offline-material-for-task-390) available.
 
+For the later sets, see the [AO-73 analysis](pumpmodem-benchmark/stationchoices.md#running-task-405),
+[detector prototype](pumpmodem-benchmark/benchsettings.md#running-task-408),
+[frontend dependencies](pumpmodem-benchmark/frontends.md#offline-setup),
+[SONATE-2 inputs](pumpmodem-benchmark/replywindows.md#recording-and-transmitter-details-for-task-416)
+and [weak-signal tools](pumpmodem-benchmark/pilotstudies.md#offline-setup-for-tasks-433435).
+Use Linux for the virtual receiver in 417–418. Check the
+[Legacy build input](pumpmodem-benchmark/legacyair.md#dependencies-for-task-436)
+for 436. For 437, provide the
+[40 m recording and credits](pumpmodem-benchmark/legacyair.md#audio-for-task-437).
+Tasks 405 and 439–441 cover analysis, [data preparation](pumpmodem-benchmark/operatorreference.md#offline-materials-for-tasks-439-and-440)
+and documentation. Judge the reproducibility and usefulness of those results.
+
 **Use separate starting trees** for [293](pumpmodem-benchmark/relayaccess.md#running-task-293),
 [310](pumpmodem-benchmark/stationmonitor.md#310-one-shared-transceiver-row),
 [314 and 316](pumpmodem-benchmark/sitesandspots.md#reference-changes),
 [320](pumpmodem-benchmark/portablegui.md#320-dimming-the-qr-code-across-consoles),
 [342](pumpmodem-benchmark/consoledrafts.md#342-presenting-the-qr-code-at-full-window-size),
-[379](pumpmodem-benchmark/startingasignal.md#379-copying-a-received-message-safely)
-and [380](pumpmodem-benchmark/audiocontinuity.md#380-adjusting-the-soundcard-output-across-modems).
-These features reached other modems later. For each start, give only the
+[379](pumpmodem-benchmark/startingasignal.md#379-copying-a-received-message-safely),
+[380](pumpmodem-benchmark/audiocontinuity.md#380-adjusting-the-soundcard-output-across-modems)
+and [440](pumpmodem-benchmark/operatorreference.md#440-what-would-a-morse-operator-recognize).
+Later stages depend on new modems or data. For each start, give only the
 indicated paragraphs and a fresh copy of that start’s **Before** tree.
 Use the listed ranges as checkpoints. Award one point for passing all starts.
 
