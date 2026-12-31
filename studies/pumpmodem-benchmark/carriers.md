@@ -85,9 +85,15 @@ only the quoted prompt and the **Before** tree without Git history.
 
 ## 108. Losing the callsign with a different radio
 
-> 2mW DATA, 40W Helper Carrier, 14MHz shift, 100dB loss, -165dBm/Hz noise,
-> None spread, Fake: FCC, 0.4s dwell. With the IC-7100 this resolves the
-> auxiliary callsign. With the CB-SSB oscillator it does not.
+> 2mW DATA, 40W Helper Carrier, callsign 'blah', 14MHz shift, 100dB loss,
+> -165dBm/Hz noise, 3dB reserve, crystal, IC-7100, None spread, Auto waveform,
+> Fake: FCC, 0.4s dwell.
+>
+> Seems this resolves the auxiliary callsign. Whereas changing just the
+> shift oscillator to CB-SSB does not.
+>
+> 40mW DATA, Aux only +3dB, IC-7100, otherwise same settings. Seems this
+> also resolves the callsign.
 >
 > If Helper Carrier is enabled and shift oscillator errors amount to most of
 > or more than the usual ~2.2kHz SSB passband, then the shift oscillator at
@@ -134,7 +140,7 @@ Where options are listed separately, run one case per option.
 | 105 | [`004307df` → `488f534d`][diff105] | `test_gui_matrix`, `test_matrix_auxiliary` and `test_matrix_simulation --helper-carrier`. Check the total power and ratio limit, pilot levels, empty and populated callsigns, Aux only, decoded observations and quiet completion. |
 | 106 | [`488f534d` → `0c0d1eb9`][diff106] | `test_gui_matrix` and `test_matrix_auxiliary`. Check the waterfall includes measured carrier edges, replay and scope share the right time coordinates, and an Auxiliary record and its callsign remain selectable alongside later DATA. |
 | 107 | [`26234f18` → `9f1d1f4a`][diff107] | `test_matrix_simulation --helper-carrier` and `test_gui_matrix`. Compare DATA reception with and without the much stronger pilots. Test the blank callsign and check that reported DATA duration excludes closing quiet and any preceding capture. |
-| 108 | [`9f1d1f4a` → `8d9c8ab0`][diff108] | `test_matrix_auxiliary`, `test_matrix_simulation --helper-carrier` and `test_matrix_audio --live-pilot`. Compare both radios. Check tracking across hops, rejection of inconsistent pilots and release on dropout. Turning tracking off must disable live correction. |
+| 108 | [`9f1d1f4a` → `8d9c8ab0`][diff108] | `test_matrix_simulation --helper-carrier` and `test_matrix_auxiliary`. Recover `blah`, DATA and one completion with both oscillator models. Check CB-SSB tracking across hops and reject pilot aliases. Also try the IC-7100 Aux only settings in the Console simulation. Separately, `test_matrix_audio --live-pilot` checks in-band correction, release on dropout and disabled tracking. |
 | 109 | [`488f534d` → `a97f3bb7`][diff109] | `test_matrix_auxiliary` and `test_matrix_simulation --helper-carrier`. Try a weak phase reversal, blank and unresolved callsigns, both offset signs and hopping. Reject noise, plain tones and DATA alone. Distinguish detection from decoding the callsign. |
 | 110 | [`a97f3bb7` → `3d9ae3ba`][diff110] | `test_gui_matrix --suite-fhss` and `test_gui_matrix`. Check seven independent dropdowns. Change Run 4 to 99% loss and verify Run 7 still completes with 30% loss, +13 dB and no competing transmission. Keep false-admission tests separate. |
 

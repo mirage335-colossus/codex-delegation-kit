@@ -39,8 +39,16 @@ only the quoted prompt and the **Before** tree without Git history.
 > XO, shift oscillator Baseband clock, 30MHz shift, HF midlatitude moderate,
 > Auto waveform.
 >
-> Weak-signal reception to this extent is apparently still rejected. Please
-> comprehensively improve.
+> Please ensure the receiver is not taking advantage of non-diffuse simulated
+> spread, and is broadly capable of receiving under all feasible conditions.
+>
+> Automatic configuration should, for higher sensitivity weak-signal
+> reception, as a first priority establish excellent computational ceiling
+> margins (eg. DSP workspace), and as a next priority, keep
+> Low-Probability-of-Intercept reasonably high as practical, and as a next
+> priority, minimize transmit time/energy required.
+>
+> Please comprehensively improve.
 
 ## 97. Trying all HF spreads
 
@@ -120,7 +128,7 @@ Where options are listed separately, run one case per option.
 |---|---|---|
 | 94 | [`831c11f1` → `987d4ecc`][diff94] | `test_matrix_assignment` for shared CPU and GPU work, estimated costs and late-device completion. With Vulkan enabled and a device available, explicitly build and run `test_matrix_vulkan_coherent` and verify coherent scoring, hop cases and banked energy scores against the CPU reference. |
 | 95 | [`fc725095` → `79a6eec7`][diff95] | `test_matrix_simulation`, `test_matrix_wire_vectors` and `test_gui_matrix`. Check declared spread compatibility, automatic selection and rejection of an incompatible manual profile, plus decode and UTC address coverage at each automatic rate. |
-| 96 | [`23956f79` → `f976cd6c`][diff96] | `test_matrix_simulation` and `test_gui_matrix`. Check 190 dB across seven feasible diffuse spreads and the 191 dB OCXO case. Compare automatic and manual search limits. Verify UTC acquisition and rejection of plans that cannot meet the margin. |
+| 96 | [`23956f79` → `f976cd6c`][diff96] | `test_matrix_simulation` and `test_gui_matrix`. Check seven feasible 190 dB XO plans, 191 dB OCXO and rejection below reserve. Compare Auto and manual limits. Rank by processing headroom, then tone dwell as a proxy for interception risk, then airtime and energy. Check DATA and quiet against the [diffuse replays][replay96]. Separately check UTC audio acquisition with `test_matrix_audio --wide-long`. |
 | 97 | [`57065331` → `78f17ce2`][diff97] | `test_gui_matrix`. Compare each suite with the Console planner for every spread. Check the next tenth of a dB above each accepted maximum, the 210 dB ceiling, unsupported cases, ordered reports and DATA followed by scored quiet. |
 | 98 | [`c58a59a5` → `0238c5e8`][diff98] | `test_gui_matrix`. Queue short and long jobs, constrain memory, then release it before the first job finishes. Check that waiting jobs start promptly, unrelated devices do not block them and activity reflects actual assignments. |
 | 99 | [`d28d0de9` → `5b942939`][diff99] | `test_gui_matrix` and `test_matrix_assignment`. Check the 75% default, reduced headroom and the difference between waiting and rejection. With FLTK and a display, explicitly build the adapter test and run `test_fltk_adapter --matrix-workspace-visibility` and check the Developer mode dropdown. |
@@ -175,6 +183,7 @@ Tasks without a list below have a single solution commit.
 [diff94]: https://github.com/mirage335-colossus/pumpModem/compare/831c11f1e9b81668ee3fc208b7df96a8e7f831c2...987d4ecc32cb8e013d08fa0a063bb8596d0496be
 [diff95]: https://github.com/mirage335-colossus/pumpModem/compare/fc7250959395fb1f612c715226000c91ad753595...79a6eec786fbd8870ed1c5019cc70023c8abe18a
 [diff96]: https://github.com/mirage335-colossus/pumpModem/compare/23956f7917682f8a6771d1c87b9310a14f3986b9...f976cd6c5e36031c9dfd6f4a1683eaa00e95f7ea
+[replay96]: https://github.com/mirage335-colossus/pumpModem/blob/f976cd6c5e36031c9dfd6f4a1683eaa00e95f7ea/_appraisal/algorithms-matrixModem/detector-ui/long-link-check.md#diffuse-replay-across-spread-declarations
 [diff97]: https://github.com/mirage335-colossus/pumpModem/compare/570653316510b21af2b5019a5327fa6d048f85f6...78f17ce2ea3f3daaad7916b3a548373a95a7309e
 [diff98]: https://github.com/mirage335-colossus/pumpModem/compare/c58a59a5047af3e8d4454dc241fa47d58c0c8b13...0238c5e8515fe2626562fd72d0ec3b8236d742d4
 [diff99]: https://github.com/mirage335-colossus/pumpModem/compare/d28d0de940d143d11a5b72d3f59716a03276d86a...5b94293923c29036e0e4ff6ce8cb527982fbcd42

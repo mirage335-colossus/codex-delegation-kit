@@ -91,7 +91,11 @@ For task 125, also supply the [orbit data](#orbit-data-for-task-125).
 
 > Under no conditions is Data Pump allowed to save messages or files to disk,
 > copy to clipboard, etc, unless the user specifically chooses to save that
-> particular message or file.
+> particular message or file. Cryptographic signatures and received message
+> metadata should never be saved to disk.
+>
+> Selecting a Fast message by clicking on it is an explicit user act.
+> Copying that to clipboard is appropriate.
 >
 > If the nature of the files that will be saved, public keys and satellite
 > predictions, are limited to very strictly sanitized files, and there is no
@@ -117,7 +121,7 @@ Where options are listed separately, run one case per option.
 | 123 | [`4c82ea56` → `a1099903`][diff123] | `test_satellite_legacy`. Compare the satellite and pass listings. Use independent synthetic beacon observations and check that both uncertainty estimates narrow and the forecast improves on a later pass. |
 | 124 | [`c9eddf12` → `268176eb`][diff124] | `test_gui_legacy_live --satellite`. Switch back to Legacy. Withhold the first audio block, then try silent PCM. Check restart, resumed waterfall history and exclusive use of the paired input without falling back to a microphone. |
 | 125 | [`401ed69e` → `884dc512`][diff125] | `test_satellite_longevity`, `test_satellite_passes` and `test_satellite_region`. Compare predicted rise times and Doppler with later element sets. Check both extended windows and high-variability controls. Later elements are a proxy for accuracy. |
-| 126 | [`afffe021` → `aff361fe`][diff126] | `test_gui_native`, `test_gui_legacy_live --saving`, `test_gui_legacy_keys` and `test_satellite_storage`. Use a temporary directory. Test direct launch, opt-out, explicit modem selection and return to Screensaver. Verify the destination and contents. Exclude received text, attachments, sender metadata and trust decisions. |
+| 126 | [`afffe021` → `aff361fe`][diff126] | `test_gui_native`, `test_gui_legacy_live --saving`, `test_gui_legacy_keys` and `test_satellite_storage`. In a temporary directory, check direct launch, opt-out, modem selection, return to Screensaver and the displayed destination. Verify key-only files with `test_legacy_auth`. Exclude signatures, message metadata, text, attachments and trust decisions. Compare receipt with a deliberate click to copy in `test_gui_fast_live --loopback`. |
 
 ### Development stages
 
