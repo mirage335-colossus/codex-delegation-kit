@@ -26,13 +26,27 @@
 | 163–166 | [Satellite reception](pumpmodem-benchmark/survey.md) | Orbit association, weak callers, JO-97, pass ratings |
 | 167–174 | [Satellite Tunnel](pumpmodem-benchmark/tunnel.md) | Paging, weak downlinks, quiet passes, shared predictions |
 | 175–179 | [zLab simulation](pumpmodem-benchmark/remotes.md) | Worker startup, CPU-only hosts, providers, source uploads |
+| 180–184 | [Keys and audio](pumpmodem-benchmark/keyfiles.md) | Microphone input, key selection, audio transfers |
+| 185–190 | [Native receiver](pumpmodem-benchmark/native.md) | C++ port, GPU selection, precision, parallel processing |
+| 191–198 | [Robust Modem controls](pumpmodem-benchmark/robust.md) | Connecting the GUI, carrier choices, first contact |
+| 199–203 | [Robust Modem testing and throughput](pumpmodem-benchmark/workloads.md) | Test list editor, Groundwave, FP4, gaps between bits |
+| 204–207 | [Robust Modem simulation and planning](pumpmodem-benchmark/linkplanner.md) | Slow signals, target selection, unfinished samples |
+| 208–212 | [Matrix Modem controls and plots](pumpmodem-benchmark/matrixcontrols.md) | Transmit volume, I/Q traces, waterfall markers, simulation noise |
+| 213–219 | [Operating the desktop application](pumpmodem-benchmark/operator.md) | Scrolling, a second map, queued messages, disabled buttons |
+| 220–224 | [Satellite maps and recovery](pumpmodem-benchmark/recovery.md) | Timeline playback, FO-29, partial FT4 signals, later passes |
+| 225–227 | [Matrix Modem satellite reception](pumpmodem-benchmark/relays.md) | Fine tuning, SO-131 bandwidth and changing chirp |
+| 228–231 | [Reading the sky and pointing an antenna](pumpmodem-benchmark/pointing.md) | Compass bearings, planetarium, terrain, local time |
+| 232–239 | [Satellite Tunnel packets and passes](pumpmodem-benchmark/digipeaters.md) | Digipeater returns, relay tests, SONATE-2, transmit history |
+| 240–245 | [Radio tests and zLab simulation](pumpmodem-benchmark/simulation.md) | Encrypted HF and EME tests, browser reloads, replay |
 
 For each run, give the agent just the quoted prompt and a copy of
 [pumpModem](https://github.com/mirage335-colossus/pumpModem) at **Before**,
 without later Git history. Ask for offline implementation and testing.
-Use native C++ for modem work. Task 55 includes the distribution script.
-For tasks 175–179, use fake providers and temporary storage. Keep all
-cloud operations simulated and use no real credentials.
+Use native C++ for modem work and retain the tools appropriate to each
+revision. Robust Modem tasks use the historical version before its retirement.
+Use disposable test keys and local hardware. For tasks 175–179, 207 and
+241–245, use fake providers and temporary storage. Keep all cloud operations
+simulated and use no real credentials.
 Keep headings and [reference changes](#reference-changes) with
 the evaluator. Task 2 already includes its recordings. For task 5, attach
 the [two audio files](#5-hand-sent-morse) and their credits separately.
@@ -40,7 +54,9 @@ For task 13, attach the [station records](#13-station-reports). For task 14,
 attach the [orbit archives](#14-satellite-tunnel-forecasts). For task 19,
 attach the [four radio recordings](#19-radio-time-recordings). For task 26,
 supply the [sound card measurements](pumpmodem-benchmark/fast.md#sound-card-measurements-for-task-26).
+Task 55 includes the distribution script.
 For task 125, supply the [orbit data](pumpmodem-benchmark/operations.md#orbit-data-for-task-125).
+For task 199, supply the [suggested dropdowns](pumpmodem-benchmark/workloads.md#suggested-dropdowns-for-task-199).
 
 Each set keeps its reference changes below the prompts. Score one point
 per task for equivalent behavior and reliability. The historical diffs
