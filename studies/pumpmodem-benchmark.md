@@ -207,6 +207,10 @@ attach the [four radio recordings](#19-radio-time-recordings).
 > if necessary, as appropriate, false opening rates. If coherent-only noise
 > admissions remain a substantial problem, please improve as appropriate, etc.
 >
+> Reducing false admissions should not be at the expense of a large fractional
+> worsening of sensitivity, transmit duration time/energy required,
+> computational ceiling, etc.
+>
 > Please add a boxed false admissions area to the test suite tab. There
 > should be no declared spread in this case. There should be a test for no
 > transmission at all (background noise), and a test for a wrong-key
@@ -214,7 +218,8 @@ attach the [four radio recordings](#19-radio-time-recordings).
 >
 > Please run these for the greater of 20 minutes of simulated baseband time
 > or just 5 10bit intervals. Testing longer to get failures from random noise
-> can be done with 'Test to Fail'.
+> can be done with 'Test to Fail'. These false admissions tests should not
+> be run by the overall 'All Test Suites' button.
 
 ## 18. Fast Modem tuning
 
@@ -272,7 +277,8 @@ attach the [four radio recordings](#19-radio-time-recordings).
 > so radiotelegraphy doesn't sound nearly silent, etc.
 >
 > The audio can become used by the Virtual guest transceiver while the
-> Virtual guest is still on the Screensaver tab.
+> Virtual guest is still on the Screensaver tab. This may suggest the wrong
+> approach and seems to cause issues.
 >
 > It may be possible for the audio to get in an unusable state, such that
 > switching to default does not work, for the Virtual transceiver, after
@@ -414,9 +420,17 @@ end of input must yield no message.
 
 #### 17. False openings
 
+Compare weak-signal recovery, airtime, energy per message and sustained
+receiver throughput with **Before** on matched inputs and hardware. Include
+searches that reach verification. The [16 dB trials][sensitivity] found
+fewer correct coherent candidates. They excluded the independent energy
+detector.
+
 - [`c3b00d32` → `464a7603`][d17a] Check ordinary and coherent-only openings against noise.
 - [`464a7603` → `44b421b6`][d17b] Run two cases per preset, 34 in all. Randomize each Test to Fail round. A timeout before sufficient coverage cannot pass.
 - [`44b421b6` → `2fb7d61d`][d17c] Catch strong interference even across tone transitions. The original random draws are unavailable. The three regression cases reproduce the failure pattern without establishing an admission rate.
+
+Check that All Test Suites skips False Admissions even with Test to Fail enabled.
 
 #### 18. SSB carrier offset
 
@@ -516,6 +530,7 @@ They are headerless 48 kHz mono signed 16-bit little-endian PCM.
 [d21a]: https://github.com/mirage335-colossus/pumpModem/compare/200e46d54d942b05403b744aa763bd7e14cdcab0...38b0195b68b418564bbf8d7e2cd28c6fc7208e4b
 [scope]: https://github.com/mirage335-colossus/pumpModem/blob/23956f7917682f8a6771d1c87b9310a14f3986b9/docs/matrix-modem.md?plain=1#L108-L112
 [openings]: https://github.com/mirage335-colossus/pumpModem/blob/2fb7d61d6d7f89ab620aee99b13343153def4d6c/docs/matrix-modem.md#coherent-openings-under-strong-unrelated-transmissions
+[sensitivity]: https://github.com/mirage335-colossus/pumpModem/blob/2fb7d61d6d7f89ab620aee99b13343153def4d6c/docs/matrix-modem.md#coherent-only-openings-in-white-noise
 [ssb]: https://github.com/mirage335-colossus/pumpModem/blob/84bfe76745852ab19bb4007059413befa6290ea2/docs/validation.md#fast-compact-ssb-residual-carrier-and-eme-opening
 [timeclips]: https://github.com/mirage335-colossus/pumpModem/tree/4cdedca9e733bc80b4c7fdd3badde45598d6e6b6/tests/fixtures/legacy/ic7100-time
 [hops]: https://github.com/mirage335-colossus/pumpModem/blob/004307dfa402acceb542539a917803244d2c904f/docs/matrix-modem.md#paired-fhss-obstruction-replays

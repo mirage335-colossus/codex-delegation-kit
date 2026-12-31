@@ -9,8 +9,9 @@ Please contemplate some strategies to improve Codex development speed. Please us
 
 
 - Maintain quality and reliability of development - do not skip over code, do not remove subagents from the delegation kit, etc.
-- Add more and more agressive parallel early cheap scouts to begin some parallel subagent development work before more comprehensive development work begins, the former ensuring more rapid completion, the latter ensuring nothing is missed. Discarding some earlier lower quality work from these scouts in favor of better quality approaches discovered by more capable subagents later is acceptable.
+- Add more and more agressive parallel early cheap Luna scouts to begin some parallel subagent development work before more comprehensive development work begins, the former ensuring more rapid completion, the latter ensuring nothing is missed. Discarding some earlier lower quality work from these scouts in favor of better quality approaches discovered by more capable subagents later is acceptable.
 - Slightly more aggressive if justified by exercises, earlier delegation of possibly unnecessary work to subagents, optimizing for completion time, rather than avoiding quite as much work, optimizing for maybe 20% more work or a little more that will get discarded, and maybe 80% faster completion time, by avoiding situations in which work time was doubled by waiting for one subagent to finish to ensure additional work was not going to get discarded, rather than taking a good bet on the parallel task, finishing sequential tasks simultaneously.
+- More cheap Luna parallel ranking work of what to potentially integrate and test fully sooner.
 - Other reasonable tradeoff optimizations to improve speed.
 - Corrections to change clearly broken behavior to improve speed.
 
