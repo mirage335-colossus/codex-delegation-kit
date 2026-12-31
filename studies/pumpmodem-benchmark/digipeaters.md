@@ -109,6 +109,9 @@ only the quoted prompt and the **Before** tree without Git history.
 > transmitting side, blacked out and refilled, suggesting some sort of
 > seemingly unnecessarily discontinuous audio/baseband reset after
 > transmission.
+>
+> Satellite Tunnel Virtual host waterfall seems inconsistent... glitchy,
+> etc... while transmitting.
 
 ## Reference changes
 
@@ -124,7 +127,7 @@ Where options are listed separately, run one case per option.
 | 236 | [`1ff898a2` → `eb6e3a75`][d235a] | Run `test_tunnel_gui` and `test_tunnel_sonate_schedule`. Check the Auto relay list starts with SONATE-2 enabled and both ISS services disabled, can be toggled, and chooses an earlier usable pass among enabled relays. |
 | 237 | [`eb6e3a75` → `f9162e48`][d235b] | Run `test_tunnel_gui` and `test_tunnel_sonate_schedule`. Check only an unambiguous local identity can supply a default callsign, pass outlook reflects available SONATE-2 opportunities, schedules show station-local time with UTC, and applied positions propagate between Tunnel, Matrix, Legacy, Screensaver and Predictions. |
 | 238 | [`db0941c9` → `699d1501`][d235c] | Run `test_tunnel_gui` and `test_tunnel_sonate_schedule`. Check that 145 dB is the selected option, carries the single “typical expectation” label, and leaves the scheduled SONATE-2 link budget and operator margin visible. |
-| 239 | [`52fa4146` → `7205904a`][diff239] | Run `test_tunnel_plots` and `test_tunnel_gui`. Check the TX trace reflects the transmitted audio. At the change of direction keep complete rows and add RX below them. Check no spectrum mixes the two directions and Clear received still blanks the display. |
+| 239 | [`52fa4146` → `2ca923e7`][diff239] | Run `test_tunnel_plots` and `test_tunnel_gui`. Feed the same audio all at once and in irregular playback chunks. Compare the rendered rows. Keep the TX spectrum when RX resumes, with no row mixing the two directions. Clear received must still blank the history. |
 
 ### Development stages
 
@@ -142,6 +145,7 @@ Tasks without a list below have a single solution commit.
 
 - [`52fa4146` → `822a5015`][d235d] Show the uplink during transmission and separate the two audio sources.
 - [`cca4ab66` → `7205904a`][d239b] Retain the completed rows across the return to reception.
+- [`fc2b70e3` → `2ca923e7`][d239c] Keep the displayed spectrum consistent as the size of each audio callback changes.
 
 [diff232]: https://github.com/mirage335-colossus/pumpModem/compare/5e3bedc4f93e917d25834b3a42e1411f22830cb3...1d8d3063456f6745c13bf06836c9094945e1549c
 [diff235]: https://github.com/mirage335-colossus/pumpModem/compare/1ff898a2e9c49946785cebd3ff53a09040354ca7...822a5015dfc71678fa1a7936073fc9e1a843ab55
@@ -149,5 +153,6 @@ Tasks without a list below have a single solution commit.
 [d235b]: https://github.com/mirage335-colossus/pumpModem/compare/eb6e3a75ca76870c0261bd431341b9cdb51aba07...f9162e482cf67ab70924b85cd8365d99ba9b5b9b
 [d235c]: https://github.com/mirage335-colossus/pumpModem/compare/db0941c948d78551873323c05ef4dff81150754b...699d1501678ea131e65593537e458fe25eb700b0
 [d235d]: https://github.com/mirage335-colossus/pumpModem/compare/52fa4146343d36b922dd8bf665402b8fb7494c6a...822a5015dfc71678fa1a7936073fc9e1a843ab55
-[diff239]: https://github.com/mirage335-colossus/pumpModem/compare/52fa4146343d36b922dd8bf665402b8fb7494c6a...7205904a01fbbecc23d7b70461a346f42eb65300
+[diff239]: https://github.com/mirage335-colossus/pumpModem/compare/52fa4146343d36b922dd8bf665402b8fb7494c6a...2ca923e7591f83dfaa25edabfa54df061f4ad5e4
 [d239b]: https://github.com/mirage335-colossus/pumpModem/compare/cca4ab66bd1796b778b99e97ee53c1898e764ff3...7205904a01fbbecc23d7b70461a346f42eb65300
+[d239c]: https://github.com/mirage335-colossus/pumpModem/compare/fc2b70e3d5d682a938bf9ab370e0cb5978eec15a...2ca923e7591f83dfaa25edabfa54df061f4ad5e4

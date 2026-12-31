@@ -63,6 +63,9 @@ per task for equivalent behavior and reliability. The historical diffs
 show how the problem was resolved. Other implementations can pass.
 When tasks share a diff, score only the behavior in the selected prompt.
 For long ranges, use the listed stages to skip unrelated changes.
+For shared controls, repeat the same action in each applicable modem and
+view. Compare what the operator sees and what happens next, including after
+a mode switch. Keep intentional differences such as a view-only map.
 Use simulated radios, audio devices and clocks. Run CTest selections from
 the build directory. If a broader test fails, repeat it at **After** and
 score only differences relevant to the task.

@@ -5,15 +5,18 @@ only the quoted prompt and the **Before** tree without Git history.
 
 ## 204. Watching a very slow transmission
 
-> The waterfall plot during transmission doesn't seem to show slowly varying
-> amplitudes. For triple Robust Modem at 0.1Hz, HF worst, Each 65%, Target
-> SNR 32, I would be interested to see amplitude changes that might persist
-> visibly through ionospheric turbulence modulation, etc.
+> Regarding triple Robust Modem simulation at 0.1Hz, HF worst, Each 65%,
+> Target SNR 32...
+>
+> I am interested to know if the 0.1Hz rate has slow varying amplitude
+> changes that might persist visibly on a waterfall plot through ionospheric
+> turbulence modulation, etc. The waterfall plot during transmission doesn't
+> seem to show slowly varying amplitudes.
 >
 > The waterfall plot, in realtime use, has a time scale which does not
-> change. Also, after the smaller waterfall plot fills up in simulation, it
-> does not scroll. As a result, only the initial transmission is shown in
-> the smaller waterfall plot.
+> change. Also, after the smaller waterfall plot fills up, it does not
+> scroll. As a result, only the initial transmission is shown in the smaller
+> waterfall plot.
 
 ## 205. Planning a weak link
 

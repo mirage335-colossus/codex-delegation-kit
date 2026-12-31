@@ -15,9 +15,11 @@ Report any device-specific checks that could not run separately.
 >
 > Please remove the obsolete Python modem implementation entirely.
 >
-> Please ensure the new C++ implementation is complete, supports rapid
-> development, and can keep up with the analog baseband input for the HF
-> Encrypted, GPS DO test in `_tests-RobustModem.md`.
+> Please test and contemplate, research, brainstorm, etc, as appropriate, to
+> ensure the new C++ implementation is complete, supports rapid development,
+> and is able to keep up rather than failing by accumulating a backlog of
+> analog baseband input to process. Please use the HF Encrypted, GPS DO test
+> in `_tests-RobustModem.md`.
 
 ## 186. Trying the integrated Radeon
 
@@ -74,13 +76,13 @@ Report any device-specific checks that could not run separately.
 > Restructuring for improved parallelism apparently improved utilization.
 > However, there may be other more serious regressions, etc.
 >
-> Please carefully contemplate the code, and if appropriate, rewrite better
-> code, correct issues, etc, while attempting to retain the improved
-> parallelism, utilization, throughput, computational ceiling, keeping up
-> with backlog, etc.
+> Please carefully contemplate the code, research changes made, etc, and if
+> appropriate, rewrite better code, correct issues, etc, while attempting to
+> retain the improved parallelism, utilization, throughput, computational
+> ceiling, keeping up with backlog, etc.
 >
-> Please also ensure the recent parallelism improvements are applied to GPU
-> processing.
+> Please also ensure the recent structural, strategy, approach, etc,
+> parallelism improvements are also applied to GPU processing.
 
 ## Reference changes
 

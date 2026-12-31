@@ -27,23 +27,26 @@ For tasks 200–201, use the Python environment listed in that revision’s
 > `_tests-RobustModem.md`. These tests will change sometimes, as this list
 > is manually edited, and the updated list should always be used.
 >
-> Please ensure the manually specified tests, which must be tested for
-> realistic all-threads CPU throughput and computational margins, are
-> distinguished from other usual abbreviated testing, performance regression
-> testing, which is only looking for a degradation.
+> Please ensure the manually specified tests are distinguished from other
+> usual abbreviated testing, performance regression testing, which is only
+> looking for a degradation.
 >
-> Please ensure CPU throughput estimation covers complete receiver work.
-> Please prominently document how to plausibly estimate from brief
-> simulation the margins for CPU ceiling and DSP workspace capacity. Report
-> sustained after-preparation processing time per second of received
-> baseband. 1 second per second would have no obvious margin, whereas 0.1
-> seconds per second would suggest a 90% margin.
+> Please ensure all-threads CPU throughput estimation covers complete
+> receiver work. Please prominently document how to plausibly estimate from
+> brief simulation, etc, the margins for CPU ceiling and DSP workspace
+> capacity.
+>
+> CPU processing time should be reported ONLY in terms of sustained after
+> preparation seconds the computer used its CPU threads at high utilization,
+> for processing time per second of received baseband. By that metric, 1
+> second per second would have no obvious margin, whereas 0.1 seconds per
+> second would suggest a 90% margin. Please actually measure that in
+> simulation.
 
 ## 201. Resolving the Groundwave Helper search
 
-> Please resolve the Groundwave Helper search for triple Robust Modem in
-> `_tests-RobustModem.md`. Intuitively, this seems like one of the most
-> forgiving tests.
+> Please resolve the Groundwave Helper search. Intuitively, this seems like
+> one of the most forgiving tests.
 
 ## 202. Getting useful work onto the GPU
 
@@ -61,20 +64,24 @@ For tasks 200–201, use the Python environment listed in that revision’s
 
 ## 203. Filling transmission gaps
 
-> For triple Robust Modem...
+> Why does the simulated transmission seem to show interruptions during
+> transmission on the waterfall plot?
 >
-> The transmission should have short gaps, particularly because of AGC,
-> FHSS, etc. Less than 100ms would be better, preferably less than 10ms.
+> Without breaking or removing the sophisticated triple Robust Modem
+> receiver search capabilities which have been developed to indeed receive
+> bits under deleterious conditions (eg. ionospheric)... Please eliminate
+> the gaps, retain useful state between slots, etc.
 >
-> Please eliminate the gaps without breaking or removing the sophisticated
-> receiver search capabilities that were developed to receive bits under
-> deleterious conditions. A long message being lost because its first bit
-> was missed would waste transmitter time.
+> Please avoid longer messages being entirely lost, a waste of transmitter
+> time, due to not receiving the first bit.
 >
-> Nearly seamless gap fill should be the default. The GUI dropdown should
-> select the near seamless gap fill option, and not have an ambiguous
-> 'default' option. The original FHSS and Helper behavior should be
-> preserved, including the ramps.
+> The transmission gap should be as short as practical, particularly due to
+> AGC concerns, FHSS, etc. It would be better to have the audio gap less
+> than 100ms, preferably less than 10ms.
+>
+> The GUI dropdown should select the near seamless gap fill option, and not
+> have an ambiguous 'default' option. The original FHSS and Helper behavior
+> should be preserved, including the ramps.
 
 ## Suggested dropdowns for task 199
 
@@ -101,7 +108,7 @@ Where options are listed separately, run one case per option.
 | 200 | [`c5786591` → `e9f77aea`][diff200] | Run CTest cases `triad_cases` and `triad_python`. Follow `docs/robust-manual-capacity.md` using a local CPU. Change the input list and repeat. Check all configured stages, separate setup time, actual worker use, seconds per second and workspace. Keep uncertain margins explicit. |
 | 201 | [`24646bf6` → `cb992078`][diff201] | Run CTest cases `triad_cases` and `triad_python`. Replay Groundwave Helper at nominal power (row 4 in **Before**, row 3 in **After**). Both bit values should give a unique correct coarse proposal across the admitted search. Weak or inconsistent pilots must still permit a full search. See `docs/validation.md` for the sampled channel. |
 | 202 | [`e76fc90e` → `b3c7c48f`][diff202] | Run `test_triad_opencl_nvfp4_emulated`, `test_triad_opencl_coarse_session_emulated` and `test_triad_opencl_fine_session_emulated`. Check severe and near-threshold decisions against the reference. On a local compatible Blackwell GPU, compare transfer costs, useful products and complete receiver time with `docs/validation.md`. Emulation cannot establish speed. |
-| 203 | [`11dabf96` → `a7846929`][diff203] | Run CTest cases `gui_native_policy`, `gui_robust_scheduled_bridge`, `gui_robust_bridge_helper_fhss` and `triad_stream_native`. Check the GUI selection and saved launch value, filled transitions at ordinary settings and under FHSS and Helper, the FHSS ramp, and DATA recovery with physical quiet completion. |
+| 203 | [`11dabf96` → `a7846929`][diff203] | Run CTest cases `gui_native_policy`, `gui_robust_scheduled_bridge`, `gui_robust_bridge_helper_fhss` and `triad_stream_native`. Measure silent intervals and check the default and ramps. In `test_triad_message_native`, recover the 257-byte message after a missed first marker with FEC off, RS20 and RS60. Require both quiet slots. |
 
 ### Development stages
 
@@ -131,10 +138,11 @@ Tasks without a list below have a single solution commit.
 #### 203. Filling transmission gaps · changes
 
 - [`11dabf96` → `750fb0a8`][d203a] Add continuous DATA cadence while keeping the scheduled mode.
-- [`750fb0a8` → `a50e4f75`][d203b] Check whether a missed first DATA bit strands later messages.
-- [`a50e4f75` → `f86e6227`][d203c] Try temporary keyed transmission in scheduled gaps.
-- [`f86e6227` → `26b4c915`][d203d] Shorten and smooth the transitions around DATA.
-- [`26b4c915` → `a7846929`][d203e] Preserve Helper and FHSS behavior and make GUI cadence choices explicit.
+- [`750fb0a8` → `a50e4f75`][d203b] Protect the part of each closely spaced bit that can be scored without interference from its neighbors.
+- [`a50e4f75` → `374d48f6`][d203c] Recover a long message after losing its first marker slot. Check that a single quiet slot followed by end of input cannot complete it.
+- [`374d48f6` → `f86e6227`][d203d] Fill gaps while retaining the original transmission calendar.
+- [`f86e6227` → `26b4c915`][d203e] Shorten and smooth the transitions around DATA.
+- [`26b4c915` → `a7846929`][d203f] Preserve Helper and FHSS behavior and make GUI cadence choices explicit.
 
 [diff199]: https://github.com/mirage335-colossus/pumpModem/compare/4481c623cd44e93f2ade65f80674eeeb286b58ee...c578659143f400b7a56f444d4d9773b5a813394b
 [d199a]: https://github.com/mirage335-colossus/pumpModem/compare/4481c623cd44e93f2ade65f80674eeeb286b58ee...fe013755635849dacae7b4901d0dfb76d2f27007
@@ -154,6 +162,7 @@ Tasks without a list below have a single solution commit.
 [diff203]: https://github.com/mirage335-colossus/pumpModem/compare/11dabf96c147ed555fc2f4edfcf4f97a4c2d5adc...a7846929c459f3882e97a0cf93fe821ab77aeceb
 [d203a]: https://github.com/mirage335-colossus/pumpModem/compare/11dabf96c147ed555fc2f4edfcf4f97a4c2d5adc...750fb0a81f0956f8afd1d0b6d185342b5689058c
 [d203b]: https://github.com/mirage335-colossus/pumpModem/compare/750fb0a81f0956f8afd1d0b6d185342b5689058c...a50e4f753c779c015bede8cf880b156ca520e3e8
-[d203c]: https://github.com/mirage335-colossus/pumpModem/compare/a50e4f753c779c015bede8cf880b156ca520e3e8...f86e62270204cb9de7d5e8967da0a911c1f49e95
-[d203d]: https://github.com/mirage335-colossus/pumpModem/compare/f86e62270204cb9de7d5e8967da0a911c1f49e95...26b4c91557915fda67a8944da50f3c55cb8b09cd
-[d203e]: https://github.com/mirage335-colossus/pumpModem/compare/26b4c91557915fda67a8944da50f3c55cb8b09cd...a7846929c459f3882e97a0cf93fe821ab77aeceb
+[d203c]: https://github.com/mirage335-colossus/pumpModem/compare/a50e4f753c779c015bede8cf880b156ca520e3e8...374d48f623d9d410be485cf48d71475aeb46c4dd
+[d203d]: https://github.com/mirage335-colossus/pumpModem/compare/374d48f623d9d410be485cf48d71475aeb46c4dd...f86e62270204cb9de7d5e8967da0a911c1f49e95
+[d203e]: https://github.com/mirage335-colossus/pumpModem/compare/f86e62270204cb9de7d5e8967da0a911c1f49e95...26b4c91557915fda67a8944da50f3c55cb8b09cd
+[d203f]: https://github.com/mirage335-colossus/pumpModem/compare/26b4c91557915fda67a8944da50f3c55cb8b09cd...a7846929c459f3882e97a0cf93fe821ab77aeceb

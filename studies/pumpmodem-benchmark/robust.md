@@ -11,28 +11,31 @@ only the quoted prompt and the **Before** tree without Git history.
 > to drastically shorten CI.
 >
 > The previous single-carrier Robust Modem will no longer be used for any
-> purpose. Previous implementations of triple Robust Modem and Helper
-> Carrier must be removed. Only the latest, best tested implementation
-> should remain.
+> purpose. That, and all related performance regression tests, calibration,
+> etc, should be removed.
 >
-> Please retain interesting receiver techniques, strategies, approaches,
-> etc, for triple Robust Modem. Any remaining code for simultaneous
-> multi-key or multi-frequency reception must be removed. The basic
-> dropdown, widgets, tabs, etc, functionality should not be removed. It will
-> be reconnected to the new replacement triple Robust Modem backend.
+> Previous implementations of triple Robust Modem and Helper Carrier must be
+> removed. Only the latest, best tested implementation should remain.
+> Interesting receiver techniques, strategies, approaches, etc, for triple
+> Robust Modem should be retained as examples to consider for future
+> development.
 >
-> Please prominently document that all number crunching intensive testing
-> for Robust Modem from now on must follow the best practices demonstrated
-> as hierarchical abbreviated testing. Remove the old performance tests and
-> calibration, etc.
+> Any remaining code, documentation, etc, for simultaneous multi-decryption
+> key or multi-frequency, etc, must be removed. The basic dropdown, widgets,
+> tabs, etc, functionality should not be removed.
+>
+> Please prominently document that hierarchical abbreviated testing must be
+> followed for all number crunching intensive testing for Robust Modem from
+> now on.
 
 ## 192. Retire receiver controls that no longer apply
 
 > Please remove the pattern/tone dropdown. This will never again be anything
-> other than the well chosen defaults.
+> but automatic defaults.
 >
-> Short/long RX targets, long target SNR. Only one triple Robust Modem
-> receiver at a time will be run from now on.
+> Short/long RX targets, long target SNR. Never again will multiple target
+> SNR be listened for, only one triple Robust Modem receiver at a time will
+> be run from now on.
 >
 > Helper Carrier Frequency. This will always be at the default from now on,
 > with the two high/low pilot tones and the separate auxiliary tone.
@@ -79,34 +82,44 @@ only the quoted prompt and the **Before** tree without Git history.
 
 ## 196. Choosing the baseband carrier
 
-> All rates for triple Robust Modem should now have dropdown carrier
+> For triple Robust Modem, all rates should now have dropdown carrier
 > frequency recommendations of only half the rate in Hz (eg. 1Hz rate, 0.5Hz
 > baseband carrier), a default higher frequency of either 1725Hz or a higher
 > frequency sufficient to keep the lower bandwidth edge at the acceptable
 > limit, as well as, if Helper Carrier is enabled and these frequencies are
 > acceptable, also 1525Hz, 1575Hz, 1775Hz.
 >
-> Without Helper Carrier the limit is 375Hz. With Helper Carrier it is
-> 1400Hz. Prefer to, if sufficient, raise the higher default to 1775Hz with
-> Helper. Otherwise round upward to the smallest multiple of 5Hz that works.
-> The half-rate preset is exempt from the audio recommendation floor.
+> If Helper Carrier is not enabled, the acceptable lower bandwidth edge
+> limit is 375Hz. If enabled, the limit is 1400Hz. Prefer to, if sufficient,
+> raise the higher default carrier frequency to 1775Hz with Helper.
+> Otherwise round upward to the smallest multiple of 5 Hz that satisfies the
+> calculated lower-edge requirement. The half-rate preset is exempt from the
+> audio recommendation floor.
 >
-> Please calculate the recommendations. Shift oscillator changes, etc,
-> should cause them to be recalculated, and the currently selected carrier
-> frequency to move to the same baseband equivalent, including a valid
-> custom value, or if that is somehow not valid, to the default recommended
-> carrier frequency.
+> Shift oscillator changes, etc, should cause the carrier frequency dropdown
+> options to be recalculated. Preserve the selected numeric baseband
+> frequency, including a valid custom value, or if that is somehow not
+> valid, move to the default recommended carrier frequency.
 
 ## 197. A useful transmit-generation view
 
 > The TX generation scope is now obsolete, broken, and mostly unnecessary
-> anyway. Remove the pattern keystream, pattern bitstream and transmitted
-> pattern bitstream rows. Display the current '0' and '1' frame patterns as
-> hex, since there are separate patterns and this helps show their
-> complexity. Keep the FHSS keystream, which is useful for checking the
-> hops. Remove the 'Added Symbols' display and all DSSS rows from the scope.
-> 'Hex, auto-hide' should hide the scope when not transmitting, and 'None'
-> should always hide it. Please improve.
+> anyway.
+>
+> The pattern keystream, pattern bitstream, transmitted pattern bitstream,
+> rows should be removed.
+>
+> The current '0' and '1' bit patterns for the current frame are worth
+> displaying as hex, partly to give the operator some idea what complexity
+> of pattern is being used (eg. due to changes in Target SNR).
+>
+> The FHSS keystream is still relevant, as it can be quite important to
+> prove characteristics about the hops. Please remove 'Added Symbols' and
+> all DSSS rows, etc.
+>
+> The 'Hex, auto-hide' dropdown option which is the default should actually
+> hide this TX generation scope if not transmitting, and the 'None' dropdown
+> should always actually hide the TX generation scope.
 
 ## 198. Sane Robust setup defaults
 
@@ -119,14 +132,19 @@ only the quoted prompt and the **Before** tree without Git history.
 > necessary.
 >
 > What is this dBFS audio? The target SNR would seem like the only
-> reasonable configuration option. 'Robust receive band exceeds the selected
-> device passband'. 'Robust audio has a strong narrow tone'. The live
-> loopback cable is plugged in, but as seen on the waterfall plot for other
-> modems, the audio input is silent, very low and flat noise floor.
+> reasonable configuration option.
 >
-> The first send reserving two fully observable quiet slots before DATA
-> seems very excessive. A minute of waiting to transmit or waiting for the
-> completed message seems reasonable.
+> 'Robust receive band exceeds the selected device passband'. The audio
+> sample rate control would also need a sane default, preferably following
+> the needs of the rate of the modem itself, automatically.
+>
+> 'Robust audio has a strong narrow tone'. The live loopback cable from
+> headphones to microphone is plugged in, but as seen on the waterfall plot
+> for other modems, the audio input is silent, very low and flat noise
+> floor.
+>
+> Two quiet slots before DATA seems very excessive. A minute of waiting to
+> transmit or waiting for the completed message seems reasonable.
 
 ## Reference changes
 
@@ -141,7 +159,7 @@ Where options are listed separately, run one case per option.
 | 194 | [`3b00f5ea` → `1c58507a`][diff194] | Run `test_gui_native`, `test_gui_robust_live`, `test_gui_launch_command` and `test_gui_layout`. Check that the simulated and live paths use the selected settings. Exercise each transmission action, cancellation, plots and duplex audio in a standalone build. |
 | 195 | [`7cdcbe60` → `8c73d449`][diff195] | Run `test_gui_fast`, `test_gui_native` and `test_gui_launch_command`. Verify startup settings and all four additional spacings. Save and reload each choice. Check partial settings inherit the defaults and an explicitly unspread launch stays unspread. |
 | 196 | [`d3482db2` → `e0e48f33`][diff196] | Run `test_gui_robust_live --carrier-band`. Vary spreading, tuning, Helper power, rate and passband. Verify both floors, the special half-rate choice, rounding and fallback. Compare custom baseband tuning before and after a shift. Check the same choices in `tests/test_web_worker.py` with the native worker. |
-| 197 | [`9a1c5b91` → `a5087c50`][diff197] | Run `test_gui_native`, `test_gui_layout` and `test_gui_robust_live`. Check the displayed bit patterns and FHSS keystream, removal of the obsolete rows, and scope visibility while transmitting and idle. |
+| 197 | [`9a1c5b91` → `a5087c50`][diff197] | Run `test_gui_native`, `test_gui_layout` and `test_gui_robust_live`. Compare both displayed patterns and the FHSS keystream with the current frame. Check the obsolete rows are absent. Try `Hex, auto-hide` and `None` before, during and after a transmission. |
 | 198 | [`c4fb635b` → `12514db6`][diff198] | Run `test_gui_robust_live` with `--automatic-calendar`, `--passband` and `--automatic-noise`. Try two fresh instances, a quiet cable and a genuine interfering tone. Check start and finish times at slow rates. Cancel during setup and retry. |
 
 ### Development stages
