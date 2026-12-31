@@ -1,14 +1,29 @@
 # pumpModem development benchmark
 
+| Tasks | Choose a set | Examples |
+|---|---|---|
+| 1–21 | [Mixed challenges](#1-missing-the-beginning-of-a-transmission) | Missed openings, weak HF signals, long simulations |
+| 22–27 | [Fast Modem](pumpmodem-benchmark/fast.md) | Acoustic transfers, microphone gain, test speed |
+| 28–38 | [Matrix Modem](pumpmodem-benchmark/matrix.md) | Oscillator restarts, Sub9, lunar paths, hopping |
+| 39–46 | [Legacy Modem](pumpmodem-benchmark/legacy.md) | Waterfall replay, Morse practice, distress calls, clock scans |
+| 47–57 | [Satellite operation](pumpmodem-benchmark/satellite.md) | Missing predictions, fading relays, pass timing, map controls |
+| 58–61 | [Virtual transceivers](pumpmodem-benchmark/virtual.md) | Shared radio channels, recording, clock controls, bug reports |
+
 For each run, give the agent just the quoted prompt and a copy of
 [pumpModem](https://github.com/mirage335-colossus/pumpModem) at **Before**,
-without later Git history. Ask for implementation and testing offline in
-native C++. Keep headings and [reference changes](#reference-changes) with
+without later Git history. Ask for offline implementation and testing.
+Use native C++ for modem work. Task 55 includes the distribution script.
+Keep headings and [reference changes](#reference-changes) with
 the evaluator. Task 2 already includes its recordings. For task 5, attach
 the [two audio files](#5-hand-sent-morse) and their credits separately.
 For task 13, attach the [station records](#13-station-reports). For task 14,
 attach the [orbit archives](#14-satellite-tunnel-forecasts). For task 19,
-attach the [four radio recordings](#19-radio-time-recordings).
+attach the [four radio recordings](#19-radio-time-recordings). For task 26,
+supply the [sound card measurements](pumpmodem-benchmark/fast.md#sound-card-measurements-for-task-26).
+
+Each set keeps its reference changes below the prompts. Score one point
+per task for equivalent behavior and reliability. The historical diffs
+show how the problem was resolved. Other implementations can pass.
 
 ## 1. Missing the beginning of a transmission
 
