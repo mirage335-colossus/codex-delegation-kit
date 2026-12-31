@@ -58,13 +58,24 @@
 | 338–340 | [Bit streams and missed symbols](pumpmodem-benchmark/messageboundaries.md) | Finding byte boundaries, missing symbols, short text |
 | 341–345 | [The signal browser and desktop controls](pumpmodem-benchmark/consoledrafts.md) | Duplicate messages, full-window QR, live bits, loading link settings |
 | 346–349 | [Pass duration and competing signals](pumpmodem-benchmark/passlimits.md) | Five quiet slots, short messages in fades, test runs, ground interference |
+| 350–354 | [Matrix FSK detector prototype](pumpmodem-benchmark/detector.md) | Beacon power, long weak signals, unknown arrival, GPU assignments |
+| 355–359 | [Working in the Matrix Console](pumpmodem-benchmark/consoleoperations.md) | Ten-bit messages, quiet slots, progress, keyfiles, missing GPU traces |
+| 360–362 | [Power and playback through satellite relays](pumpmodem-benchmark/radioplayback.md) | Unsteady power, FM efficiency, virtual speaker pitch and pauses |
+| 363–368 | [Fast Modem signals and controls](pumpmodem-benchmark/fastsettings.md) | OFDM settings, room echoes, tape timestamps, added noise |
+| 369–373 | [Morse practice and Robust Modem operation](pumpmodem-benchmark/practiceandplanning.md) | Practice audio, separate test logs, hopping, link budgets, countdowns |
+| 374–375 | [Choosing and closing a zLab simulation](pumpmodem-benchmark/labavailability.md) | Unavailable machines, stale entries, CPU preference, time limits |
+| 376–379 | [Starting a transmission and receiving text](pumpmodem-benchmark/startingasignal.md) | Preamble airtime, clock boundaries, transmit lock, copying across modems |
+| 380–384 | [Audio devices and continuous reception](pumpmodem-benchmark/audiocontinuity.md) | Shared soundcards, output levels, missing input, delayed playback |
+| 385–388 | [Choosing a usable link](pumpmodem-benchmark/earlyplanning.md) | Bitrate ceiling, whole-message estimates, weak signals, long symbols |
+| 389–396 | [Early Fast and Legacy transfers](pumpmodem-benchmark/firsttransfers.md) | Cable and acoustic throughput, damaged files, keyboard modes |
+| 397–400 | [Bursts, Helper Carrier and noise](pumpmodem-benchmark/burstsignals.md) | Slow reception, full-screen waterfall, distortion, transmit noise |
 
 ### Historical prompts
 
-The opening prompts for tasks **317–327, 334 and 338–345** are historical
-reconstructions. They draw on pumpModem’s [original specification](https://github.com/mirage335-colossus/pumpModem/blob/ae06e105bfa4d7f46e8d6dda9fa4c67ae415727b/docs/original-specification.md)
-and September 2026 commit descriptions. Report these 20 tasks separately
-when comparing results on remixed user requests.
+Tasks **317–327, 334, 338–345 and 376–400** start with reconstructed prompts.
+They draw on pumpModem’s [original specification](https://github.com/mirage335-colossus/pumpModem/blob/ae06e105bfa4d7f46e8d6dda9fa4c67ae415727b/docs/original-specification.md),
+commit descriptions, development notes and regression tests. Report these
+45 tasks separately from the 355 remixed user requests.
 
 ### Running a task
 
@@ -74,10 +85,12 @@ without later Git history. Ask for offline implementation and testing.
 Use native C++ for modem work and retain the tools appropriate to each
 revision. Robust Modem tasks use the historical version before its retirement.
 Use disposable test keys and local hardware. For tasks 175–179, 207,
-241–245 and 250, use fake providers and temporary storage. Keep all cloud
+241–245, 250 and 374–375, use fake providers and temporary storage. Keep all cloud
 operations simulated and use no real credentials. Use the historical
 Python tools for task 248 and Linux for the virtual radio tests in 298–305
-and 316, the simulated live scheduler in 312 and the audio stubs in 334.
+and 316, the simulated live scheduler in 312, the audio stubs in 334 and
+the audio tests in 362 and 380–384. Tasks 350–354 use a disposable copy of
+the [standalone detector prototype](pumpmodem-benchmark/detector.md).
 Keep headings and [reference changes](#reference-changes) with
 the evaluator. Task 2 already includes its recordings. For task 5, attach
 the [two audio files](#5-hand-sent-morse) and their credits separately.
@@ -89,12 +102,15 @@ Task 55 includes the distribution script.
 For task 125, supply the [orbit data](pumpmodem-benchmark/operations.md#orbit-data-for-task-125).
 For task 199, supply the [suggested dropdowns](pumpmodem-benchmark/workloads.md#suggested-dropdowns-for-task-199).
 For tasks 317 and 318, supply the [offline GUI dependencies](pumpmodem-benchmark/portablegui.md#offline-dependencies-for-tasks-317-and-318).
+For task 390, make the [offline reference tables](pumpmodem-benchmark/firsttransfers.md#offline-material-for-task-390) available.
 
 **Use separate starting trees** for [293](pumpmodem-benchmark/relayaccess.md#running-task-293),
 [310](pumpmodem-benchmark/stationmonitor.md#310-one-shared-transceiver-row),
 [314 and 316](pumpmodem-benchmark/sitesandspots.md#reference-changes),
-[320](pumpmodem-benchmark/portablegui.md#320-dimming-the-qr-code-across-consoles)
-and [342](pumpmodem-benchmark/consoledrafts.md#342-presenting-the-qr-code-at-full-window-size).
+[320](pumpmodem-benchmark/portablegui.md#320-dimming-the-qr-code-across-consoles),
+[342](pumpmodem-benchmark/consoledrafts.md#342-presenting-the-qr-code-at-full-window-size),
+[379](pumpmodem-benchmark/startingasignal.md#379-copying-a-received-message-safely)
+and [380](pumpmodem-benchmark/audiocontinuity.md#380-adjusting-the-soundcard-output-across-modems).
 These features reached other modems later. For each start, give only the
 indicated paragraphs and a fresh copy of that start’s **Before** tree.
 Use the listed ranges as checkpoints. Award one point for passing all starts.
