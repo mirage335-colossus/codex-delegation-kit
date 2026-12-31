@@ -17,11 +17,22 @@
 | 102–110 | [Hopping and helper carriers](pumpmodem-benchmark/carriers.md) | Dwell times, pilot tracking, faint beacons |
 | 111–117 | [Satellite maps and scheduling](pumpmodem-benchmark/orbits.md) | Future messages, usable coverage, relay power |
 | 118–126 | [Station operation](pumpmodem-benchmark/operations.md) | Shared tuning, missed passes, forecast aging, file saving |
+| 127–135 | [Fast transmission and reception](pumpmodem-benchmark/radiofast.md) | Spread, cassette replay, signing, exclusive audio |
+| 136–141 | [Matrix reception and channels](pumpmodem-benchmark/channels.md) | Missed messages, adjacent channels, observers, SSB filters |
+| 142–145 | [Messages and attachments](pumpmodem-benchmark/delivery.md) | Long transfers, filenames, diagnostics, draft selection |
+| 146–150 | [Matrix simulation](pumpmodem-benchmark/replays.md) | GPU throughput, VHF and UHF, contention, repeat runs |
+| 151–156 | [Desktop operation](pumpmodem-benchmark/benches.md) | Resizing, GPU displays, cancelling a wait, modem retirement |
+| 157–162 | [Legacy operation](pumpmodem-benchmark/listening.md) | Keys and trust, clock review, monitoring, station reports |
+| 163–166 | [Satellite reception](pumpmodem-benchmark/survey.md) | Orbit association, weak callers, JO-97, pass ratings |
+| 167–174 | [Satellite Tunnel](pumpmodem-benchmark/tunnel.md) | Paging, weak downlinks, quiet passes, shared predictions |
+| 175–179 | [zLab simulation](pumpmodem-benchmark/remotes.md) | Worker startup, CPU-only hosts, providers, source uploads |
 
 For each run, give the agent just the quoted prompt and a copy of
 [pumpModem](https://github.com/mirage335-colossus/pumpModem) at **Before**,
 without later Git history. Ask for offline implementation and testing.
 Use native C++ for modem work. Task 55 includes the distribution script.
+For tasks 175–179, use fake providers and temporary storage. Keep all
+cloud operations simulated and use no real credentials.
 Keep headings and [reference changes](#reference-changes) with
 the evaluator. Task 2 already includes its recordings. For task 5, attach
 the [two audio files](#5-hand-sent-morse) and their credits separately.
@@ -34,6 +45,8 @@ For task 125, supply the [orbit data](pumpmodem-benchmark/operations.md#orbit-da
 Each set keeps its reference changes below the prompts. Score one point
 per task for equivalent behavior and reliability. The historical diffs
 show how the problem was resolved. Other implementations can pass.
+When tasks share a diff, score only the behavior in the selected prompt.
+For long ranges, use the listed stages to skip unrelated changes.
 Use simulated radios, audio devices and clocks. Run CTest selections from
 the build directory. If a broader test fails, repeat it at **After** and
 score only differences relevant to the task.
