@@ -161,11 +161,18 @@ class InstallerTests(unittest.TestCase):
             agents_block=lambda target: kit.blocks(target, kit.OLD23_ROLES)["AGENTS.md"])
 
     def seed_old25(self, *, active=True):
-        """Create the published 25-file layout before Astra 6.3 visualization routing."""
+        """Create the first published 25-file visualization gateway."""
         return self.seed_layout(
-            kit.FILES, kit.ROLES, active=active,
+            kit.OLD25_FILES, kit.OLD25_ROLES, active=active,
             agents_block=lambda target: kit.blocks(
-                target, kit.ROLES, gateway=kit.OLD25_AGENTS_GATEWAY)["AGENTS.md"])
+                target, kit.OLD25_ROLES, gateway=kit.OLD25_AGENTS_GATEWAY)["AGENTS.md"])
+
+    def seed_old25_astra_gateway(self, *, active=True):
+        """Create the second published 25-file visualization gateway."""
+        return self.seed_layout(
+            kit.OLD25_FILES, kit.OLD25_ROLES, active=active,
+            agents_block=lambda target: kit.blocks(
+                target, kit.OLD25_ROLES, gateway=kit.OLD25_ASTRA_AGENTS_GATEWAY)["AGENTS.md"])
 
     def seed_old23_with_old22_gateway(self, *, active=True):
         """Create the published 23-file inventory with its initial-only gateway."""
@@ -732,30 +739,48 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(published["AGENTS.md"], kit.blocks(target, kit.OLD23_ROLES)["AGENTS.md"])
         self.assertEqual(kit.digest(published["config.toml"].encode()),
                          "8ace5088ec15d0979aecdd7d3822324ec76a9206d8b1e01c7f27b0731f58e83b")
-        self.assertEqual(kit.blocks(target)["config.toml"], published["config.toml"])
-        self.assertEqual(kit.FILES, kit.OLD24_FILES + ("CODE-VISUALIZATION.md",))
+        self.assertEqual(kit.blocks(target, kit.OLD25_ROLES)["config.toml"], published["config.toml"])
 
-    def test_published_old25_visualization_gateway_is_frozen(self):
+    def test_published_old25_visualization_gateways_are_frozen(self):
         target = Path("/codex/delegation-kit")
-        self.assertEqual(len(kit.FILES), 25)
-        self.assertEqual(tuple(kit.ROLES), tuple(kit.OLD24_ROLES))
-        published = kit.blocks(target, kit.ROLES, gateway=kit.OLD25_AGENTS_GATEWAY)
+        self.assertEqual(len(kit.OLD25_FILES), 25)
+        self.assertEqual(tuple(kit.OLD25_ROLES), tuple(kit.OLD24_ROLES))
+        self.assertEqual(kit.OLD25_FILES, kit.OLD24_FILES + ("CODE-VISUALIZATION.md",))
+        published = kit.blocks(target, kit.OLD25_ROLES, gateway=kit.OLD25_AGENTS_GATEWAY)
         self.assertEqual(kit.digest(published["AGENTS.md"].encode()),
                          "23c9d7e04f23ed67996c78ad3e50c47fa9154796cafa13f80301596b1e40caa3")
+        self.assertEqual(kit.digest(published["config.toml"].encode()),
+                         "8ace5088ec15d0979aecdd7d3822324ec76a9206d8b1e01c7f27b0731f58e83b")
+        later = kit.blocks(target, kit.OLD25_ROLES, gateway=kit.OLD25_ASTRA_AGENTS_GATEWAY)
+        self.assertEqual(kit.digest(later["AGENTS.md"].encode()),
+                         "607010a44c6196115259cfbe1bc490217e3e4af3e46582e9a2bf50a85aea84e9")
+        self.assertEqual(later["config.toml"], published["config.toml"])
+        self.assertEqual(kit.FILES, kit.OLD25_FILES + ("agents/astra_visualizer.toml",))
+        self.assertEqual(tuple(kit.ROLES), (*kit.OLD25_ROLES, "astra_visualizer"))
 
-    def test_old25_upgrade_updates_gateway_and_preserves_user_configuration(self):
-        target = self.seed_old25()
+    def assert_old25_gateway_upgrade(self, seed, gateway):
+        target = seed()
         self.agents.write_bytes(self.agents.read_bytes() + b"\n# Keep this local instruction\n")
         self.config.write_bytes(self.config.read_bytes() +
                                 b'\n[agents.personal]\nconfig_file = "personal.toml"\n')
         before = {path: kit.read_state(path) for path in (self.agents, self.config)}
-        old = kit.blocks(target, gateway=kit.OLD25_AGENTS_GATEWAY)["AGENTS.md"].encode()
-
+        old = kit.blocks(target, kit.OLD25_ROLES, gateway=gateway)["AGENTS.md"].encode()
         kit.apply(kit.plan(self.home, self.source))
-
-        self.assert_only_role_block_updated(target, before, kit.OLD24_ROLES, prior_agents_block=old)
-        self.assertIn("`gpt-6.3-astra` subagent at `ultra` effort", self.agents.read_text())
+        self.assert_only_role_block_updated(target, before, kit.OLD25_ROLES, prior_agents_block=old)
+        self.assertIn("`astra_visualizer` role (`gpt-6.3-astra` at `ultra`)", self.agents.read_text())
+        loaded = kit.parse_toml(self.config.read_bytes(), self.config)
+        role_file = target / "agents/astra_visualizer.toml"
+        self.assertEqual(loaded["agents"]["astra_visualizer"]["config_file"], str(role_file))
+        self.assertEqual(role_file.read_bytes(), (self.source / "agents/astra_visualizer.toml").read_bytes())
+        self.assertEqual(loaded["agents"]["personal"]["config_file"], "personal.toml")
         self.assertEqual(kit.plan(self.home, self.source), [])
+
+    def test_old25_first_gateway_upgrade_preserves_user_configuration(self):
+        self.assert_old25_gateway_upgrade(self.seed_old25, kit.OLD25_AGENTS_GATEWAY)
+
+    def test_old25_astra_gateway_upgrade_preserves_user_configuration(self):
+        self.assert_old25_gateway_upgrade(self.seed_old25_astra_gateway,
+                                          kit.OLD25_ASTRA_AGENTS_GATEWAY)
 
     def test_old24_upgrade_adds_prompt_and_updates_managed_gateway(self):
         target = self.seed_old24()
@@ -770,7 +795,6 @@ class InstallerTests(unittest.TestCase):
             target, before_globals, kit.OLD24_ROLES,
             prior_agents_block=kit.blocks(target, kit.OLD23_ROLES)["AGENTS.md"].encode())
         self.assertIn(str(prompt), self.agents.read_text())
-        self.assertEqual(kit.read_state(self.config), before_globals[self.config])
         self.assertEqual(set(kit.parse_toml(self.config.read_bytes(), self.config)["agents"]),
                          {*kit.ROLES, "personal"})
         manifest = json.loads((target / ".installation/manifest.json").read_text())
@@ -785,6 +809,17 @@ class InstallerTests(unittest.TestCase):
         with self.assertRaisesRegex(kit.Refusal, "not owned"):
             kit.plan(self.home, self.source)
         self.assertEqual(self.snapshot_home(), before)
+
+    def test_old25_upgrade_refuses_unowned_visualizer_file(self):
+        target = self.seed_old25()
+        destination = target / "agents/astra_visualizer.toml"
+        destination.write_bytes((self.source / "agents/astra_visualizer.toml").read_bytes())
+        before = self.snapshot_home()
+        with self.assertRaisesRegex(kit.Refusal, "not owned"):
+            kit.plan(self.home, self.source)
+        self.assertEqual(self.snapshot_home(), before)
+        kit.apply(kit.plan(self.home, self.source, uninstall=True))
+        self.assertEqual(kit.read_state(destination), before[destination.relative_to(self.home)])
 
     def test_old23_final_gateway_upgrade_preserves_personal_registration(self):
         target = self.seed_old23()
@@ -815,7 +850,8 @@ class InstallerTests(unittest.TestCase):
             (self.seed_old23_with_old22_gateway, kit.OLD23_FILES),
             (self.seed_old23_with_previous_completion_gateway, kit.OLD23_FILES),
             (self.seed_old24, kit.OLD24_FILES),
-            (self.seed_old25, kit.FILES),
+            (self.seed_old25, kit.OLD25_FILES),
+            (self.seed_old25_astra_gateway, kit.OLD25_FILES),
         )
         for seed, files in layouts:
             for active in (True, False):
@@ -853,7 +889,7 @@ class InstallerTests(unittest.TestCase):
                     self.activate()
                     manifest = json.loads((target / ".installation/manifest.json").read_text())
                     self.assertEqual(set(manifest["bundle_digests"]), set(kit.FILES))
-                    self.assertEqual(len(manifest["bundle_digests"]), 25)
+                    self.assertEqual(len(manifest["bundle_digests"]), 26)
                     loaded = kit.parse_toml(self.config.read_bytes(), self.config)
                     self.assertEqual(loaded["model"], "primary")
                     self.assertEqual(loaded["model_reasoning_effort"], "ultra")
@@ -878,6 +914,12 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(kit.read_state(path), before[path.relative_to(self.home)])
 
     def test_old23_research_role_collisions_block_upgrade_but_not_disable(self):
+        self.assert_role_collision_preserved(self.seed_old23, "sol_researcher")
+
+    def test_old25_visualizer_role_collisions_block_upgrade_but_not_disable(self):
+        self.assert_role_collision_preserved(self.seed_old25_astra_gateway, "astra_visualizer")
+
+    def assert_role_collision_preserved(self, seed, role):
         for standalone in (False, True):
             with self.subTest(standalone=standalone), tempfile.TemporaryDirectory() as temporary:
                 self.home = Path(temporary) / "home"
@@ -888,14 +930,14 @@ class InstallerTests(unittest.TestCase):
                 self.config.write_bytes(b'model = "primary"\n')
                 user_agents = kit.read_state(self.agents)
                 original_config = kit.read_state(self.config)
-                target = self.seed_old23()
+                target = seed()
                 if standalone:
-                    personal = self.home / "agents/my-research.toml"
+                    personal = self.home / "agents/my-agent.toml"
                     personal.parent.mkdir()
-                    personal.write_bytes(b'name = "sol_researcher"\nmodel = "personal"\n')
+                    personal.write_text(f'name = "{role}"\nmodel = "personal"\n')
                     expected_config = original_config
                 else:
-                    extra = b'\n[agents.sol_researcher]\nconfig_file = "personal.toml"\n'
+                    extra = f'\n[agents.{role}]\nconfig_file = "personal.toml"\n'.encode()
                     self.config.write_bytes(self.config.read_bytes() + extra)
                     expected_config = kit.State(original_config.data + extra, original_config.mode)
                 before = self.snapshot_home()
@@ -907,9 +949,9 @@ class InstallerTests(unittest.TestCase):
                 self.assertEqual(kit.read_state(self.config), expected_config)
                 if standalone:
                     self.assertEqual(kit.read_state(personal), before[personal.relative_to(self.home)])
-                self.assertFalse((target / "agents/sol_researcher.toml").exists())
+                self.assertFalse((target / "agents" / f"{role}.toml").exists())
 
-    def assert_rejects_mismatched_activation(self, target, *wrong_gateways):
+    def assert_rejects_mismatched_activation(self, target, *wrong_gateways, wrong_roles=()):
         path = target / ".installation/manifest.json"
         original = json.loads(path.read_text())
         mismatches = (
@@ -918,7 +960,7 @@ class InstallerTests(unittest.TestCase):
             ("AGENTS.md", published_old23_previous_agents_block(target)),
             ("AGENTS.md", published_old21_agents_block(target)),
             ("AGENTS.md", published_legacy_agents_block(target)),
-            ("config.toml", kit.blocks(target, kit.OLD23_ROLES)["config.toml"]),
+            *(("config.toml", kit.blocks(target, roles)["config.toml"]) for roles in wrong_roles),
         )
         for name, block in mismatches:
             with self.subTest(name=name, block=block):
@@ -932,19 +974,34 @@ class InstallerTests(unittest.TestCase):
                         kit.plan(self.home, self.source, uninstall=uninstall)
                     self.assertEqual(self.snapshot_home(), before)
 
-    def test_old24_rejects_mismatched_gateways_and_ten_role_activation(self):
+    def test_old24_rejects_mismatched_gateways_and_old_role_activation(self):
         target = self.seed_old24()
-        prior = kit.blocks(target, gateway=kit.OLD25_AGENTS_GATEWAY)["AGENTS.md"]
-        self.assert_rejects_mismatched_activation(target, prior, kit.blocks(target)["AGENTS.md"])
+        self.assert_rejects_mismatched_activation(
+            target, kit.blocks(target, kit.OLD25_ROLES, gateway=kit.OLD25_AGENTS_GATEWAY)["AGENTS.md"],
+            kit.blocks(target, kit.OLD25_ROLES,
+                       gateway=kit.OLD25_ASTRA_AGENTS_GATEWAY)["AGENTS.md"],
+            kit.blocks(target)["AGENTS.md"], wrong_roles=(kit.OLD23_ROLES, kit.ROLES))
 
-    def test_current_rejects_historical_gateways_and_ten_role_activation(self):
+    def test_old25_rejects_mixed_role_config_and_unrecognized_gateway(self):
+        target = self.seed_old25()
+        self.assert_rejects_mismatched_activation(
+            target,
+            kit.blocks(target)["AGENTS.md"],
+            kit.blocks(target, kit.OLD25_ROLES,
+                       gateway=kit.OLD25_AGENTS_GATEWAY)["AGENTS.md"].replace(
+                           "verified inline visualization", "inline visualization"),
+            wrong_roles=(kit.OLD23_ROLES, kit.ROLES))
+
+    def test_current_rejects_historical_gateways_and_role_blocks(self):
         self.activate()
         target = self.home / "delegation-kit"
         prior = kit.blocks(target, gateway=kit.OLD25_AGENTS_GATEWAY)["AGENTS.md"]
         self.assert_rejects_mismatched_activation(
-            target, kit.blocks(target, kit.OLD23_ROLES)["AGENTS.md"],
+            target, kit.blocks(target, kit.OLD23_ROLES)["AGENTS.md"], prior,
+            kit.blocks(target, kit.OLD25_ROLES, gateway=kit.OLD25_ASTRA_AGENTS_GATEWAY)["AGENTS.md"],
             prior.replace("verified inline visualization", "inline visualization"),
-            kit.blocks(target)["AGENTS.md"].replace("gpt-6.3-astra", "gpt-6-astra"))
+            kit.blocks(target)["AGENTS.md"].replace("gpt-6.3-astra", "gpt-6-astra"),
+            wrong_roles=(kit.OLD23_ROLES, kit.OLD25_ROLES))
 
     def test_current_modified_gateway_refused_without_writes(self):
         self.seed_current_with_legacy_gateway()

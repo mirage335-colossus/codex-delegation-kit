@@ -145,9 +145,9 @@ OLD24_ROLES = {
     "sol_researcher": "Scientific authorship, research leadership, and independent scientific critique.",
 }
 OLD24_FILES = OLD23_FILES + ("agents/sol_researcher.toml",)
-# The 24-file release used the final 23-file gateway with eleven roles.
-ROLES = OLD24_ROLES.copy()
-FILES = OLD24_FILES + ("CODE-VISUALIZATION.md",)
+# Both 25-file gateways used the same eleven registrations as the 24-file release.
+OLD25_ROLES = OLD24_ROLES.copy()
+OLD25_FILES = OLD24_FILES + ("CODE-VISUALIZATION.md",)
 # The first 25-file release shipped the prompt without an author requirement.
 OLD25_AGENTS_GATEWAY = OLD23_AGENTS_GATEWAY + (
     "When the task produces new or changed code or other implementation, the main chat must read "
@@ -156,13 +156,26 @@ OLD25_AGENTS_GATEWAY = OLD23_AGENTS_GATEWAY + (
     "and require them to read it. Follow the policy for review and unavailable rendering. "
     "Keep generated graphics out of the repository.\n"
 )
-AGENTS_GATEWAY = OLD23_AGENTS_GATEWAY + (
+OLD25_ASTRA_AGENTS_GATEWAY = OLD23_AGENTS_GATEWAY + (
     "When the task produces new or changed code or other implementation, the main chat must read "
     "and follow `{visualization}` and include the verified inline visualization in its final summary "
     "before returning control to the user. Delegate creation and revision of every code visualization "
     "to a `gpt-6.3-astra` subagent at `ultra` effort. Give the author and reviewers this path and "
     "require them to read it. If that author is unavailable, report the limitation without substituting. "
     "Follow the policy for review and unavailable rendering. Keep generated graphics out of the repository.\n"
+)
+ROLES = {
+    **OLD25_ROLES,
+    "astra_visualizer": "Create, verify and revise inline code visualizations.",
+}
+FILES = OLD25_FILES + ("agents/astra_visualizer.toml",)
+AGENTS_GATEWAY = OLD23_AGENTS_GATEWAY + (
+    "When the task produces new or changed code or other implementation, the main chat must read "
+    "and follow `{visualization}` and include the verified inline visualization in its final summary "
+    "before returning control to the user. Delegate creation and revision of every code visualization "
+    "only to the pinned `astra_visualizer` role (`gpt-6.3-astra` at `ultra`). Give the author and reviewers "
+    "this path and require them to read it. If the role is unavailable, report the limitation and follow "
+    "the policy's text fallback without substituting another author. Keep generated graphics out of the repository.\n"
 )
 BEGIN = "# >>> CODEX GLOBAL DELEGATION KIT (managed; do not edit) >>>"
 END = "# <<< CODEX GLOBAL DELEGATION KIT <<<"
@@ -308,7 +321,8 @@ def load_manifest(path: Path, home: Path, expected: dict[str, str]) -> tuple[Sta
         inventory = set(value["bundle_digests"])
         if inventory not in (set(LEGACY_FILES), set(ADVISORY_FILES), set(CONTROLLER_FILES),
                              set(ENGINEERING_FILES), set(SWARM_FILES), set(OLD21_FILES),
-                             set(OLD22_FILES), set(OLD23_FILES), set(OLD24_FILES), set(FILES)):
+                             set(OLD22_FILES), set(OLD23_FILES), set(OLD24_FILES), set(OLD25_FILES),
+                             set(FILES)):
             raise ValueError("unexpected bundle file list")
         if inventory == set(LEGACY_FILES):
             known_blocks = blocks(home / "delegation-kit", LEGACY_ROLES)
@@ -322,6 +336,8 @@ def load_manifest(path: Path, home: Path, expected: dict[str, str]) -> tuple[Sta
             known_blocks = blocks(home / "delegation-kit", OLD23_ROLES)
         elif inventory == set(OLD24_FILES):
             known_blocks = blocks(home / "delegation-kit", OLD24_ROLES, gateway=OLD23_AGENTS_GATEWAY)
+        elif inventory == set(OLD25_FILES):
+            known_blocks = blocks(home / "delegation-kit", OLD25_ROLES, gateway=OLD25_ASTRA_AGENTS_GATEWAY)
         elif inventory == set(FILES):
             known_blocks = expected
         else:
@@ -342,8 +358,8 @@ def load_manifest(path: Path, home: Path, expected: dict[str, str]) -> tuple[Sta
                 previous_block = f"{BEGIN}\n{previous_gateway}{END}\n"
                 allowed += (old_block, "\n" + old_block,
                             previous_block, "\n" + previous_block)
-            if inventory == set(FILES) and name == "AGENTS.md":
-                prior = blocks(home / "delegation-kit", gateway=OLD25_AGENTS_GATEWAY)[name]
+            if inventory == set(OLD25_FILES) and name == "AGENTS.md":
+                prior = blocks(home / "delegation-kit", OLD25_ROLES, gateway=OLD25_AGENTS_GATEWAY)[name]
                 allowed += (prior, "\n" + prior)
             if record["inserted"] not in allowed:
                 raise ValueError("unexpected managed block")

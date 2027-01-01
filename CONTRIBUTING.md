@@ -15,8 +15,8 @@ For the current Luna evidence-discovery strategy and its limits, see
 
 The maintained runtime source includes the policy, installer, advisory helper,
 controller modules, operating and cloud guides, [visualization prompt](CODE-VISUALIZATION.md)
-and eleven files in `agents/`. The installed bundle is a copy of the explicit
-twenty-five-file `FILES` list in `install.py`.
+and twelve files in `agents/`. The installed bundle is a copy of the explicit
+twenty-six-file `FILES` list in `install.py`.
 `CONTRIBUTING.md`, `tests/`, and `examples/` remain clone-only resources. Keep the
 manifest and bundle version behavior compatible with existing installations. If
 changing the bundle list or managed installation format, update its compatibility handling
@@ -44,14 +44,15 @@ eleven-file, six-role advisory manifest, the seventeen/eighteen-file controller
 and engineering manifests, the twenty-file, eight-role swarm manifest, and the
 twenty-one/twenty-two-file Astra manifests, and the twenty-three-file cloud-guide
 manifest with its ten roles and all three published instruction gateways. It
-migrates their exact owned registration blocks to the current eleven roles.
+migrates their exact owned registration blocks to the current twelve roles.
 The twenty-four-file bundle registers native `sol_researcher` at Sol/ultra
 and uses the final twenty-three-file instruction gateway. The twenty-five-file
 bundle keeps those eleven role registrations in order and accepts both the
 original visualization gateway and the one requiring an Astra 6.3 Ultra
-subagent. The author uses explicit native spawn settings. Use the normal
-installer to upgrade. Keep the exact gateways and role blocks scoped to
-their supported inventories.
+subagent. The twenty-six-file bundle adds the pinned `astra_visualizer`
+role and names it in the managed instructions. Use the normal installer to
+upgrade. Keep the exact gateways and role blocks scoped to their supported
+inventories.
 Keep active and disabled legacy installations compatible, preserve unrelated
 configuration and evidence, and refuse collisions with unowned files or role
 registrations. The four inherited role files deliberately omit model and

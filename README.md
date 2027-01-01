@@ -71,8 +71,9 @@ Astra reviews. This is instruction-level guidance, not a runtime interceptor or
 compliance guarantee. Ordinary fixes need no new arithmetic or evaluation phase.
 
 When a task produces new or changed implementation, the main chat includes a
-verified inline graphic in its final summary. A **GPT-6.3 Astra subagent**
-(`gpt-6.3-astra` at `ultra` effort) must create and revise each code visualization.
+verified inline graphic in its final summary. The main chat selects
+[`astra_visualizer`](agents/astra_visualizer.toml) to create and revise
+each code visualization. Its TOML file pins `gpt-6.3-astra` at `ultra` effort.
 This is the kit's only explicit Astra 6.3 assignment. If you select Astra 6.3
 in ChatGPT Desktop Codex, the main chat and subagents that already inherit
 its settings use that selection. Both pinned Astra reviewers stay on
@@ -334,10 +335,10 @@ For controller recovery, holds, and continuation behavior, use the
 
 ## Installed files and license
 
-The 25 runtime files include this README, `policy.md`, `CODE-VISUALIZATION.md`, `CLOUD.md`,
+The 26 runtime files include this README, `policy.md`, `CODE-VISUALIZATION.md`, `CLOUD.md`,
 `ORCHESTRATION.md`, `supervisor.py`, `install.py`, `uninstall.py`,
 `controller.py`, `controller_store.py`, `execution.py`, `agent_backend.py`,
-`scheduling.py`, `engineering.py`, and eleven role TOML files in `agents/`.
+`scheduling.py`, `engineering.py`, and twelve role TOML files in `agents/`.
 `CONTRIBUTING.md`, tests, examples, and verification materials are source-only
 and are not installed. The policy describes expected behavior; each program
 enforces only its documented checks.

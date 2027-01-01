@@ -45,7 +45,8 @@ the [mandatory Astra completion review](policy.md#mandatory-astra-completion-rev
 Before a final response ends work, require a current applicable review and resolve
 its feasible authorized follow-ups, regardless of the response's wording.
 The main chat must delegate creation and revision of every code visualization
-to a `gpt-6.3-astra` subagent at `ultra` effort. For new or changed implementation,
+only to [`astra_visualizer`](agents/astra_visualizer.toml), pinned to
+`gpt-6.3-astra` at `ultra` effort. For new or changed implementation,
 the main chat, author and reviewers must read [CODE-VISUALIZATION.md](CODE-VISUALIZATION.md).
 Include the [verified inline graphic](policy.md#code-visualization-in-the-final-summary)
 in the final summary and keep generated graphics outside the checkout.
@@ -54,8 +55,9 @@ Keep the runtime bundle at the explicit `FILES` inventory in [`install.py`](inst
 unless a deliberate, reviewed manifest-compatible change updates the installer
 and its checks.
 The installer recognizes earlier eight-file, eleven-file, seventeen-file,
-eighteen-file, twenty-file, twenty-one-file, twenty-two-file, twenty-three-file
-and twenty-four-file inventories. The current bundle has twenty-five files and eleven roles.
+eighteen-file, twenty-file, twenty-one-file, twenty-two-file, twenty-three-file,
+twenty-four-file and twenty-five-file inventories. The current bundle has
+twenty-six files and twelve roles.
 Preserve all three instruction gateways for the twenty-three-file bundle and
 both gateways for the twenty-five-file bundle. Keep the exact role blocks and
 upgrade and disable paths for all supported inventories.

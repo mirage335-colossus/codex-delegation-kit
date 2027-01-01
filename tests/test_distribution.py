@@ -21,7 +21,7 @@ BUNDLE_FILES = (
     "scheduling.py", "ORCHESTRATION.md", "engineering.py",
     "agents/inherited_swarm.toml", "agents/luna_swarm.toml",
     "agents/astra_expert.toml", "agents/astra_initial.toml", "CLOUD.md",
-    "agents/sol_researcher.toml", "CODE-VISUALIZATION.md",
+    "agents/sol_researcher.toml", "CODE-VISUALIZATION.md", "agents/astra_visualizer.toml",
 )
 
 
@@ -101,6 +101,7 @@ class DistributionTests(unittest.TestCase):
             "astra_expert": ("gpt-6-astra", "ultra"),
             "astra_initial": ("gpt-6-astra", "ultra"),
             "sol_researcher": ("gpt-6.1-sol", "ultra"),
+            "astra_visualizer": ("gpt-6.3-astra", "ultra"),
         }
         self.assertEqual(set(configuration["agents"]), {"max_threads", *expected_roles})
         for role, settings in expected_roles.items():
@@ -293,16 +294,24 @@ class DistributionTests(unittest.TestCase):
         instructions = (home / "AGENTS.md").read_text(encoding="utf-8")
         self.assertEqual(instructions.count(f"`{prompt}`"), 1)
         self.assertIn("include the verified inline visualization in its final summary", instructions)
-        author = "`gpt-6.3-astra` subagent at `ultra` effort"
-        self.assertIn(f"Delegate creation and revision of every code visualization to a {author}", instructions)
+        self.assertIn("only to the pinned `astra_visualizer` role (`gpt-6.3-astra` at `ultra`)", instructions)
+        config = tomllib.loads((home / "config.toml").read_text(encoding="utf-8"))
+        author = Path(config["agents"]["astra_visualizer"]["config_file"])
+        self.assertEqual(author, target / "agents/astra_visualizer.toml")
+        brief = tomllib.loads(author.read_text(encoding="utf-8"))["developer_instructions"]
+        for marker in (prompt.name, "visualize:visualize", "outside the repository", "independent review"):
+            self.assertIn(marker, brief)
         for name in ("policy.md", "README.md"):
-            self.assertIn(f"]({prompt.name})", (target / name).read_text(encoding="utf-8"))
+            guide = (target / name).read_text(encoding="utf-8")
+            self.assertIn(f"]({prompt.name})", guide)
+            self.assertIn("](agents/astra_visualizer.toml)", guide)
         policy = (target / "policy.md").read_text(encoding="utf-8")
         routing = policy.split("## Code visualization in the final summary\n", 1)[1].split("\n## ", 1)[0]
-        self.assertIn(author, " ".join(routing.split()))
-        for marker in ('model="gpt-6.3-astra"', 'reasoning_effort="ultra"', 'fork_turns="none"',
+        for marker in ('agent_type="astra_visualizer"', "omit model and effort overrides",
                        "do not substitute another author"):
             self.assertIn(marker, routing)
+        self.assertNotIn('model="gpt-6.3-astra"', routing)
+        self.assertNotIn('reasoning_effort="ultra"', routing)
         contents = prompt.read_text(encoding="utf-8")
         for marker in ("Input → Processing → Output", "representative worked example",
                        "verify the illustrations against the actual implementation",
@@ -315,7 +324,7 @@ class DistributionTests(unittest.TestCase):
                 guidance = tomllib.loads(path.read_text(encoding="utf-8"))["developer_instructions"]
                 self.assertEqual(prompt.name in guidance, role != "astra_initial")
                 if role != "astra_initial":
-                    self.assertIn("gpt-6.3-astra subagent at ultra effort", " ".join(guidance.split()))
+                    self.assertIn("pinned astra_visualizer role", guidance)
                 if role not in ("astra_initial", "astra_expert"):
                     self.assertIn("Do not author the graphic", guidance)
 

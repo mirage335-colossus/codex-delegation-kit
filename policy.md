@@ -318,10 +318,10 @@ The user's standing native mixed-model preference authorizes the existing
 Luna, Terra, Sol and Astra settings for the responsibilities below, including
 from a Terra main chat.
 
-For now, the kit may explicitly assign `gpt-6.3-astra` only to the
-[code visualization author](#code-visualization-in-the-final-summary), at
-`ultra` effort. Otherwise, use Astra 6.3 only when the user selects it in
-the ChatGPT Desktop Codex model picker, and only for the main chat and
+For now, the only role pinned to `gpt-6.3-astra` is the
+[code visualization author](#code-visualization-in-the-final-summary),
+`astra_visualizer`, at `ultra` effort. Otherwise, use Astra 6.3 only when the
+user selects it in the ChatGPT Desktop Codex model picker, and only for the main chat and
 subagents that already inherit its settings. Leave model and effort overrides
 unset for those subagents. Keep all role pins intact, including
 `astra_initial` and `astra_expert` at `gpt-6-astra` with `ultra` effort,
@@ -1225,11 +1225,11 @@ graphic to the significant functionality. A read-only investigation or a
 prose-only edit needs no automatic graphic. Respect explicit user directions
 and stops. This explanation is independent of any optional follow-up buttons.
 
-**The main chat must delegate every code visualization to a `gpt-6.3-astra`
-subagent at `ultra` effort.** That subagent designs, renders, checks and
-revises the graphic, even when the primary uses the same settings. For this
-assignment use the unpinned native `default` agent with `model="gpt-6.3-astra"`,
-`reasoning_effort="ultra"` and `fork_turns="none"` where supported. Give it
+**The main chat must delegate every code visualization to the pinned
+[`astra_visualizer`](agents/astra_visualizer.toml) role.** Select
+`agent_type="astra_visualizer"` and omit model and effort overrides. The role
+file pins `gpt-6.3-astra` at `ultra`. This role designs, renders, checks and
+revises the graphic, even when the primary uses the same settings. Give it
 a self-contained brief with the relevant source, changes, example inputs and
 permitted output location. Pass the managed prompt path to the author and
 each reviewer and require them to read it. They return their work to the main
@@ -1249,10 +1249,11 @@ Check filenames, boundary calls and parameters, ownership, processing order,
 conditions and example values against the actual code. Label illustrative
 data. Read and follow the native `visualize:visualize` skill to adapt the design
 for inline viewing. Keep significant information visible without interaction
-and all generated graphics outside the repository. If the required subagent
-is unavailable or disallowed, do not substitute another author or draw the
-graphic locally. In that case, or if the skill, inline rendering or a permitted
-out-of-repository destination is unavailable, state the specific limitation
+and all generated graphics outside the repository. If the host cannot select
+`astra_visualizer` or the role is disallowed, do not substitute another author,
+pass explicit model overrides or draw the graphic locally. In that case, or if
+the skill, inline rendering or a permitted out-of-repository destination is
+unavailable, state the specific limitation
 and give a concise input → processing → output trace in text. Never claim an
 undelivered graphic was shown.
 
@@ -1490,7 +1491,7 @@ subagent in coordinator-only mode. Helpers stay within their assigned scope.
 
 For a configured role, read its TOML beside this policy and select it when the
 native spawn tool has an agent-type selector. The [visualization author](#code-visualization-in-the-final-summary)
-uses the explicit native settings above. When the tool exposes only
+requires the named role. For other roles, when the tool exposes only
 explicit model/effort fields, pass overrides only when the permitted routing
 boundary explicitly allows them; otherwise omit both and use native
 inheritance. Put the role's full `developer_instructions` plus the task packet
