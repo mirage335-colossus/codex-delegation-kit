@@ -40,6 +40,8 @@ The [paired exercises](README.md#what-happened-in-the-paired-exercises) found no
 
 Compare elapsed time through independent acceptance, missed requirements, rework and total participant time. Use call counts and compaction time to explain the outcome. Fewer calls alone cannot establish a speedup or equivalent quality.
 
+The [follow-up exercises](overlap.md) tested early failure reporting, grouped source reads and reuse of log evidence separately. Only early diagnosis showed a clear opportunity to shorten a validation phase.
+
 ## How to check the numbers
 
 The [parent timing CSV](parent-timing.csv) contains relative event times, event types and selected tags. It omits commands, messages, paths and session identifiers. Case names match the [child intervals](intervals.csv), where `Copy` means message copying. The [historical interval audit](evidence.md#historical-interval-audit) gives the parent boundaries.

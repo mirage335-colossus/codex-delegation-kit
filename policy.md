@@ -1500,7 +1500,11 @@ to re-verify an unchanged route. In coordinator-only mode delegate technical
 setup diagnosis; otherwise delegate it when useful. Resolve genuine uncertainty
 about authorization or consequential prerequisites through the appropriate
 owner once before dependent execution. Assign one monitor per existing run;
-preserve its identity rather than restart or duplicate it. Use the provided
+preserve its identity rather than restart or duplicate it.
+Relay actionable failures to the owner as they appear so independent diagnosis
+can overlap the remaining checks. Leave the inputs of active checks untouched.
+Preserve the original results with the tested revision, finish required
+validation and rerun affected checks after a fix. Use the provided
 runner/interpreter and supported environment. A setup failure before assertions
 executes zero assertions; preserve that failure, repair a verified prerequisite
 when authorized and rerun the blocked scope. If repair needs missing authority,
