@@ -2,6 +2,32 @@ This is a carefully curated list of possible future improvements - this should n
 
 
 
+# Inevitable Migration to Presumably Worse AI Models
+
+Some codex-delegation-kit subagents are pinned to continue using Astra-6. Eventually, OpenAI may retire Astra-6, which is very concerning. Complex problems are getting solved, so reduction in quality or sophistication due to less effort, lower parameter counts especially, resultant overfitting, inability to work on problems beyond the original training, etc, could be catastrophic.
+
+Almost as concerning are subagents pinned to continue using Sol-6.1.
+
+Please evaluate very diligently whether Astra-6.3 subagents are able to keep up with the quality of Astra-6 subagents for their purposes.
+
+Please use the new pumpModem AI benchmark with exercises, etc, to determine whether such alternatives can degrade codex-delegation-kit, reducing quality, etc, increasing the risk of not discovering, implementing, etc, appropriate solutions.
+
+
+
+Currently codex-delegation-kit is working extremely well for ensuring approximately Astra quality or better (particularly continuing to benefit from both Astra-6 in some cases for which it remains more suitable while Astra-6.3 is apparently well suited as a main chat agent), while keeping usage cost much lower than Astra usage.
+
+Due to AI agents being potentially distracted by any poorly written instruction, and keeping the current quality of work high being absolutely imperative, any changes made to the codex-delegation-kit to improve usefulness of new alternative replacement AI models must be transparently understandable, and so will need to be minimalistic, especially for the global files most commonly read by the most AI agents and subagents.
+
+
+
+This is a review, based on an available AI capability benchmark, reasonable plausible estimation of what parts of the system may be inappropriately working inefficiently, and exercises.
+
+
+
+If migrating to the newer AI models is not really feasible without a serious risk to quality and reliability of development however, then this attempt will be abandoned.
+
+
+
 # Improve Codex Development Speed WITHOUT Losing Quality or Reliability of Codex Development
 
 What next could improve speed more with a similar degree of minimalism and care?
