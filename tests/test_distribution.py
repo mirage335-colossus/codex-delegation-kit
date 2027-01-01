@@ -295,11 +295,18 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(instructions.count(f"`{prompt}`"), 1)
         self.assertIn("include the verified inline visualization in its final summary", instructions)
         self.assertIn("only to the pinned `astra_visualizer` role (`gpt-6.3-astra` at `ultra`)", instructions)
+        # Check the instructions the host receives. The installer does not schedule agents.
+        for marker in ("as soon as the significant code and interfaces are stable",
+                       "before waiting on tests", "validation in parallel with the illustration",
+                       "Send changes to the same author", "verified before completion review"):
+            self.assertIn(marker, instructions)
         config = tomllib.loads((home / "config.toml").read_text(encoding="utf-8"))
         author = Path(config["agents"]["astra_visualizer"]["config_file"])
         self.assertEqual(author, target / "agents/astra_visualizer.toml")
         brief = tomllib.loads(author.read_text(encoding="utf-8"))["developer_instructions"]
-        for marker in (prompt.name, "visualize:visualize", "outside the repository", "independent review"):
+        for marker in (prompt.name, "visualize:visualize", "outside the repository", "independent review",
+                       "Do not wait for passing results", "update the affected parts of the same illustration",
+                       "changes made during rendering"):
             self.assertIn(marker, brief)
         for name in ("policy.md", "README.md"):
             guide = (target / name).read_text(encoding="utf-8")
@@ -308,8 +315,9 @@ class DistributionTests(unittest.TestCase):
         policy = (target / "policy.md").read_text(encoding="utf-8")
         routing = policy.split("## Code visualization in the final summary\n", 1)[1].split("\n## ", 1)[0]
         for marker in ('agent_type="astra_visualizer"', "omit model and effort overrides",
-                       "do not substitute another author"):
-            self.assertIn(marker, routing)
+                       "do not substitute another author", "Dispatch before starting lengthy builds",
+                       "Never delay ready tests", "same visualizer", "Verify before completion review"):
+            self.assertIn(marker, " ".join(routing.split()))
         self.assertNotIn('model="gpt-6.3-astra"', routing)
         self.assertNotIn('reasoning_effort="ultra"', routing)
         contents = prompt.read_text(encoding="utf-8")
@@ -325,7 +333,12 @@ class DistributionTests(unittest.TestCase):
                 self.assertEqual(prompt.name in guidance, role != "astra_initial")
                 if role != "astra_initial":
                     self.assertIn("pinned astra_visualizer role", guidance)
-                if role not in ("astra_initial", "astra_expert"):
+                if role == "astra_expert":
+                    self.assertIn("verified graphic for the current implementation", guidance)
+                    self.assertIn("fixes made during validation", guidance)
+                elif role != "astra_initial":
+                    self.assertIn("tell the coordinator as soon as", guidance)
+                    self.assertIn("Continue testing without waiting for a graphic", guidance)
                     self.assertIn("Do not author the graphic", guidance)
 
     def test_relocated_source_update_idempotent_reinstall_and_disable_retain_state(self):

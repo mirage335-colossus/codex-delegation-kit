@@ -11,9 +11,11 @@ of task size or available parallelism.
 Preserve existing role settings, concurrency limits, and inference service tier;
 improve scheduling rather than enabling faster inference.
 
-When work produces new or changed code or other implementation, include the
-[code visualization](#code-visualization-in-the-final-summary) in the main
-chat's final summary. Plan for it before completion review.
+For new or changed implementation, start the
+[code visualization](#code-visualization-in-the-final-summary) as soon as
+the significant code and interfaces can be traced. Run it alongside tests
+and validation. Have the current graphic verified before completion review
+and include it in the main chat's final summary.
 
 **Practical numerical software: start with the lowest useful arithmetic precision
 on the actual hardware. Automatic mode prioritizes challenging-case processing
@@ -1225,23 +1227,43 @@ graphic to the significant functionality. A read-only investigation or a
 prose-only edit needs no automatic graphic. Respect explicit user directions
 and stops. This explanation is independent of any optional follow-up buttons.
 
-**The main chat must delegate every code visualization to the pinned
-[`astra_visualizer`](agents/astra_visualizer.toml) role.** Select
+**Start as soon as a significant implemented path and its interfaces are
+stable enough to trace a representative input to an output.** The main chat
+must delegate creation and revision only to the pinned
+[`astra_visualizer`](agents/astra_visualizer.toml) role. Select
 `agent_type="astra_visualizer"` and omit model and effort overrides. The role
-file pins `gpt-6.3-astra` at `ultra`. This role designs, renders, checks and
-revises the graphic, even when the primary uses the same settings. Give it
-a self-contained brief with the relevant source, changes, example inputs and
-permitted output location. Pass the managed prompt path to the author and
-each reviewer and require them to read it. They return their work to the main
-chat without further delegation.
+file pins `gpt-6.3-astra` at `ultra`, even when the primary uses the same model.
+Pass the managed prompt path to the author and each reviewer and require
+them to read it. They return their work to the main chat without further
+delegation.
 
-Implementers can supply evidence. The separate `astra_expert` completion
-review checks the graphic and the author assignment. Neither review nor
-advice alone satisfies the authorship requirement. Send corrections back to
-the visualization author. In coordinator-only mode, leave source inspection
-and verification to the assigned agents. The main chat presents the verified
-result. Preserve the primary, role pins, later explicit limits and the
-controller's uniform run policy.
+1. **Dispatch early.** Use actual code, including a coherent partial patch.
+   Give the author the source revision and relevant uncommitted changes,
+   interfaces, example inputs, unsettled details and permitted output location.
+   For delegated implementation, ask the owner to signal readiness with
+   source references as soon as that path exists, before its final handoff.
+   A draft based on pending work implies no engineering acceptance.
+2. **Overlap independent work.** Dispatch before starting lengthy builds,
+   tests or validation once the path is ready. If checks are already running,
+   dispatch during them. Continue testing, validation, fixes and independent
+   review without waiting for the graphic. Never delay ready tests or require
+   passing results to start drawing. If an interface is still in flux or
+   capacity is occupied, work on independent parts and dispatch at the first
+   feasible opportunity. Preserve resource limits and the controller's
+   uniform run policy. The main chat handles native scheduling. This adds
+   no controller task or new authority to access private workspaces.
+3. **Keep one author.** Send relevant changes from integration, tests or
+   review to the same visualizer as they occur, even after an early return.
+   Include changed source references and affected examples. The author
+   revises affected parts of the same graphic and rechecks the connected example.
+   Reuse verified work when the depicted behavior is unchanged.
+4. **Verify before completion review.** Match the author's returned source
+   references and coverage to the final implementation, including any changes
+   made while the graphic was being drawn. Resolve stale or missing details
+   with that author before submitting the graphic to `astra_expert`. A draft
+   or an outstanding assignment cannot stand in for verified work. In
+   coordinator-only mode, leave source inspection and verification to the
+   assigned agents. The main chat presents the reviewed result.
 
 Design one connected illustration around a representative input, showing
 its data, transformations, dependencies and output in the current implementation.
@@ -1253,9 +1275,9 @@ and all generated graphics outside the repository. If the host cannot select
 `astra_visualizer` or the role is disallowed, do not substitute another author,
 pass explicit model overrides or draw the graphic locally. In that case, or if
 the skill, inline rendering or a permitted out-of-repository destination is
-unavailable, state the specific limitation
-and give a concise input → processing → output trace in text. Never claim an
-undelivered graphic was shown.
+unavailable, state the specific limitation and give a concise input →
+processing → output trace in text. Never claim an undelivered graphic was
+shown.
 
 ## Mandatory Astra completion review
 
@@ -1307,12 +1329,15 @@ request hidden reasoning or invent missing internal causes. Use compact evidence
 maps, preserving critical original wording and decisive evidence. Review the
 actual work and stopping rationale, not just the presentation of the final answer.
 
-For implementation work, give the reviewer the [visualization prompt](CODE-VISUALIZATION.md)
-path, the author's assignment and settings, the prepared graphic and supporting
-source references, or identify the specific delivery limitation. Have the
-reviewer read the prompt and check the illustration against the implementation.
-Route corrections and updates for changed code back to the author before the
-final response. This uses the existing review and adds no recursive gate.
+For implementation work, obtain the current verified graphic **before**
+submitting the stopping decision to `astra_expert`, subject to the
+[delivery limits above](#code-visualization-in-the-final-summary). Give the
+reviewer the [visualization prompt](CODE-VISUALIZATION.md) path, the author's
+assignment and settings, the graphic and source references, or identify the
+specific delivery limitation. Have the reviewer read the prompt and check
+the illustration against the implementation. If later changes affect it,
+return them to the same author and have the reviewer recheck the affected
+parts before the final response. Use the existing review without recursion.
 
 The review must challenge whether the task has been adequately completed:
 
@@ -1429,7 +1454,9 @@ Apply five scheduling rules within those boundaries:
    validation, or necessary expensive work.
 2. **Dispatch before waiting.** At completions, usable partial results, and
    dependency changes, assign newly ready independent work before blocking
-   waits or repeated status polling. Publish stable partial results promptly
+   waits or repeated status polling. This includes starting the
+   [code visualization](#code-visualization-in-the-final-summary) while
+   validation runs. Publish stable partial results promptly
    with their acceptance limits. Split oversized unstarted backlogs; when
    practical, park blocked assignments and give available agents separate
    ready work. Preserve ownership and resumption conditions. Builds, review,

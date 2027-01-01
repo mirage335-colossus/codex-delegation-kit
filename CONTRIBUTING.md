@@ -50,7 +50,8 @@ and uses the final twenty-three-file instruction gateway. The twenty-five-file
 bundle keeps those eleven role registrations in order and accepts both the
 original visualization gateway and the one requiring an Astra 6.3 Ultra
 subagent. The twenty-six-file bundle adds the pinned `astra_visualizer`
-role and names it in the managed instructions. Use the normal installer to
+role. Preserve both its original instruction gateway and the one that starts
+visualization alongside validation. Use the normal installer to
 upgrade. Keep the exact gateways and role blocks scoped to their supported
 inventories.
 Keep active and disabled legacy installations compatible, preserve unrelated

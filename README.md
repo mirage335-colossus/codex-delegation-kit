@@ -70,10 +70,15 @@ execution/evidence guidance; the controller keeps its separate run policy and do
 Astra reviews. This is instruction-level guidance, not a runtime interceptor or
 compliance guarantee. Ordinary fixes need no new arithmetic or evaluation phase.
 
-When a task produces new or changed implementation, the main chat includes a
-verified inline graphic in its final summary. The main chat selects
-[`astra_visualizer`](agents/astra_visualizer.toml) to create and revise
-each code visualization. Its TOML file pins `gpt-6.3-astra` at `ultra` effort.
+For new or changed implementation, the main chat starts
+[`astra_visualizer`](agents/astra_visualizer.toml) as soon as a significant
+code path and its interfaces are stable enough to illustrate. The author
+draws while testing and validation proceed. If a fix changes the example,
+the same author updates the affected parts. The main chat obtains the
+verified graphic before completion review and includes it inline in the
+final summary.
+
+The visualizer's TOML file pins `gpt-6.3-astra` at `ultra` effort.
 This is the kit's only explicit Astra 6.3 assignment. If you select Astra 6.3
 in ChatGPT Desktop Codex, the main chat and subagents that already inherit
 its settings use that selection. Both pinned Astra reviewers stay on

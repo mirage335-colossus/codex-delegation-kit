@@ -174,6 +174,13 @@ class InstallerTests(unittest.TestCase):
             agents_block=lambda target: kit.blocks(
                 target, kit.OLD25_ROLES, gateway=kit.OLD25_ASTRA_AGENTS_GATEWAY)["AGENTS.md"])
 
+    def seed_old26(self, *, active=True):
+        """Create the published 26-file bundle before early visualization scheduling."""
+        return self.seed_layout(
+            kit.FILES, kit.ROLES, active=active,
+            agents_block=lambda target: kit.blocks(
+                target, kit.ROLES, gateway=kit.OLD26_AGENTS_GATEWAY)["AGENTS.md"])
+
     def seed_old23_with_old22_gateway(self, *, active=True):
         """Create the published 23-file inventory with its initial-only gateway."""
         target = self.seed_old23(active=active)
@@ -758,6 +765,29 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(kit.FILES, kit.OLD25_FILES + ("agents/astra_visualizer.toml",))
         self.assertEqual(tuple(kit.ROLES), (*kit.OLD25_ROLES, "astra_visualizer"))
 
+    def test_published_old26_gateway_and_role_block_are_frozen(self):
+        target = Path("/codex/delegation-kit")
+        self.assertEqual(len(kit.FILES), 26)
+        published = kit.blocks(target, kit.ROLES, gateway=kit.OLD26_AGENTS_GATEWAY)
+        self.assertEqual(kit.digest(published["AGENTS.md"].encode()),
+                         "616c126b37bdaf8c0981432977ead52478eac6bc2f83cc2510871a90ac9bf4d5")
+        self.assertEqual(kit.digest(published["config.toml"].encode()),
+                         "49d305c3b831238e64851d2211c1171e36b96928cc5a5dca0b017d32a8e76033")
+
+    def test_old26_active_upgrade_preserves_user_text_and_config(self):
+        target = self.seed_old26()
+        self.agents.write_bytes(self.agents.read_bytes() + b"\n# User instruction after the managed block\n")
+        self.config.write_bytes(self.config.read_bytes() +
+                                b'\n[agents.personal]\nconfig_file = "personal.toml"\n')
+        before = {path: kit.read_state(path) for path in (self.agents, self.config)}
+        old_agents = kit.blocks(target, gateway=kit.OLD26_AGENTS_GATEWAY)["AGENTS.md"].encode()
+        kit.apply(kit.plan(self.home, self.source))
+        self.assert_only_role_block_updated(target, before, kit.ROLES,
+                                            prior_agents_block=old_agents)
+        self.assertEqual(kit.read_state(self.config), before[self.config])
+        self.assertIn("start the code visualization as soon as", self.agents.read_text())
+        self.assertEqual(kit.plan(self.home, self.source), [])
+
     def assert_old25_gateway_upgrade(self, seed, gateway):
         target = seed()
         self.agents.write_bytes(self.agents.read_bytes() + b"\n# Keep this local instruction\n")
@@ -852,6 +882,7 @@ class InstallerTests(unittest.TestCase):
             (self.seed_old24, kit.OLD24_FILES),
             (self.seed_old25, kit.OLD25_FILES),
             (self.seed_old25_astra_gateway, kit.OLD25_FILES),
+            (self.seed_old26, kit.FILES),
         )
         for seed, files in layouts:
             for active in (True, False):
@@ -987,6 +1018,7 @@ class InstallerTests(unittest.TestCase):
         self.assert_rejects_mismatched_activation(
             target,
             kit.blocks(target)["AGENTS.md"],
+            kit.blocks(target, kit.ROLES, gateway=kit.OLD26_AGENTS_GATEWAY)["AGENTS.md"],
             kit.blocks(target, kit.OLD25_ROLES,
                        gateway=kit.OLD25_AGENTS_GATEWAY)["AGENTS.md"].replace(
                            "verified inline visualization", "inline visualization"),
@@ -996,9 +1028,11 @@ class InstallerTests(unittest.TestCase):
         self.activate()
         target = self.home / "delegation-kit"
         prior = kit.blocks(target, gateway=kit.OLD25_AGENTS_GATEWAY)["AGENTS.md"]
+        previous = kit.blocks(target, gateway=kit.OLD26_AGENTS_GATEWAY)["AGENTS.md"]
         self.assert_rejects_mismatched_activation(
             target, kit.blocks(target, kit.OLD23_ROLES)["AGENTS.md"], prior,
             kit.blocks(target, kit.OLD25_ROLES, gateway=kit.OLD25_ASTRA_AGENTS_GATEWAY)["AGENTS.md"],
+            previous.replace("astra_visualizer", "luna_worker"),
             prior.replace("verified inline visualization", "inline visualization"),
             kit.blocks(target)["AGENTS.md"].replace("gpt-6.3-astra", "gpt-6-astra"),
             wrong_roles=(kit.OLD23_ROLES, kit.OLD25_ROLES))

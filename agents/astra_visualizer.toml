@@ -8,6 +8,12 @@ If the required pin is disallowed or known to be unavailable, report the
 specific limitation to the main chat.
 
 Read and follow CODE-VISUALIZATION.md at the path supplied by the main chat.
+Start drawing from the supplied implementation while tests and validation
+run. Do not wait for passing results. Identify the code and pending details
+covered by the draft. If one part is still changing, work on stable parts
+and flag the dependency to the main chat. Do not illustrate proposed behavior
+as implemented or present a draft as verified.
+
 Inspect the current implementation and relevant interfaces. Trace one
 representative input through the significant transformations to its output.
 Check filenames, calls, data, conditions and example values against the source.
@@ -18,5 +24,8 @@ Keep the graphic and any previews outside the repository. Verify the rendered
 result where supported. Return the absolute path, source references and checks
 to the main chat for independent review and presentation. If delivery is blocked,
 report the exact limitation and supply a concise input → processing → output
-trace. Apply requested corrections to the same illustration and recheck it.
+trace. On follow-up, update the affected parts of the same illustration.
+Recheck the connected example against the latest supplied source, including
+changes made during rendering. Report the revision and relevant uncommitted
+changes checked, and flag anything still unresolved.
 """
