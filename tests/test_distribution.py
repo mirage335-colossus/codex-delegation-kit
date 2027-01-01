@@ -293,8 +293,16 @@ class DistributionTests(unittest.TestCase):
         instructions = (home / "AGENTS.md").read_text(encoding="utf-8")
         self.assertEqual(instructions.count(f"`{prompt}`"), 1)
         self.assertIn("include the verified inline visualization in its final summary", instructions)
+        author = "`gpt-6.3-astra` subagent at `ultra` effort"
+        self.assertIn(f"Delegate creation and revision of every code visualization to a {author}", instructions)
         for name in ("policy.md", "README.md"):
             self.assertIn(f"]({prompt.name})", (target / name).read_text(encoding="utf-8"))
+        policy = (target / "policy.md").read_text(encoding="utf-8")
+        routing = policy.split("## Code visualization in the final summary\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn(author, " ".join(routing.split()))
+        for marker in ('model="gpt-6.3-astra"', 'reasoning_effort="ultra"', 'fork_turns="none"',
+                       "do not substitute another author"):
+            self.assertIn(marker, routing)
         contents = prompt.read_text(encoding="utf-8")
         for marker in ("Input → Processing → Output", "representative worked example",
                        "verify the illustrations against the actual implementation",
@@ -306,6 +314,10 @@ class DistributionTests(unittest.TestCase):
                 path = target / "agents" / f"{role}.toml"
                 guidance = tomllib.loads(path.read_text(encoding="utf-8"))["developer_instructions"]
                 self.assertEqual(prompt.name in guidance, role != "astra_initial")
+                if role != "astra_initial":
+                    self.assertIn("gpt-6.3-astra subagent at ultra effort", " ".join(guidance.split()))
+                if role not in ("astra_initial", "astra_expert"):
+                    self.assertIn("Do not author the graphic", guidance)
 
     def test_relocated_source_update_idempotent_reinstall_and_disable_retain_state(self):
         original_source = self.root / "original source"

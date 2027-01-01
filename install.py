@@ -148,12 +148,21 @@ OLD24_FILES = OLD23_FILES + ("agents/sol_researcher.toml",)
 # The 24-file release used the final 23-file gateway with eleven roles.
 ROLES = OLD24_ROLES.copy()
 FILES = OLD24_FILES + ("CODE-VISUALIZATION.md",)
-AGENTS_GATEWAY = OLD23_AGENTS_GATEWAY + (
+# The first 25-file release shipped the prompt without an author requirement.
+OLD25_AGENTS_GATEWAY = OLD23_AGENTS_GATEWAY + (
     "When the task produces new or changed code or other implementation, the main chat must read "
     "and follow `{visualization}` and include the verified inline visualization in its final summary "
     "before returning control to the user. Give this path to agents preparing or reviewing the graphic "
     "and require them to read it. Follow the policy for review and unavailable rendering. "
     "Keep generated graphics out of the repository.\n"
+)
+AGENTS_GATEWAY = OLD23_AGENTS_GATEWAY + (
+    "When the task produces new or changed code or other implementation, the main chat must read "
+    "and follow `{visualization}` and include the verified inline visualization in its final summary "
+    "before returning control to the user. Delegate creation and revision of every code visualization "
+    "to a `gpt-6.3-astra` subagent at `ultra` effort. Give the author and reviewers this path and "
+    "require them to read it. If that author is unavailable, report the limitation without substituting. "
+    "Follow the policy for review and unavailable rendering. Keep generated graphics out of the repository.\n"
 )
 BEGIN = "# >>> CODEX GLOBAL DELEGATION KIT (managed; do not edit) >>>"
 END = "# <<< CODEX GLOBAL DELEGATION KIT <<<"
@@ -333,6 +342,9 @@ def load_manifest(path: Path, home: Path, expected: dict[str, str]) -> tuple[Sta
                 previous_block = f"{BEGIN}\n{previous_gateway}{END}\n"
                 allowed += (old_block, "\n" + old_block,
                             previous_block, "\n" + previous_block)
+            if inventory == set(FILES) and name == "AGENTS.md":
+                prior = blocks(home / "delegation-kit", gateway=OLD25_AGENTS_GATEWAY)[name]
+                allowed += (prior, "\n" + prior)
             if record["inserted"] not in allowed:
                 raise ValueError("unexpected managed block")
             if type(record["original_exists"]) is not bool:

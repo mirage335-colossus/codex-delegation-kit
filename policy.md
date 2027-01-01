@@ -315,9 +315,20 @@ authorize a scoped exception; preserve its stated scope and do not change
 global defaults.
 
 The user's standing native mixed-model preference authorizes the existing
-Luna, Terra, Sol and Astra settings for the responsibilities below, including from a Terra
-main chat. Preserve the selected primary model and effort; escalate through
-bounded subagents. This is explicit routing authorization, not an inference
+Luna, Terra, Sol and Astra settings for the responsibilities below, including
+from a Terra main chat.
+
+For now, the kit may explicitly assign `gpt-6.3-astra` only to the
+[code visualization author](#code-visualization-in-the-final-summary), at
+`ultra` effort. Otherwise, use Astra 6.3 only when the user selects it in
+the ChatGPT Desktop Codex model picker, and only for the main chat and
+subagents that already inherit its settings. Leave model and effort overrides
+unset for those subagents. Keep all role pins intact, including
+`astra_initial` and `astra_expert` at `gpt-6-astra` with `ultra` effort,
+regardless of the main chat's model.
+
+Preserve the selected primary model and effort. Escalate through bounded
+subagents. This is explicit routing authorization, not an inference
 from primary identity or price. A later task-specific Luna-only, inherit-only or
 other explicit ceiling wins. Verify support and available effective settings;
 report unavailable required review instead of substituting silently. Controller
@@ -1214,13 +1225,23 @@ graphic to the significant functionality. A read-only investigation or a
 prose-only edit needs no automatic graphic. Respect explicit user directions
 and stops. This explanation is independent of any optional follow-up buttons.
 
-Use the prompt path in the managed instructions. Pass that path to each
-agent assigned to prepare or verify the illustration and require them to
-read the prompt. Implementers can supply relevant source references and
-example values in their normal handoffs. In coordinator-only mode, assign
-source inspection, design, rendering and verification to permitted engineering
-agents. The coordinator presents their accepted result. Keep delegated returns
-internal and the initial consultation prompt-only.
+**The main chat must delegate every code visualization to a `gpt-6.3-astra`
+subagent at `ultra` effort.** That subagent designs, renders, checks and
+revises the graphic, even when the primary uses the same settings. For this
+assignment use the unpinned native `default` agent with `model="gpt-6.3-astra"`,
+`reasoning_effort="ultra"` and `fork_turns="none"` where supported. Give it
+a self-contained brief with the relevant source, changes, example inputs and
+permitted output location. Pass the managed prompt path to the author and
+each reviewer and require them to read it. They return their work to the main
+chat without further delegation.
+
+Implementers can supply evidence. The separate `astra_expert` completion
+review checks the graphic and the author assignment. Neither review nor
+advice alone satisfies the authorship requirement. Send corrections back to
+the visualization author. In coordinator-only mode, leave source inspection
+and verification to the assigned agents. The main chat presents the verified
+result. Preserve the primary, role pins, later explicit limits and the
+controller's uniform run policy.
 
 Design one connected illustration around a representative input, showing
 its data, transformations, dependencies and output in the current implementation.
@@ -1228,10 +1249,12 @@ Check filenames, boundary calls and parameters, ownership, processing order,
 conditions and example values against the actual code. Label illustrative
 data. Read and follow the native `visualize:visualize` skill to adapt the design
 for inline viewing. Keep significant information visible without interaction
-and all generated graphics outside the repository. If the skill, inline
-rendering or a permitted out-of-repository destination is unavailable, state
-the specific limitation and give a concise input → processing → output trace
-in chat. Never claim an undelivered graphic was shown.
+and all generated graphics outside the repository. If the required subagent
+is unavailable or disallowed, do not substitute another author or draw the
+graphic locally. In that case, or if the skill, inline rendering or a permitted
+out-of-repository destination is unavailable, state the specific limitation
+and give a concise input → processing → output trace in text. Never claim an
+undelivered graphic was shown.
 
 ## Mandatory Astra completion review
 
@@ -1283,12 +1306,12 @@ request hidden reasoning or invent missing internal causes. Use compact evidence
 maps, preserving critical original wording and decisive evidence. Review the
 actual work and stopping rationale, not just the presentation of the final answer.
 
-For implementation work, include the [visualization prompt](CODE-VISUALIZATION.md)
-path, prepared graphic and supporting source references in this review, or
-identify the specific delivery limitation. Have the reviewer read the prompt
-and check the illustration against the implementation. Correct omissions and
-refresh affected parts if the code changes before the final response. This
-uses the existing review and adds no recursive gate.
+For implementation work, give the reviewer the [visualization prompt](CODE-VISUALIZATION.md)
+path, the author's assignment and settings, the prepared graphic and supporting
+source references, or identify the specific delivery limitation. Have the
+reviewer read the prompt and check the illustration against the implementation.
+Route corrections and updates for changed code back to the author before the
+final response. This uses the existing review and adds no recursive gate.
 
 The review must challenge whether the task has been adequately completed:
 
@@ -1465,8 +1488,9 @@ subagent in coordinator-only mode. Helpers stay within their assigned scope.
 
 ## Spawn correctly
 
-Read the selected role's TOML beside this policy. When the native spawn tool
-has an agent-type selector, select the configured role. When it exposes only
+For a configured role, read its TOML beside this policy and select it when the
+native spawn tool has an agent-type selector. The [visualization author](#code-visualization-in-the-final-summary)
+uses the explicit native settings above. When the tool exposes only
 explicit model/effort fields, pass overrides only when the permitted routing
 boundary explicitly allows them; otherwise omit both and use native
 inheritance. Put the role's full `developer_instructions` plus the task packet

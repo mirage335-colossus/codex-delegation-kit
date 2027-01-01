@@ -47,9 +47,11 @@ manifest with its ten roles and all three published instruction gateways. It
 migrates their exact owned registration blocks to the current eleven roles.
 The twenty-four-file bundle registers native `sol_researcher` at Sol/ultra
 and uses the final twenty-three-file instruction gateway. The twenty-five-file
-bundle keeps those eleven role registrations in order and adds the prompt and
-its managed instruction. Use the normal installer to upgrade. Keep the exact
-gateways and role blocks scoped to their supported inventories.
+bundle keeps those eleven role registrations in order and accepts both the
+original visualization gateway and the one requiring an Astra 6.3 Ultra
+subagent. The author uses explicit native spawn settings. Use the normal
+installer to upgrade. Keep the exact gateways and role blocks scoped to
+their supported inventories.
 Keep active and disabled legacy installations compatible, preserve unrelated
 configuration and evidence, and refuse collisions with unowned files or role
 registrations. The four inherited role files deliberately omit model and

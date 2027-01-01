@@ -44,8 +44,9 @@ request and return control to the user, submit that proposed stopping decision t
 the [mandatory Astra completion review](policy.md#mandatory-astra-completion-review).
 Before a final response ends work, require a current applicable review and resolve
 its feasible authorized follow-ups, regardless of the response's wording.
-For new or changed implementation, the main chat and agents preparing or
-checking the graphic must read [CODE-VISUALIZATION.md](CODE-VISUALIZATION.md).
+The main chat must delegate creation and revision of every code visualization
+to a `gpt-6.3-astra` subagent at `ultra` effort. For new or changed implementation,
+the main chat, author and reviewers must read [CODE-VISUALIZATION.md](CODE-VISUALIZATION.md).
 Include the [verified inline graphic](policy.md#code-visualization-in-the-final-summary)
 in the final summary and keep generated graphics outside the checkout.
 
@@ -55,9 +56,9 @@ and its checks.
 The installer recognizes earlier eight-file, eleven-file, seventeen-file,
 eighteen-file, twenty-file, twenty-one-file, twenty-two-file, twenty-three-file
 and twenty-four-file inventories. The current bundle has twenty-five files and eleven roles.
-Preserve all three supported twenty-three-file instruction gateways and the exact role
-blocks and upgrade and disable paths for all supported inventories when
-changing the bundle.
+Preserve all three instruction gateways for the twenty-three-file bundle and
+both gateways for the twenty-five-file bundle. Keep the exact role blocks and
+upgrade and disable paths for all supported inventories.
 
 Preserve pinned role model and effort settings, existing authorization
 boundaries, and user configuration. Do not treat policy text as runtime

@@ -70,14 +70,20 @@ execution/evidence guidance; the controller keeps its separate run policy and do
 Astra reviews. This is instruction-level guidance, not a runtime interceptor or
 compliance guarantee. Ordinary fixes need no new arithmetic or evaluation phase.
 
-When a task produces new or changed implementation, the main chat includes an
-inline graphic in its final summary. The main chat and agents preparing or
-checking it read the [visualization prompt](CODE-VISUALIZATION.md). A worked
-example follows the same data through the current code and its interfaces.
-The [summary policy](policy.md#code-visualization-in-the-final-summary) covers
-verification and clients without inline rendering. Generated graphics stay
-outside the repository. Installation supplies instructions for agents and
-relies on the host for the native `visualize:visualize` skill.
+When a task produces new or changed implementation, the main chat includes a
+verified inline graphic in its final summary. A **GPT-6.3 Astra subagent**
+(`gpt-6.3-astra` at `ultra` effort) must create and revise each code visualization.
+This is the kit's only explicit Astra 6.3 assignment. If you select Astra 6.3
+in ChatGPT Desktop Codex, the main chat and subagents that already inherit
+its settings use that selection. Both pinned Astra reviewers stay on
+`gpt-6-astra` at `ultra`.
+
+The main chat, author and reviewers read the [visualization prompt](CODE-VISUALIZATION.md).
+A worked example follows the same data through the code and its interfaces.
+The host supplies the native subagent and `visualize:visualize` skill. If the
+required author or rendering is unavailable, the main chat explains the
+limitation and gives the [text trace](policy.md#code-visualization-in-the-final-summary)
+without substituting another author. Graphics stay outside the repository.
 
 In a suitable task, assign a scout to gather source evidence, a worker to make
 a bounded change, and an independent reviewer to assess the patch and its

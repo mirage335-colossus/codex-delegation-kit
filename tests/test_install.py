@@ -160,6 +160,13 @@ class InstallerTests(unittest.TestCase):
             kit.OLD24_FILES, kit.OLD24_ROLES, active=active,
             agents_block=lambda target: kit.blocks(target, kit.OLD23_ROLES)["AGENTS.md"])
 
+    def seed_old25(self, *, active=True):
+        """Create the published 25-file layout before Astra 6.3 visualization routing."""
+        return self.seed_layout(
+            kit.FILES, kit.ROLES, active=active,
+            agents_block=lambda target: kit.blocks(
+                target, kit.ROLES, gateway=kit.OLD25_AGENTS_GATEWAY)["AGENTS.md"])
+
     def seed_old23_with_old22_gateway(self, *, active=True):
         """Create the published 23-file inventory with its initial-only gateway."""
         target = self.seed_old23(active=active)
@@ -728,6 +735,28 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(kit.blocks(target)["config.toml"], published["config.toml"])
         self.assertEqual(kit.FILES, kit.OLD24_FILES + ("CODE-VISUALIZATION.md",))
 
+    def test_published_old25_visualization_gateway_is_frozen(self):
+        target = Path("/codex/delegation-kit")
+        self.assertEqual(len(kit.FILES), 25)
+        self.assertEqual(tuple(kit.ROLES), tuple(kit.OLD24_ROLES))
+        published = kit.blocks(target, kit.ROLES, gateway=kit.OLD25_AGENTS_GATEWAY)
+        self.assertEqual(kit.digest(published["AGENTS.md"].encode()),
+                         "23c9d7e04f23ed67996c78ad3e50c47fa9154796cafa13f80301596b1e40caa3")
+
+    def test_old25_upgrade_updates_gateway_and_preserves_user_configuration(self):
+        target = self.seed_old25()
+        self.agents.write_bytes(self.agents.read_bytes() + b"\n# Keep this local instruction\n")
+        self.config.write_bytes(self.config.read_bytes() +
+                                b'\n[agents.personal]\nconfig_file = "personal.toml"\n')
+        before = {path: kit.read_state(path) for path in (self.agents, self.config)}
+        old = kit.blocks(target, gateway=kit.OLD25_AGENTS_GATEWAY)["AGENTS.md"].encode()
+
+        kit.apply(kit.plan(self.home, self.source))
+
+        self.assert_only_role_block_updated(target, before, kit.OLD24_ROLES, prior_agents_block=old)
+        self.assertIn("`gpt-6.3-astra` subagent at `ultra` effort", self.agents.read_text())
+        self.assertEqual(kit.plan(self.home, self.source), [])
+
     def test_old24_upgrade_adds_prompt_and_updates_managed_gateway(self):
         target = self.seed_old24()
         self.config.write_bytes(self.config.read_bytes() +
@@ -786,6 +815,7 @@ class InstallerTests(unittest.TestCase):
             (self.seed_old23_with_old22_gateway, kit.OLD23_FILES),
             (self.seed_old23_with_previous_completion_gateway, kit.OLD23_FILES),
             (self.seed_old24, kit.OLD24_FILES),
+            (self.seed_old25, kit.FILES),
         )
         for seed, files in layouts:
             for active in (True, False):
@@ -879,11 +909,11 @@ class InstallerTests(unittest.TestCase):
                     self.assertEqual(kit.read_state(personal), before[personal.relative_to(self.home)])
                 self.assertFalse((target / "agents/sol_researcher.toml").exists())
 
-    def assert_rejects_mismatched_activation(self, target, wrong_gateway):
+    def assert_rejects_mismatched_activation(self, target, *wrong_gateways):
         path = target / ".installation/manifest.json"
         original = json.loads(path.read_text())
         mismatches = (
-            ("AGENTS.md", wrong_gateway),
+            *(("AGENTS.md", gateway) for gateway in wrong_gateways),
             ("AGENTS.md", published_old22_agents_block(target)),
             ("AGENTS.md", published_old23_previous_agents_block(target)),
             ("AGENTS.md", published_old21_agents_block(target)),
@@ -904,12 +934,17 @@ class InstallerTests(unittest.TestCase):
 
     def test_old24_rejects_mismatched_gateways_and_ten_role_activation(self):
         target = self.seed_old24()
-        self.assert_rejects_mismatched_activation(target, kit.blocks(target)["AGENTS.md"])
+        prior = kit.blocks(target, gateway=kit.OLD25_AGENTS_GATEWAY)["AGENTS.md"]
+        self.assert_rejects_mismatched_activation(target, prior, kit.blocks(target)["AGENTS.md"])
 
     def test_current_rejects_historical_gateways_and_ten_role_activation(self):
         self.activate()
         target = self.home / "delegation-kit"
-        self.assert_rejects_mismatched_activation(target, kit.blocks(target, kit.OLD23_ROLES)["AGENTS.md"])
+        prior = kit.blocks(target, gateway=kit.OLD25_AGENTS_GATEWAY)["AGENTS.md"]
+        self.assert_rejects_mismatched_activation(
+            target, kit.blocks(target, kit.OLD23_ROLES)["AGENTS.md"],
+            prior.replace("verified inline visualization", "inline visualization"),
+            kit.blocks(target)["AGENTS.md"].replace("gpt-6.3-astra", "gpt-6-astra"))
 
     def test_current_modified_gateway_refused_without_writes(self):
         self.seed_current_with_legacy_gateway()
