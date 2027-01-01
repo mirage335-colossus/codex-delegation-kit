@@ -1507,6 +1507,9 @@ proportionate checks within that scope. When passing on a command, include
 any required working directory and where to find the result. On follow-ups,
 name any build or fixture worth reusing and ask the worker to check it
 against the current source, toolchain and settings first.
+When assignments need the same expensive build or fixture, have one
+owner prepare it. Each worker checks compatibility, uses it read-only
+and keeps outputs separate. Preserve required independent runs.
 No new primary-agent test is required
 to re-verify an unchanged route. In coordinator-only mode delegate technical
 setup diagnosis; otherwise delegate it when useful. Resolve genuine uncertainty

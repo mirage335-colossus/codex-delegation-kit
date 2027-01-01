@@ -39,6 +39,8 @@ Four Sol coordinators read the original scheduling section at `37bb56e`, four re
 
 The [measurements](setup.csv) cover worker launch through final return, including corrections, excluding fixture setup and independent checks. `observe` and `carry` tested general reminders. `trial` and `exam` tested explicit assignments using the original policy. `released_s` is elapsed time to successful collection. `current_release` identifies the build directories with passing, updated Release tests. One worker read Git status outside scope, one needed routing clarification and one probed a nonexistent directory.
 
+The [next study](branches.md) tested sharing preparation across concurrent investigations and having a Luna scout look for missed user interactions during implementation.
+
 ## Usage
 
 | Model | Input tokens | Of which cached | Output tokens |
