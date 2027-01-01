@@ -99,6 +99,9 @@ its `--help` output and in [`policy.md`](policy.md#evidence-and-routing).
 
 The [pumpModem development benchmark](studies/pumpmodem-benchmark.md) pairs
 619 short prompts with before-and-after Git diffs and offline checks.
+The [development speed study](studies/pumpmodem-speed/README.md) compares
+early Luna scouting on three exercises and examines
+[where time went in four long turns](studies/pumpmodem-speed/timing.md).
 
 The [pumpModem parallel-investigation retrospective](research/pumpmodem-parallelism-2026-11-17/README.md)
 preserves the November 16–17 development range, original user requirements,

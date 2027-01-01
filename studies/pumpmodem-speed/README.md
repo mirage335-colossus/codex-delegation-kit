@@ -31,6 +31,8 @@ For each of four recent pumpModem chats, I took the latest completed turn of at 
 | SONATE-2 | 46m 58s | 41 s | 30% | 5 |
 | Message copying | 55m 11s | 18 s | 6% | 5 |
 
+The [main chat timing breakdown](timing.md) accounts for the same **3h 19m 25s** from the parent's perspective. Explicit waits for subagents took **5m 09s**. The largest share, **68.2%**, fell outside timed tool calls and context compaction. That includes work interpreting results and preparing the next action, as well as unmeasured latency. In the copying turn alone, calls polling two test runs took **24 minutes**. These observations suggest testing ways to group independent inspections and surface failures earlier.
+
 Even eliminating the full first dispatch gap saves less than a minute in each turn. Further gains would have to come from starting the **right downstream work** earlier, avoiding rework or speeding up validation. Activity includes tool waits. The parent may be coding or running tests when no child is active. Three turns included later user input, so some work was unknowable at the start. These samples cover different model mixes and revisions. They cannot establish what fraction was avoidable.
 
 Two examples explain why occupancy alone is a poor target.

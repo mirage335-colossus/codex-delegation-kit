@@ -1,6 +1,6 @@
 # Evidence for the speed review
 
-The [decision](README.md) uses an implementation pilot, a diagnostic stress case and a retrospective. All historical pumpModem inputs were exported from local Git objects. The active pumpModem checkout contained unrelated edits and was excluded. The delegation kit started clean at `172e44966c8138b59a019ab7a990586aedefa0ee`. This is a local review. No historical patch was offered for integration.
+The [decision](README.md) uses an implementation pilot, a diagnostic stress case and a retrospective. The exercises used exports from local Git objects to exclude unrelated edits in the active pumpModem checkout. The [retrospective timing analysis](timing.md) used recorded tool events and existing local build and test logs. The delegation kit started clean at `172e44966c8138b59a019ab7a990586aedefa0ee`. This is a local review. No historical patch was offered for integration.
 
 ## Pilot design and timing
 
