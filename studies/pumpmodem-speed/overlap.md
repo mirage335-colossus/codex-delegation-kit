@@ -41,3 +41,5 @@ The [measurements](overlap.csv) use session start to turn completion for each pa
 | Owners, decision exercises and reviewers | GPT-6.1 Sol | 4,729,682 | 4,264,893 | 38,017 |
 
 These are observed usage deltas during the exercises (13:26:39–13:41:40 UTC on 2027-01-01). Final samples may be incomplete. Later reporting and completion review are excluded. Shared work and subscription usage cannot be attributed to either schedule.
+
+The [next exercise](review.md) timed overlapping independent source review with validation, including the reviewer’s final decision.

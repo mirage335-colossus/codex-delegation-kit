@@ -1457,6 +1457,10 @@ Apply five scheduling rules within those boundaries:
    Prefer a direct background run when simpler. If a small reproducer would
    save time, the coordinator can have Luna prepare it before the owner asks.
    The owner still reads critical code and verifies the evidence directly.
+   Where the workflow permits, start an already required independent patch
+   review on a coherent snapshot during lengthy validation. Keep findings
+   provisional until the reviewer checks subsequent changes and final
+   evidence. Keep Astra completion review separate.
    At completions, usable partial results, and dependency changes, assign
    newly ready independent work before blocking waits or repeated status
    polling. This includes starting the
