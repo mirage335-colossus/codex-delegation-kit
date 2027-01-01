@@ -1452,9 +1452,14 @@ Apply five scheduling rules within those boundaries:
    Respect user priorities and deadlines; keep required critical-path work
    moving. Easy work and broad scouting must not starve implementation,
    validation, or necessary expensive work.
-2. **Dispatch before waiting.** At completions, usable partial results, and
-   dependency changes, assign newly ready independent work before blocking
-   waits or repeated status polling. This includes starting the
+2. **Dispatch before waiting.** If an independent check on stable inputs is
+   likely to delay the next decision, start it while the owner investigates.
+   Prefer a direct background run when simpler. If a small reproducer would
+   save time, the coordinator can have Luna prepare it before the owner asks.
+   The owner still reads critical code and verifies the evidence directly.
+   At completions, usable partial results, and dependency changes, assign
+   newly ready independent work before blocking waits or repeated status
+   polling. This includes starting the
    [code visualization](#code-visualization-in-the-final-summary) while
    validation runs. Publish stable partial results promptly
    with their acceptance limits. Split oversized unstarted backlogs; when
