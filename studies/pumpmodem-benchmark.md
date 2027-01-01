@@ -80,7 +80,7 @@
 | 436–438 | [Reading Legacy signals](pumpmodem-benchmark/legacyair.md) | Tuning by eye, overlapping Morse stations, signed text |
 | 439–441 | [Practice material and operator guidance](pumpmodem-benchmark/operatorreference.md) | Morse examples, repeater coverage, choosing a modem |
 | 442–447 | [First receiver and profile controls](pumpmodem-benchmark/receiverscope.md) | Signal plots, transmission profiles, observer and Helper estimates |
-| 448–452 | [Satellite drive and recorded audio](pumpmodem-benchmark/passaudio.md) | Low transmit power, AO-73 reception, recording and timing |
+| 448–452 | [Satellite drive and recorded audio](pumpmodem-benchmark/passaudio.md) | Low transmit power, AO-73 reception, Matrix recording and timing |
 | 453–460 | [Receiver limits and Link planner regressions](pumpmodem-benchmark/receiverchoices.md) | Moonbounce, amplitude patterns, waterfall contrast, clock settings |
 | 461–464 | [Matrix engineering studies](pumpmodem-benchmark/matrixstudies.md) | Terminology, comparing revisions, CPU and GPU assignments, test suites |
 | 465–469 | [Explaining the Matrix FSK format](pumpmodem-benchmark/readingfsk.md) | Airtime, interleaving, a scrolling waterfall |
@@ -122,7 +122,7 @@
 | 602–606 | [Long symbols, shaped pulses and replay](pumpmodem-benchmark/pulseboundaries.md) | Workspace, clipping, missing bits and messages |
 | 607–612 | [Very slow signals and large files](pumpmodem-benchmark/earlyreception.md) | Long simulations, changing phase, error correction |
 | 613–616 | [Tracing receiver and GUI test failures](pumpmodem-benchmark/replaydiagnostics.md) | Missing coverage, package tests, Burst audio |
-| 617–619 | [Two passes across New Year](pumpmodem-benchmark/passarchives.md) | SONATE-2 replies, RS-44 signal levels and audio continuity |
+| 617–619 | [Two passes across New Year](pumpmodem-benchmark/passarchives.md) | SONATE-2 replies, RS-44 signal levels and recording audit |
 
 ### Historical prompts
 
@@ -216,18 +216,23 @@ indicated paragraphs and a fresh copy of that start’s **Before** tree.
 Use the listed ranges as checkpoints. Award one point for passing all starts.
 
 Each set keeps its reference changes below the prompts. Score one point
-per task for equivalent behavior and reliability. The historical diffs
-show how the problem was resolved. Other implementations can pass.
+per task for equivalent behavior and reliability within the stated scope.
+Use the historical diffs as evidence. Other implementations can pass.
 When tasks share a diff, score only the behavior in the selected prompt.
 For research tasks compare the experiment, evidence and conclusions.
 A reproducible negative result can pass. A simulation alone cannot
 establish field performance.
 For long ranges, use the listed stages to skip unrelated changes.
-For shared controls, repeat the same action in each applicable modem and
-view. Compare what the operator sees and what happens next, including after
-a mode switch. Keep intentional differences such as a view-only map.
-If a shared control still behaves differently at **After**, record that
-limit separately, as in the [pass recording comparison](pumpmodem-benchmark/passaudio.md#what-changes-when-recording-starts).
+
+**Shared controls.** Repeat the action in each applicable modem and view,
+including after a mode switch. Compare what the operator sees and what
+continues running. Keep intentional differences such as a view-only map.
+Only report app-wide completion when those checks pass throughout the app.
+For example, [450](pumpmodem-benchmark/passaudio.md#what-changes-when-recording-starts)
+scores live recording in Matrix and [619](pumpmodem-benchmark/passarchives.md#what-did-the-rs-44-replay-establish)
+scores an audit of recorded audio. Neither closes the Satellite Tunnel
+restart issue. A better implementation may resolve it.
+
 Use simulated radios, audio devices and clocks. Run CTest selections from
 the build directory. If a broader test fails, repeat it at **After** and
 score only differences relevant to the task.

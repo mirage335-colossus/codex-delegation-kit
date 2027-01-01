@@ -7,15 +7,18 @@ tree without Git history. Tasks 587 and 589 use
 
 ## 586. A whole message below 9 kHz
 
-> Regarding triple Robust Modem, Sub-9kHz 200ft Antenna, please try
-> receiving the entire message `e`.
+> Regarding triple Robust Modem, Sub-9kHz 200ft Antenna...
 >
-> Has tolerance for the vagaries of ionospheric, etc, deleterious
-> conditions, been adequately tested and demonstrated?
+> Reception under the common case of high path loss, low transmission
+> power, with long transmit times (eg. worse than minutes per bit), is less
+> of an edge case, and should be to the extent practical, particularly
+> ensured.
 >
-> Please use the high fidelity test suite and results, to, as practical,
-> develop actionable generic implementation improvements to eliminate
-> failures.
+> Does the entire message `e` get through?
+>
+> Please use the high fidelity test results and tests, etc, to implement
+> appropriate improvements, to prevent failures, pitfalls, etc, for triple
+> Robust Modem.
 
 ## 587. Two hops with room for delay spread
 
@@ -84,9 +87,14 @@ trial tools where **Before** lacks the comparison.
 resource limit separate from a reception failure. The recorded episodes
 do not establish field reliability.
 
+For 586 also run `vlf-slow-gain-wide-bound-preservation` at **After**.
+The baseline recorded in `docs/validation.md` already received `e` with the
+wider 0.002 Hz allowance. Count this as a regression check. The simulated
+path does not establish what transmitter power would work in the field.
+
 | Task | Before → After | What to check at After |
 |---|---|---|
-| 586 | [`f739158e` → `b00f9371`][diff586] | Run `test_triad_fine_session` and the `vlf-slow-gain-repair` and `vlf-slow-gain-preservation` campaigns. Both first slots already passed. The two-hour phase wander lost bit three. Check exact `e` and both quiet slots on the static and wandering paths, then fresh noise and a different wander rate. Noise alone stays quiet. The strong wrong key still yields three false DATA decisions without accepted content. |
+| 586 | [`f739158e` → `b00f9371`][diff586] | Run `test_triad_fine_session` and the `vlf-slow-gain-repair` and `vlf-slow-gain-preservation` campaigns. At **Before** both first slots pass, but the two-hour phase wander loses bit three. At **After** require exact `e` and two scored quiet slots on both paths. Repeat with fresh noise and a different wander rate. Noise alone stays quiet. The strong wrong key still yields three false DATA decisions without accepted content. |
 | 587 | [`2f9b8c79` → `c1f1f0fd`][diff587] | Run `test_triad_fine_session` and the probe's `--two-hop-spread-comparison` with the +4 settings. Verify identical input, all 13 correct DATA decisions, both quiet windows and exact `E` for each receiver. The wider allowance formerly lost the last bit. The +3 trial still falls short at this revision. |
 | 588 | [`6571cada` → `2c27d18b`][diff588] | Run `test_triad_native_helper` and `test_triad_native_receiver calendar-admission`. Recreate the weak pair from “Weak Helper follow-through” and “Public-calendar admission investigation”. Check both bit values after the change and quiet with Helper plus noise alone. Preserve the false DATA bound for one fixed calendar and rejection of interfering tones. The original comparison harness is untracked. |
 | 589 | [`c1f1f0fd` → `24929430`][diff589] | Run `test_triad_native_receiver signed-gain-timing` and the suite’s selected-attempt comparison. Check both bits at 176.8 and 696.8 s, including the long zero at both signal levels, with two genuine quiet successors. Hold samples fixed across receiver changes. At 41.6 s bit one remains ambiguous. Distinguish the tested durations from a minimum or a complete-message result. |

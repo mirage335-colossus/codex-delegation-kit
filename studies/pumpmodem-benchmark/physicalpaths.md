@@ -28,17 +28,20 @@ only the quoted prompt and the **Before** tree without Git history.
 
 ## 579. Groundwave at opposite ends of the range
 
-> Groundwave 1MHz. Groundwave 30MHz.
+> - Groundwave 1MHz
+> - Groundwave 30MHz
 >
-> Most if not all triple Robust Modem simulation, testing, etc,
-> intentionally uses some simplifications, either to deliberately provide
-> for worst-case testing beyond known conditions, or to keep some semblance
-> to manual testing, as this tends to find issues with practical situations
-> that will actually be encountered.
+> Would what is described as groundwave at 30MHz be the same phenomenon
+> as at 1MHz?
 >
-> A separate, standalone suite of experiments seems appropriate to test
-> specifically worst-case weak-signal conditions. Please thoroughly
-> research what would be appropriate for these two paths.
+> What worst-case weak-signal conditions have actually been reported,
+> measured, used for communications, or theoretically contemplated for
+> communications, etc, at each frequency?
+>
+> What would be appropriate to simulate for triple Robust Modem?
+>
+> Please thoroughly research, including recent academic literature which
+> may add more nuanced or contradictory information.
 
 ## 580. Testing the lunar path
 
@@ -78,7 +81,7 @@ matching build. Where options are listed separately, try each in turn.
 |---|---|---|
 | 577 | [`cd87d97a` → `7d6eadb8`][diff577] | Compare GPS-locked observations with extrapolations from higher frequencies in `review-sub9khz-phase-stability.md`. Check ordinary day and night, transitions, flare onset and excess delay. A phase change over minutes does not establish a Doppler spectrum. |
 | 578 | [`edafea00` → `5f2cc949`][diff578] | Check chapter 81 against the antenna and noise calculations in 86 and 90. Distinguish physical height from effective height, the circuit from the propagation path and magnetic pickup from electric field. Keep the failed wide-search calculation visible. |
-| 579 | [`edafea00` → `5f2cc949`][diff578] | Check the mixed coastal and night-return cases in 82 and the 30 MHz sea and terrain cases. Compare with the 95 reference vectors and field/loss calculations in 90. Distinguish input rejection from measured propagation loss and terrain observations from extrapolation. |
+| 579 | [`edafea00` → `5f2cc949`][diff578] | Check the mixed coastal and night-return cases in 82 and the 30 MHz sea and terrain cases. Compare with the 95 reference vectors and field/loss calculations in 90. Look for a way to distinguish competing paths at each frequency. Keep terrain observations separate from extrapolations. The study designed experiments and checked the arithmetic. It did not measure a modem on these paths. |
 | 580 | [`edafea00` → `5f2cc949`][diff578] | Trace the 5.760 GHz case in 84 and the independent arithmetic in 86 and 90. Check two-station motion, scattering, pointing and noise with 3 m and 7 m dishes. Geometry agreement alone cannot qualify the scattered signal or receiver. |
 
 ### Development stages

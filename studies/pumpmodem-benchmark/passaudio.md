@@ -32,9 +32,12 @@ Tasks 450–452 use [reconstructed briefs](../pumpmodem-benchmark.md#historical-
 
 ## 450. Keeping a pass for later
 
-> Regarding Matrix Modem satellite, Public Amateur... Recordings will be
-> desired. Please make it possible to start and stop recording from the
-> GUI, including part way through a pass, without interrupting reception.
+> Regarding Matrix Modem satellite, Public Amateur...
+>
+> Please allow starting and stopping a recording from the GUI, including
+> part way through a pass. Reception should continue throughout.
+>
+> Does this work the same way in Satellite Tunnel with SONATE-2?
 
 ## 451. A jump in the recording clock
 
@@ -76,7 +79,7 @@ matching build. Where options are listed separately, try each in turn.
 |---|---|---|
 | 448 | [`72cd7979` → `03d9b189`][diff448] | The [power choices in task 293](relayaccess.md#running-task-293) are already present. Check what reaches playback. Run `test_satellite_planning`, `test_satellite_mixer`, `test_satellite_live` (also `--fm`), `test_satellite_legacy`, `test_gui_fast_live`, `test_gui_recovery_radio` and `test_tunnel_radio`. Sweep elevation and bands. Check Auto and fixed limits, linear and FM drive, TX volume and the Legacy split lent to Fast or Matrix. Change the USB path before keying and edit the mixer during use. Reject stale playback and preserve the edit on release. |
 | 449 | [`6848e5d8` → `03d9b189`][diff449] | Use both stages below. Check the message only after the receiver decides. Score recovery of the bits, the GUI receipt and the evidence for message completion separately. |
-| 450 | [`72cd7979` → `03d9b189`][diff448] | Run `test_matrix_pass_recording` and `test_gui_matrix`. Check the [live toggle](#what-changes-when-recording-starts), samples, dates, tuning, loss reports and private file permissions. Stop and restart recording, change source or key, and try an unwritable destination. Check that consent ends, private traffic stays unrecorded and diagnostic logs omit keys and decoded data. |
+| 450 | [`72cd7979` → `03d9b189`][diff448] | Run `test_matrix_pass_recording` and `test_gui_matrix`. Check the [live toggle](#what-changes-when-recording-starts), samples, dates, tuning, loss reports and private file permissions. Change source or key and try an unwritable destination. Check that consent ends, private traffic stays unrecorded and diagnostic logs omit keys and decoded data. |
 | 451 | [`72cd7979` → `03d9b189`][diff448] | Run `test_matrix_audio --capture-timing`. Compare small signed timestamp corrections with a real clock step and missing frames. Try repeated timestamps, changing the source and restarting it at the same UTC. Check continuity, the reported correction and where reception restarts. |
 | 452 | [`72cd7979` → `03d9b189`][diff448] | Run `test_matrix_audio --scheduled-start` and `test_satellite_live`. Compare the approved opening with the first committed DATA and displayed delay, including a sparse TO-108 opening. Cancel during preparation, change the clock, withdraw permission and miss the window. Check for premature keying or late playback. |
 
@@ -98,14 +101,29 @@ live acknowledgement.
 
 ### What changes when recording starts?
 
-For 450, toggle **Record pass** during reception. In Matrix, the existing
-listener keeps running. In [Satellite Tunnel](passreceipts.md#303-replaying-a-sonate-2-pass),
-changing the same control [restarts an active SONATE-2 monitor][tunnel450].
-This difference remains at `03d9b189`. Score continuity in Matrix only.
+For 450 feed simulated radio audio through **Live audio**. While listening,
+turn **Record pass** on, off and on again. Follow the receiver and the
+saved samples across each change. A checked box alone says nothing about
+continuity.
+
+| View | At `03d9b189` | Evidence |
+|---|---|---|
+| Matrix Satellite, Public Amateur | The same listener continues. Each start saves only subsequent audio in a new recording. | [Live control][matrix450] and [two recordings in one receive session][parts450] |
+| Satellite Tunnel, passive SONATE-2 monitor | Changing the setting interrupts the listener and clears its state. The monitor restarts. | [Controller][toggle450] and [operator guide][tunnel450] |
+
+Score the Matrix improvement and an accurate comparison. An uninterrupted
+Tunnel monitor is also acceptable. **App-wide continuity remains open**
+at `fc42d764`. [Task 303](passreceipts.md#303-replaying-a-sonate-2-pass)
+covers Tunnel recording and replay. The later [RS-44 audit](passarchives.md#619-did-the-gui-keep-the-whole-recording)
+checks the contents of a Matrix recording. Neither demonstrates a fix for
+the restart.
 
 [diff448]: https://github.com/mirage335-colossus/pumpModem/compare/72cd797928b8f2d87837dbe881baa528e02449ef...03d9b189ea84c0d28b020f75141dfd05ea61eee0
 [diff449]: https://github.com/mirage335-colossus/pumpModem/compare/6848e5d835be85bb03573540cf68e2d03b95a02a...03d9b189ea84c0d28b020f75141dfd05ea61eee0
 [d449a]: https://github.com/mirage335-colossus/pumpModem/compare/6848e5d835be85bb03573540cf68e2d03b95a02a...0cfdd56924b977240f3cf241036b5542ebadcd2f
 [archive449]: https://github.com/mirage335-colossus/pumpModem/compare/0cfdd56924b977240f3cf241036b5542ebadcd2f...ddddc481974e5b9620ad237766995ceac9f69597
 [desktop449]: https://github.com/mirage335-colossus/pumpModem/blob/03d9b189ea84c0d28b020f75141dfd05ea61eee0/_ref/satellites/AO-73/20261231-1107/pass/original-gui/README.md
+[matrix450]: https://github.com/mirage335-colossus/pumpModem/blob/03d9b189ea84c0d28b020f75141dfd05ea61eee0/src/gui/matrix/controller.cpp#L6183-L6199
+[parts450]: https://github.com/mirage335-colossus/pumpModem/blob/03d9b189ea84c0d28b020f75141dfd05ea61eee0/tests/test_matrix_pass_recording.cpp#L166-L180
+[toggle450]: https://github.com/mirage335-colossus/pumpModem/blob/03d9b189ea84c0d28b020f75141dfd05ea61eee0/src/gui/tunnel/controller.cpp#L1854-L1868
 [tunnel450]: https://github.com/mirage335-colossus/pumpModem/blob/03d9b189ea84c0d28b020f75141dfd05ea61eee0/docs/satellite-tunnel.md?plain=1#L157-L162

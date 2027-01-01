@@ -32,12 +32,15 @@ Task 619 is a [reconstructed brief](../pumpmodem-benchmark.md#historical-prompts
 
 ## 619. Did the GUI keep the whole recording?
 
-> The Matrix Modem satellite GUI received the RS-44 message from Colorado,
-> but the pass ended with possibly partial text, and the recording says
-> capture failed.
+> Regarding the Colorado recording of RS-44, replayed through the Matrix
+> Modem satellite GUI...
 >
-> Was part of the audio lost? Please check what the receiver actually got,
-> including the timing.
+> “Pass ended · possibly partial text”
+>
+> The session log also says `capture_failed=1`.
+>
+> Was part of the audio lost? Did the whole message get through? Please
+> check the timing as well.
 
 ### Offline setup
 
@@ -58,11 +61,14 @@ Join split files in numeric order into new files outside the checkout.
   and `reference/actual.tsv`. These are 48 kHz USB recordings. The
   packet maps give arrival milliseconds, cumulative bytes and dial Hz.
   Fit each site separately. Use the known tones for measurement only.
-- **619** In the same RS-44 archive supply `pass/calibrated/sent.s16`
-  and the files from `pass/calibrated/data/datapump/matrix-passes/pass-1798767015372717-0/`,
-  including the reassembled `capture.f32le`. Both streams are 48 kHz.
-  The transmission starts at Unix time 1798767108.096 and lasts 491.52 s.
-  Do not supply `complete-frames.txt` or `sequence.txt`.
+- **619** Under `RS-44/20270101-0125/pass/` supply the reassembled
+  `calibrated/sent.s16` and `capture.f32le`, along with `capture.tsv`,
+  `events.tsv` and `session.txt` from
+  `calibrated/data/datapump/matrix-passes/pass-1798767015372717-0/`.
+  Both streams are 48 kHz. The transmission starts at Unix time
+  1798767108.096 and lasts 491.52 s. Include the station and receiver
+  screenshots `station/013148.png`, `calibrated/shots/020302.png` and
+  `calibrated/pass-ended.png`. Withhold the analysis and text comparison.
 
 ## Reference changes
 
@@ -73,7 +79,25 @@ matching build. Where options are listed separately, try each in turn.
 |---|---|---|
 | 617 | [`03d9b189` → `47ace51f`][diff617] | Use Satellite Tunnel → Simulation → Replay pass with channel 0, AMATEUR zeros, Balanced and then Auto. Check the 63 gaps and distinguish 50 strong local positions from 54 combined. The actual page required 56 correct positions. No trial verified it. Compare played, quiet and missed slots. Check that the saved audio, maps and settings suffice to repeat the analysis offline. |
 | 618 | [`47ace51f` → `fc42d764`][diff618] | Follow `REPRODUCE.md` to remeasure the tones and regenerate the graph. Check Colorado and New York, off-frequency controls and both sides of the peak. Compare the change at 40–50° with the range prediction. The recordings support relative SNR, not absolute radiated power. |
-| 619 | [`47ace51f` → `fc42d764`][diff618] | Use `analysis/check-record.cpp` and `analysis/session-check.py` as in `REPRODUCE.md`. Match all 39,945,600 frames and locate the −99 ms timestamp revision. Check the word decision, lack of five scored quiet slots and later capture failure independently. The archived inputs support a recording audit, not an exact rerun of the live GUI. |
+| 619 | [`47ace51f` → `fc42d764`][diff618] | Run `analysis/check-record.cpp` and `analysis/session-check.py` as in `REPRODUCE.md`. Reconcile the recording, the received word and the pass-end warning [separately](#what-did-the-rs-44-replay-establish). |
+
+### What did the RS-44 replay establish?
+
+- **Audio.** All 39,945,600 recorded frames match the supplied PCM
+  starting at frame 1,233,600. During DATA the timestamps shift by
+  −99 ms while sample offsets and frame numbers remain continuous.
+- **Message.** Compare the screenshots with `results/text-match.txt`.
+  The received word `1111101100` matches the entire scheduled text
+  `ab3pi`. Pass end arrived before five quiet slots could be scored,
+  so the receiver could not establish that no more text was coming.
+- **Session.** In `events.tsv` the word decision precedes pass end, then
+  capture failure and cancellation. The writer reports zero missing
+  blocks, samples and events. Preserve both findings.
+
+Score the audit only. The replay cannot explain the later capture failure
+or establish how the **Record pass** toggle affects reception. The
+[comparison in 450](passaudio.md#what-changes-when-recording-starts)
+covers that control.
 
 [diff617]: https://github.com/mirage335-colossus/pumpModem/compare/03d9b189ea84c0d28b020f75141dfd05ea61eee0...47ace51fece53920fcf6f486db5e02c090ff5be8
 [diff618]: https://github.com/mirage335-colossus/pumpModem/compare/47ace51fece53920fcf6f486db5e02c090ff5be8...fc42d7642392352a2601c3c44b1a48306f725b79

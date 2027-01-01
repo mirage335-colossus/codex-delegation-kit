@@ -42,16 +42,16 @@ Tasks 598 and 601 are [reconstructed briefs](../pumpmodem-benchmark.md#historica
 
 ## 599. How close could a receiver get?
 
-> This seems to suggest that an FSK transmission, using pure tones without
-> phase coding, could match a system with phase information.
+> For triple Robust Modem, as well as the earlier single carrier Robust
+> Modem, phase shifts were provided as a recognizable pattern.
 >
 > Would merely transmitting long pure tones have been almost as good?
 >
-> For this sort of weak-signal transmission with deleterious (eg.
-> ionospheric) conditions, such as HF, have any academic studies shown
-> something substantially better than MFSK in receiver computation, or
-> sensitivity, or both? Please compare with PSK, etc, for Matrix Modem,
-> with 2.2kHz available.
+> Regarding Matrix Modem... For this sort of weak-signal transmission with
+> deleterious (eg. ionospheric) conditions, such as HF, but also including
+> other communications, have any academic studies shown something
+> substantially better than MFSK in receiver computation, or sensitivity,
+> or both?
 
 ## 600. More than a day is acceptable
 
@@ -83,6 +83,8 @@ for 601, `_appraisal/matrixModem-FSK.md`. Provide C++20 with OpenMP and
 Python 3. These are standalone calculations. Keep the reference inputs
 intact. For 598–599 the earlier comparison is in
 `_appraisal/algorithms-matrixModem/calc/results/peak_limited_bound.md`.
+For 599 use the 2.2 kHz Matrix Modem band. Compare modulation choices
+under the same channel assumptions. The earlier modems provide context.
 
 ## Reference changes
 
@@ -100,7 +102,7 @@ on matched inputs and allow for sampling error.
 | 596 | [`8a09f5a9` → `3c233c60`][diff596] | Run `calc/quantization.cpp` and `coherence-limits/literature-checks/quantization_losses.py`. Compare losses for samples and templates separately and together against the 512-sample weak tone. Check clipping, block scaling and strong interference before filtering. Keep the white-error approximation distinct from measured receiver sensitivity. |
 | 597 | [`84dd706d` → `00d8dba7`][diff597] | Run `repetition_screen results.csv` in `repetition-screen/`. Compare energy, cross products and the known-channel-statistics reference at equal total energy. Check independent, partly correlated and persistent fades, separate 1% thresholds, held-out noise and detection intervals. Timing and frequency are known. Vary only how much of the fade persists. This does not measure an on-air search. |
 | 598 | [`778428d7` → `fc7645db`][diff598] | Reproduce `coherence-limits/results/bound_shapes.md` with `bound_shapes.cpp`. Check 0.1, 1, 10 and 30 Hz at the same width convention, then change spectral shape and add a stable component. Apply the study’s corrected limits for the Jakes spectrum and distinguish a change of shape from a change of width. |
-| 599 | [`778428d7` → `ae675a1e`][diff599] | Compare `wideband_receivers.cpp` and `psk_lowsnr.py` in `coherence-limits/` with `finite_alphabet_mc 10000` and `summarize_mc.py`. Check differential and longer PSK blocks, tone leakage, worst spread at fixed settings and the price of estimating spread. Preserve unresolved rates. Separate extra time at fixed power from extra power at fixed rate. |
+| 599 | [`778428d7` → `ae675a1e`][diff599] | Compare `wideband_receivers.cpp` and `psk_lowsnr.py` in `coherence-limits/` with `finite_alphabet_mc 10000` and `summarize_mc.py`. Check differential and longer PSK blocks, tone leakage, worst spread at fixed settings and the price of estimating spread. Separate extra time at fixed power from extra power at fixed rate. Leave unresolved rates open. The large-alphabet model assumes known timing and Doppler centre. It cannot establish acquisition or end-to-end modem sensitivity. |
 | 600 | [`5cb6c275` → `667311d0`][diff600] | Run `deadline_cn0.py` and `scenario_airtime.py` in `coherence-limits/`. Check all four deadlines, the no-fading control and a weak path at −20 dB-Hz. Reconcile the 4 dB time allowance and two-thirds availability with continuous transmission and time lost during closures. Neither allowance is a field measurement. |
 | 601 | [`396b47e1` → `eb721cac`][diff601] | Run `lattice-validity/lattice_validity.cpp`. Check a 32-sample slip, off-grid leakage, shared noise, narrow and wide tone pairs and diffuse spread. Repeat the four held tones on one and two rays. Compare per-tone power and coherent power over settled cells and over the full transmission including transitions. |
 
