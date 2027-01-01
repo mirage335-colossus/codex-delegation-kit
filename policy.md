@@ -1503,7 +1503,11 @@ Apply five scheduling rules within those boundaries:
    as completed outcomes. Add no registry or mandatory reporting cadence.
 
 Reuse established validation routes and prerequisites; workers select
-proportionate checks within that scope. No new primary-agent test is required
+proportionate checks within that scope. When passing on a command, include
+any required working directory and where to find the result. On follow-ups,
+name any build or fixture worth reusing and ask the worker to check it
+against the current source, toolchain and settings first.
+No new primary-agent test is required
 to re-verify an unchanged route. In coordinator-only mode delegate technical
 setup diagnosis; otherwise delegate it when useful. Resolve genuine uncertainty
 about authorization or consequential prerequisites through the appropriate

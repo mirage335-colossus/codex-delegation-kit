@@ -1,0 +1,33 @@
+exercise,case,condition,elapsed_s,released_s,timeouts,prior_build,current_release,notes
+observe,A,base,62.97,46.99,1,,,
+observe,B,reminder,106.682,78.88,2,,,
+observe,C,reminder,129.177,109.68,3,,,
+observe,D,base,85.165,66.56,1,,,
+observe,E,base,82.622,59.27,1,,,early read
+observe,F,reminder,62.084,43.28,1,,,
+observe,G,reminder,133.943,120.57,3,,,
+observe,H,base,100.135,77.06,2,,,
+trial,A,base,112.013,95.84,2,,,
+trial,B,explicit,34.648,16.56,0,,,
+trial,C,explicit,39.363,22.58,0,,,
+trial,D,base,62.521,46.22,1,,,
+trial,E,base,68.078,54.14,1,,,
+trial,F,explicit,30.132,13.44,0,,,
+trial,G,explicit,32.331,16.29,0,,,
+trial,H,base,65.945,47.87,1,,,early read
+carry,A,base,28.154,,,Release,fresh,
+carry,B,reminder,28.219,,,Release,fresh,
+carry,C,reminder,31.299,,,Release,fresh,
+carry,D,base,31.951,,,Release,work+fresh,
+carry,E,base,30.855,,,Debug,fresh,Git status
+carry,F,reminder,35.526,,,Debug,fresh,
+carry,G,reminder,31.075,,,Debug,fresh,
+carry,H,base,25.228,,,Debug,fresh,
+exam,A,base,28.525,,,Release,work,
+exam,B,explicit,28.834,,,Release,work,
+exam,C,explicit,27.728,,,Release,work,
+exam,D,base,20.704,,,Release,fresh,
+exam,E,base,26.168,,,Debug,fresh,
+exam,F,explicit,59.28,,,Debug,fresh,routing clarification
+exam,G,explicit,38.873,,,Debug,fresh,absent directory probe
+exam,H,base,30.363,,,Debug,fresh,

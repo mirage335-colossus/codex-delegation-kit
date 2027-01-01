@@ -42,6 +42,8 @@ The folders relied on instruction compliance. Seven original workers and M read 
 
 We prepared reviewer assignments in advance for every case. Mean dispatch delay after a message was 9.0 seconds in A–I. There was no unprepared control. In the [earlier eight cases](review.csv), final review began 18.5 seconds on average after the last of suite release, raw probe availability and any provisional review. Move only that review earlier by the delay, keep durations fixed and finish at the later of review acceptance and scout return. Summed elapsed time falls from 1,976.9 to 1,848.1 seconds (6.5%). This hypothetical saving overlaps the review experiment and cannot be added to measured savings.
 
+The [next exercise](setup.md) tested how to prevent the two collection timeouts and when a follow-up can reuse a native build.
+
 ## Usage across the exercises
 
 | Model | Input tokens | Of which cached | Output tokens |

@@ -4,6 +4,16 @@ This is a carefully curated list of possible future improvements - this should n
 
 # Improve Codex Development Speed WITHOUT Losing Quality or Reliability of Codex Development
 
+What next could improve speed more with a similar degree of minimalism and care?
+
+---
+
+Please contemplate side chat ... .
+
+Please carefully implement and test transparently human readable minimalist changes to improve speed without reducing quality.
+
+---
+
 Please contemplate some strategies to improve Codex development speed. Please use the new pumpModem AI benchmark with exercises, etc, to determine whether such strategies can improve development speed without either reducing quality or increasing the risk of not discovering, implementing, etc, appropriate solutions.
 
 
