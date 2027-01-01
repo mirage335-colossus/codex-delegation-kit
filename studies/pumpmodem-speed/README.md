@@ -6,6 +6,8 @@ This review uses three paired [benchmark](../pumpmodem-benchmark.md) exercises, 
 
 The [follow-up with strong owners](anticipation/README.md) tests three separate choices in ten new pairs. It measures adding early helpers, launching a native check sooner and moving the **same** Luna assignment earlier. All owners kept direct source inspection and independent review.
 
+The [later comparison through independent acceptance](feedback.md) tests six subsequent scheduling edits together. It also measures the cost of a faster Matrix diagnostic and investigates why some fresh scouts stopped before reading any code.
+
 ## What happened in the paired exercises
 
 The [frozen protocol](protocol.md) compared the same Luna high implementation assignment alone and with one additional Luna high scout ranking interventions and tests. The worker could begin without waiting. I sent a compact scout message during each assisted attempt. An independent Sol ultra grader reviewed both candidates without being told which had help. I checked the original code, held-out behavior and counterexamples. We used the benchmark's one-point rule for equivalent behavior and reliability. A failure remained a failure even if the patch was useful.

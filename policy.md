@@ -1548,7 +1548,8 @@ boundary explicitly allows them; otherwise omit both and use native
 inheritance. Put the role's full `developer_instructions` plus the task packet
 in the initial message when the tool requires it. A `task_name` is a label,
 not a custom-agent selector. Use `fork_turns="none"` where required for
-overrides, and supply self-contained context. Never claim a named
+overrides, and supply self-contained context. For a pinned role, name the
+instruction authorizing it in the first message. Never claim a named
 configuration loaded when only its instructions were copied. Inspect the
 actual tool schema; never guess parameter names. If the permitted setting is
 unavailable, report the limitation rather than silently substituting. In
