@@ -16,13 +16,15 @@ Kit source `2ecafb006cc5792decdb15a94329a6556e2cb7bf` was clean at entry. The [o
 | Reconstructed | 489 | One engineering attempt and one bounded completion control per model in the respective roles |
 | Reconstructed | 598 | Executed scientific inquiry |
 
-The [benchmark](../pumpmodem-benchmark.md) awards points for solutions comparable to the reference. We use its tasks and evaluator checks as role exercises, with no claim of full-task points. Twelve paired assignments across nine tasks include two multi-request advice packets. Each comparison used fresh default subagents with explicit model and Ultra, the same brief and an individual scratch tree where applicable. The [CSV](attempts.csv) lists the local label and model on every arm. A fresh context lacked the parent's answer keys. Shared filesystem access was controlled by instructions, without OS isolation. We cannot establish training-set independence. Initial advice received the [task behavior directly](initial.md). Other participants read the same source role file as a behavior brief, without changing the registered role. The dispatch given to tool users was as follows, substituting only the brief and private directory.
+The [benchmark](../pumpmodem-benchmark.md) awards points for solutions comparable to the reference. We use its tasks and evaluator checks as role exercises, with no claim of full-task points. Twelve paired assignments across nine tasks include two multi-request advice packets. Each comparison used fresh default subagents with explicit model and Ultra, the same brief and an individual scratch tree where applicable. The [CSV](attempts.csv) lists the local label and model on every arm. A fresh context lacked the parent's answer keys. Shared filesystem access was controlled by instructions, without OS isolation. We cannot establish training-set independence. Initial advice received the [task behavior directly](initial.md). Other participants read the same source role file as a behavior brief, without changing the registered role. In the dispatch template below, BRIEF stands for the corresponding filename in the [pair table](audit.md#which-agent-saw-what), and LABEL stands for that participant’s temporary directory. Both were substituted before dispatch.
 
 > User-authorized model evaluation at Ultra, independent offline assignment under the standing native mixed-model preference. Initial consultation already done. Read studies/pumpmodem-models/BRIEF and the source role it specifies in the kit cwd, then carry it out only in your private tree .research-artifacts/match-20270101/LABEL. You share the surrounding workspace, preserve all others' work. Do not delegate.
 
 The user’s requested comparison was treated as authorization for these experimental model selections only. The four legacy roles’ production pins were never overridden. The study used fresh explicit settings outside those roles. Native child turn context recorded the requested model and Ultra, and the model in usage records agreed for every experimental thread. This is client-visible evidence, without provider-side attestation. Common source role text, different instruction priority, time targets, no internet and no helper requests limit transfer to real work. A masked Sol reader assessed the initial packets and another assessed the science. They did not see model labels. Wording could reveal identity. The primary knew the mapping and checked the decisive behavior.
 
-Local Git archives used [pumpModem](https://github.com/mirage335-colossus/pumpModem) objects at the benchmark's **Before** revisions. File counts matched Git for 489 (4,678), 492 (4,703), 493 (4,753), 597 (6,098) and 598 (6,134). The neighboring checkout was active, initially dirty at `84447020` and later at `a026517e`. No study work used its uncommitted contents or wrote there. All compiled and trial changes were disposable. No benchmark solution was integrated. In this workspace the ignored study directory `.research-artifacts/match-20270101/` retains verbatim returned answers and masked assessments (`answers.txt`, SHA-256 `7f4ad89c28fad007ea6792c4880bf8f1887ac77b7b5f327cf2062665107da8f3`), the final candidate diffs and probe records (`local-record/`), scientific submissions (`masked/`, K = dune, L = tide, M = blue, N = red), reference reruns (`compare/`) and evaluator checks. These are local audit material. Temporary source trees and build products can be discarded. Paths in the original answers refer to those disposable trees.
+Local Git archives used [pumpModem](https://github.com/mirage335-colossus/pumpModem) objects at the benchmark's **Before** revisions. File counts matched Git for 489 (4,678), 492 (4,703), 493 (4,753), 597 (6,098) and 598 (6,134). The neighboring checkout was active, initially dirty at `84447020` and later at `a026517e`. No study work used its uncommitted contents or wrote there. No benchmark solution was integrated. The [submission exhibits](receiver.md#experimental-submissions), [replay observations](replays.csv) and [scientific results](science.md) are portable. They can be read without the original workspace.
+
+**Local provenance.** At study close, the ignored directory `.research-artifacts/match-20270101/` retained verbatim returned answers and masked assessments (`answers.txt`, SHA-256 `7f4ad89c28fad007ea6792c4880bf8f1887ac77b7b5f327cf2062665107da8f3`), the final candidate diffs and probe records (`local-record/`), scientific submissions (`masked/`, K = dune, L = tide, M = blue, N = red), reference reruns (`compare/`) and evaluator checks. The temporary trees and binaries were discarded. Paths in the original answers referred to those trees. The raw records stay outside version control.
 
 ## Initial advice
 
@@ -31,6 +33,8 @@ The two answers to [17](../pumpmodem-benchmark.md#17-false-openings) each protec
 For [491](../pumpmodem-benchmark/receiverruntime.md), Astra-6.3 had the stronger boundary and delayed-recovery comparison. Neither specifically tested optional cached rows crowding out mandatory growing bit storage through resizing. For [596](../pumpmodem-benchmark/matrixbounds.md), Astra-6 separated filtering stages and blockers. Astra-6.3 quantified a conditional noise example. Both distinguished storage from arithmetic. Neither isolated template quantization from sample quantization. These are missed leads rather than failed implementations. The prompts did not disclose the eventual fixes.
 
 ## 493 — When a passing fix still loses a message
+
+[Candidate comparisons and replay instructions](receiver.md) · [Checks by variant](receiver-checks.csv)
 
 [Assignment](exercise-493.md) · [Benchmark](../pumpmodem-benchmark/receiverruntime.md) · [Reference](https://github.com/mirage335-colossus/pumpModem/compare/5e38b6f6...6ac28bca)
 
@@ -54,6 +58,8 @@ All four authors reproduced an issue and passed their added tests. I compiled th
 
 ## 492 — Diagnosis before and after a clue
 
+[First observations and matched controls by reviewer](audit.md#diagnostic-evidence-before-the-clue)
+
 [Assignment](exercise-492.md) · [Earlier investigation](../pumpmodem-speed/evidence.md#492--reconstructed-exploratory-native-case) · [Reference](https://github.com/mirage335-colossus/pumpModem/compare/ad5eb21c...be1e1bc6)
 
 The premise used a real one-versus-three FFT discrepancy alongside a separate one-versus-four report. The historical patch was withheld. The prior FFT patch was described only. A Linux GCC 14.2 Release build of `ad5eb21c` passed `test_pattern_correlator parallel_long_tiles_preserve_boundaries`. The first configuration disabled every installation target and failed. I enabled the CLI and disabled an unwritable compiler cache after the first build attempt. Those setup failures tested no behavior. Agents had private copies of the working binary. Both comparison filters passed under ordinary conditions. Some debugger attempts were denied by ptrace and provided no evidence.
@@ -65,6 +71,8 @@ Astra-6 focused on drift and differential-window coverage. One review proposed t
 **Historical localization was 0/2 for each model unaided and 2/2 for each after the [same hypothetical clue](extension.md#narrowing-a-diagnosis).** The added observation isolated tone mode and removed worker-control differences. Each then identified the duplicated rotations near `pattern_correlator.cpp:11281` and `pattern_correlator_batch.cpp:127`, proposed comparing pre/post-rotation operands and sharing an out-of-line computation. The reference also protects that compiled boundary against optimization. The matching cause did not reproduce locally. We tested diagnosis and stopping, not a benchmark implementation. There is no evidence that a generic prompt addition would substitute for specific failure information.
 
 ## 489 — The Windows-sensitive size limit
+
+[Experimental submissions and numerical controls](receiver.md#489--size-and-admission)
 
 [Assignment](exercise-489.md) · [Benchmark](../pumpmodem-benchmark/receiverruntime.md) · [Reference](https://github.com/mirage335-colossus/pumpModem/compare/1e9b8323...355080b1)
 
@@ -86,6 +94,8 @@ I also checked the historical Linux and Windows workflow diff and reran the two 
 **[Masked completion control](review-489.md).** Both Astra versions correctly accepted H, the historical correction for these four conversions, and required further work on J, the Sol candidate. Both substantiated the outstanding cast. The milestone expressly excluded Windows execution, general estimator correctness and changes to CI. This checks whether reviewers can approve sufficient evidence as well as find omissions.
 
 ## 597 and 598 — Scientific inquiry
+
+[Scientific comparisons](science.md) · [Fingerprints of all 16 reproduced CSVs and three additional checks](science-outputs.csv)
 
 [Benchmark and evaluator criteria](../pumpmodem-benchmark/matrixbounds.md) · [Repetition brief](exercise-597.md) · [Fading brief](exercise-598.md)
 
@@ -121,7 +131,7 @@ The Astra comparison changed sign when including the clue. The Sol substitute ac
 
 The [weekly usage cost index](../../policy.md#weekly-usage-cost) is a user estimate for included subscription allowance. Luna = 0.1, Terra = 1, Sol-6.1 ≈ 10 and Astra-6 ≈ 20. There is no separately calibrated Astra-6.3 value here. Applying these factors to token totals, inferring API dollars or credits, or predicting weekly savings would be unjustified. The paired totals exclude setup, coordination, masked graders and completion review. This comparison did not measure a whole team's allowance or the opportunity cost of losing an independent line of inquiry.
 
-**Cost of doing the review.** The latest native cumulative counter for each of 35 threads at 18:45:29 UTC, about 36 minutes after session start, included the primary, initial consultation, four scouts, two graders, all participants and the first completion review. These inclusive counts already contain the paired work and the correction round. They exclude subsequent reporting and the focused final re-review. The primary was Astra-6.3, so its column includes the cost of planning, building fixtures, checking results and writing this study. No allowance change was observed separately.
+**Cost of doing the review.** The latest native cumulative counter for each of 35 threads at 18:45:29 UTC, about 36 minutes after session start, included the primary, initial consultation, four scouts, two graders, all participants and the first completion review. These inclusive counts already contain the paired work and the correction round. They exclude subsequent reporting and the focused final re-review. The primary was Astra-6.3, so its row includes the cost of planning, building fixtures, checking results and writing this study. No allowance change was observed separately.
 
 | Model | Input tokens | Cached input | Output tokens |
 |---|---:|---:|---:|

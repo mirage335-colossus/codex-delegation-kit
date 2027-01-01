@@ -1,0 +1,133 @@
+--- a/src/live_receptions.hpp
++++ b/src/live_receptions.hpp
+@@ -51 +51,3 @@
+-            if (candidate.signal_id && contains(entry, candidate.signal_id)) identity = i;
++            // A remembered alias cannot override incompatible ordinary clocks.
++            if (candidate.signal_id && contains(entry, candidate.signal_id) &&
++                compatible_clocks(entry.owner, candidate)) identity = i;
+@@ -80,0 +83,13 @@
++        bool ambiguous = false;
++        for (std::size_t i = 0; i < size_; ++i) if (matched[i])
++            for (std::size_t j = i + 1; j < size_; ++j)
++                if (matched[j] && !compatible_clocks(entries_[i].owner, entries_[j].owner)) ambiguous = true;
++        if (ambiguous) {
++            // Tolerance is not transitive. A third clock fitting two separate
++            // receptions cannot establish that those receptions are aliases.
++            // Preserve an existing producer's progress, but publish no guessed
++            // identity for a new ambiguous producer and report the limitation.
++            if (identity < size_ && entries_[identity].owner.id == observed.id) {
++                matched.fill(false); matched[identity] = true; count = 1; selected = size_;
++            } else return {0, false, true, 0, {}};
++        }
+@@ -187,0 +203,11 @@
++    static bool compatible_clocks(const Candidate& a, const Candidate& b) {
++        // Scheduled Burst identity and cross-duration interpretation retain
++        // their own rules. Equal ordinary durations also need a common clock.
++        if (!a.symbol_samples || a.symbol_samples != b.symbol_samples || a.burst_first || b.burst_first)
++            return true;
++        const auto symbol = a.symbol_samples;
++        const auto distance = a.first >= b.first ? a.first - b.first : b.first - a.first;
++        const auto remainder = distance % symbol;
++        const auto tolerance = std::min(std::max(a.timing_tolerance, b.timing_tolerance), (symbol - 1) / 2);
++        return remainder <= tolerance || symbol - remainder <= tolerance;
++    }
+@@ -190,0 +217 @@
++        if (!compatible_clocks(owner, candidate)) return false;
+--- a/tests/test_live_receptions.cpp
++++ b/tests/test_live_receptions.cpp
+@@ -14,0 +15,90 @@
++// Equal duration does not identify a common signal. Incompatible clocks
++// remain independent even when carrier estimates fall inside one FFT bin.
++void simultaneous_same_rate_tracks_remain_independent() {
++    for (const bool reverse : {false, true}) for (unsigned variant=0;variant<5;++variant) {
++        History history; std::uint64_t ids=0;
++        const auto allocate=[&]{return ++ids;};
++        auto a=candidate(1,100,3100,300);
++        auto b=candidate(2,600,3600,100);
++        a.symbol_samples=b.symbol_samples=1000;
++        a.timing_tolerance=b.timing_tolerance=8;
++        b.frequency+=1;
++        if(variant==1) {b.first+=1000;b.end+=1000;}
++        if(variant==2) {
++            a.amplitude_low_hz=1497;a.amplitude_high_hz=1501;
++            b.amplitude_low_hz=1499;b.amplitude_high_hz=1503;
++        }
++        if(variant==3)b.score=a.score;
++        auto first=history.observe(reverse?b:a,allocate);
++        // A remembered alias from an older cross-duration interpretation
++        // must not force these distinct same-rate producers back together.
++        if(variant==4) (reverse?a:b).signal_id=first.signal_id;
++        auto second=history.observe(reverse?a:b,allocate);
++        check(first.selected && second.selected && first.signal_id!=second.signal_id && ids==2,
++              "same-rate overlapping tracks suppressed an independent message");
++        a.signal_id=reverse?second.signal_id:first.signal_id;
++        b.signal_id=reverse?first.signal_id:second.signal_id;
++        a.end+=1000; a.score+=100;
++        b.end+=1000; b.score+=100;
++        check(history.observe(a,allocate).selected && history.observe(b,allocate).selected,
++              "one same-rate track hid the other's next accepted bit");
++        a.complete=true; b.complete=true;
++        auto da=history.observe(a,allocate),db=history.observe(b,allocate);
++        check(da.selected && db.selected && da.signal_id==a.signal_id && db.signal_id==b.signal_id &&
++              da.superseded_ids.empty() && db.superseded_ids.empty(),
++              "same-rate physical completions lost their individual pending rows");
++    }
++}
++void compatible_same_rate_tracks_share_a_row() {
++    for (const bool reverse : {false,true}) for (const bool amplitude : {false,true})
++        for (const auto shift : {0ULL,4ULL,8ULL,1000ULL}) {
++        History history;std::uint64_t ids=0;const auto allocate=[&]{return ++ids;};
++        auto a=candidate(1,100,3100,100),b=candidate(2,100+shift,3100+shift,200);
++        a.symbol_samples=b.symbol_samples=1000;a.timing_tolerance=b.timing_tolerance=8;
++        if(amplitude) {
++            a.frequency=1499;b.frequency=1501;a.frequency_tolerance=b.frequency_tolerance=.002;
++            a.amplitude_low_hz=1497;a.amplitude_high_hz=1501;
++            b.amplitude_low_hz=1499;b.amplitude_high_hz=1503;
++        }
++        const auto first=history.observe(reverse?b:a,allocate);
++        const auto second=history.observe(reverse?a:b,allocate);
++        check(first.signal_id==second.signal_id && ids==1,
++              "compatible same-rate duplicates acquired separate rows");
++        b.complete=true;
++        check(history.observe(b,allocate).selected,"compatible duplicate owner lost physical completion");
++    }
++}
++void strong_ambiguous_clock_cannot_join_independent_rows() {
++    for(const bool reverse : {false,true}) for(const double support : {50.,500.})
++        for(const auto bridge_period : {1000ULL,2000ULL}) {
++        History history;std::uint64_t ids=0;const auto allocate=[&]{return ++ids;};
++        auto a=candidate(1,100,3100,100),b=candidate(2,116,3116,100);
++        a.symbol_samples=b.symbol_samples=1000;a.timing_tolerance=b.timing_tolerance=8;
++        const auto first=history.observe(reverse?b:a,allocate);
++        const auto second=history.observe(reverse?a:b,allocate);
++        check(first.signal_id!=second.signal_id,"incompatible clock fixture did not create independent rows");
++        a.signal_id=reverse?second.signal_id:first.signal_id;
++        b.signal_id=reverse?first.signal_id:second.signal_id;
++        auto bridge=candidate(3,108,3108,support);bridge.symbol_samples=bridge_period;bridge.timing_tolerance=8;
++        const auto ambiguous=history.observe(bridge,allocate);
++        check(!ambiguous.selected && ambiguous.limited && !ambiguous.signal_id && history.size()==2,
++              "ambiguous clock bridge changed independent reception ownership");
++        a.end+=1000;b.end+=1000;a.score+=100;b.score+=100;
++        check(history.observe(a,allocate).selected && history.observe(b,allocate).selected,
++              "ambiguous bridge suppressed original accepted progress");
++        a.complete=b.complete=true;
++        const auto da=history.observe(a,allocate),db=history.observe(b,allocate);
++        check(da.selected && db.selected && da.signal_id==a.signal_id && db.signal_id==b.signal_id,
++              "ambiguous bridge suppressed original physical completions");
++    }
++}
++void scheduled_overlap_preserves_existing_arbitration() {
++    History history;std::uint64_t ids=0;const auto allocate=[&]{return ++ids;};
++    auto a=candidate(1,100,3100,100),b=candidate(2,600,3600,200);
++    a.symbol_samples=b.symbol_samples=1000;a.timing_tolerance=b.timing_tolerance=8;
++    a.burst_first=datapump::modem::SymbolBurstCoordinate{100,3};
++    b.burst_first=datapump::modem::SymbolBurstCoordinate{190,3};
++    const auto first=history.observe(a,allocate),second=history.observe(b,allocate);
++    check(second.selected && first.signal_id==second.signal_id && ids==1,
++          "ordinary clock rule changed scheduled overlapping arbitration");
++}
+@@ -529,0 +620,4 @@
++        compatible_same_rate_tracks_share_a_row();
++        simultaneous_same_rate_tracks_remain_independent();
++        strong_ambiguous_clock_cannot_join_independent_rows();
++        scheduled_overlap_preserves_existing_arbitration();

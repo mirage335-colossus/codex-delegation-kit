@@ -99,6 +99,10 @@ its `--help` output and in [`policy.md`](policy.md#evidence-and-routing).
 
 The [pumpModem development benchmark](studies/pumpmodem-benchmark.md) pairs
 619 short prompts with before-and-after Git diffs and offline checks.
+The [expert model comparison](studies/pumpmodem-models/README.md) examines
+whether Astra-6.3 can take over the four Astra-6 and Sol-6.1 roles. It records
+where the reviewers caught different defects and why the study recommends
+keeping the current pins.
 The [development speed study](studies/pumpmodem-speed/README.md) compares
 early Luna scouting on three exercises and examines
 [where time went in four long turns](studies/pumpmodem-speed/timing.md).

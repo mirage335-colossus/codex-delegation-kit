@@ -1,0 +1,93 @@
+--- a/src/receiver_strategy.cpp
++++ b/src/receiver_strategy.cpp
+@@ -1,0 +2 @@
++#include "saturating_size.hpp"
+@@ -67 +68 @@
+-    return static_cast<std::size_t>(std::min(total,static_cast<long double>(std::numeric_limits<std::size_t>::max())));
++    return detail::saturating_size(total);
+@@ -105 +106 @@
+-        return static_cast<std::size_t>(std::min(total,static_cast<long double>(std::numeric_limits<std::size_t>::max())));
++        return detail::saturating_size(total);
+@@ -118 +119 @@
+-    return static_cast<std::size_t>(std::min(total,static_cast<long double>(std::numeric_limits<std::size_t>::max())));
++    return detail::saturating_size(total);
+@@ -225 +226 @@
+-            p.estimated_workspace_bytes=static_cast<std::size_t>(state);
++            p.estimated_workspace_bytes=detail::saturating_size(state);
+@@ -453,2 +454 @@
+-        p.estimated_workspace_bytes=static_cast<std::size_t>(std::min<long double>(core,
+-            std::numeric_limits<std::size_t>::max()));
++        p.estimated_workspace_bytes=detail::saturating_size(core);
+@@ -641 +641 @@
+-        p.amplitude_channels=static_cast<std::size_t>(std::min(static_cast<long double>(amplitude.channel_count),fit));
++        p.amplitude_channels=std::min(amplitude.channel_count,detail::saturating_size(fit));
+@@ -718 +718 @@
+-            p.estimated_workspace_bytes=static_cast<std::size_t>(amplitude_bytes);
++            p.estimated_workspace_bytes=detail::saturating_size(amplitude_bytes);
+@@ -722 +722 @@
+-            p.estimated_workspace_bytes=static_cast<std::size_t>(base_bytes+per_channel);
++            p.estimated_workspace_bytes=detail::saturating_size(base_bytes+per_channel);
+--- /dev/null
++++ b/src/saturating_size.hpp
+@@ -0,0 +1,18 @@
++#pragma once
++#include <cmath>
++#include <cstddef>
++#include <limits>
++#include <type_traits>
++
++namespace datapump::modem::detail {
++// Metadata estimates saturate instead of wrapping or converting an out-of-range
++// float. In particular, MSVC's FP64 long double rounds SIZE_MAX up to 2^64.
++// The exclusive power-of-two bound is exact for either floating representation.
++template<class Real> std::size_t saturating_size(Real value) {
++    static_assert(std::is_floating_point_v<Real>);
++    if(value<=0)return 0;
++    const auto limit=std::ldexp(Real{1},std::numeric_limits<std::size_t>::digits);
++    if(!std::isfinite(value) || value>=limit)return std::numeric_limits<std::size_t>::max();
++    return static_cast<std::size_t>(value);
++}
++}
+--- a/tests/test_receiver_strategy.cpp
++++ b/tests/test_receiver_strategy.cpp
+@@ -11,0 +12 @@
++#include "../src/saturating_size.hpp"
+@@ -22,0 +24,31 @@
++template<class Real> void saturation_boundaries() {
++    const auto maximum=std::numeric_limits<std::size_t>::max();
++    const auto limit=std::ldexp(Real{1},std::numeric_limits<std::size_t>::digits);
++    const auto below=std::nextafter(limit,Real{0});
++    check(detail::saturating_size(Real{0})==0 && detail::saturating_size(Real{-1})==0,
++          "nonpositive metadata estimate did not clamp to zero");
++    check(detail::saturating_size(Real{12345.75})==12345,"ordinary estimate conversion changed");
++    check(detail::saturating_size(below)==static_cast<std::size_t>(below),"last floating value below size limit was lost");
++    check(detail::saturating_size(limit)==maximum && detail::saturating_size(limit*2)==maximum,
++          "size limit did not saturate before conversion");
++    check(detail::saturating_size(std::numeric_limits<Real>::infinity())==maximum &&
++          detail::saturating_size(std::numeric_limits<Real>::quiet_NaN())==maximum,
++          "nonfinite metadata estimate wrapped to a small allocation");
++    check(detail::saturating_size(static_cast<Real>(maximum))==maximum,
++          "rounded SIZE_MAX did not saturate safely");
++}
++void large_estimate_saturation() {
++    saturation_boundaries<double>(); // Windows FP64 long-double arithmetic.
++    saturation_boundaries<long double>();
++    const auto maximum=std::numeric_limits<std::size_t>::max();
++    auto c=geometry();PatternSearch search;search.hypotheses={{0,0}};search.start_offset_seconds=0;
++    check(receiver_strategy_bank_count(c,6,maximum,maximum)==maximum,
++          "complex rolling bank overflow did not saturate");
++    check(receiver_strategy_amplitude_bank_count(c,search,maximum,maximum)==maximum,
++          "amplitude rolling bank overflow did not saturate");
++    c.receiver_strategy=ReceiverStrategy::amplitude_only;
++    search.search_stream_phases=false;search.start_uncertainty_seconds=1e15;
++    const auto plan=resolve_receiver_strategy(c,search,1024*1024);
++    check(!plan.supported && plan.workspace_limited && plan.estimated_workspace_bytes==maximum,
++          "oversized rejected amplitude bank advertised a small memory requirement");
++}
+@@ -430 +462,5 @@
+-int main(int argc,char** argv){try {if(argc==2&&std::string_view(argv[1])=="--amplitude-arrival-only"){amplitude_arrival_accounting();return 0;}amplitude_arrival_accounting();fractional_clock_fft_boundary();if(argc>1&&std::string_view(argv[1])=="--fft-geometry")return 0;amplitude_band_geometry_survives_factoring();scheduled_strategy_geometry();packed_defaults_use_complex_evidence();scheduled_packed_phase_model();scheduled_short_split_late_phase_model();scheduled_long_chip_receiver_grid_model();
++int main(int argc,char** argv){try {
++    if(argc==2&&std::string_view(argv[1])=="--size-estimates-only"){large_estimate_saturation();return 0;}
++    if(argc==2&&std::string_view(argv[1])=="--amplitude-arrival-only"){amplitude_arrival_accounting();return 0;}
++    large_estimate_saturation();
++    amplitude_arrival_accounting();fractional_clock_fft_boundary();if(argc>1&&std::string_view(argv[1])=="--fft-geometry")return 0;amplitude_band_geometry_survives_factoring();scheduled_strategy_geometry();packed_defaults_use_complex_evidence();scheduled_packed_phase_model();scheduled_short_split_late_phase_model();scheduled_long_chip_receiver_grid_model();

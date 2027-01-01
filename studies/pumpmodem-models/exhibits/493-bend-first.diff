@@ -1,0 +1,200 @@
+--- a/src/live.cpp
++++ b/src/live.cpp
+@@ -2356,0 +2357,2 @@
++        display.bits.record(burst);
++        candidate.bits=display.bits;
+--- a/src/live_receiver_layout.hpp
++++ b/src/live_receiver_layout.hpp
+@@ -6,0 +7 @@
++#include "live_receptions.hpp"
+@@ -47,0 +49 @@
++        ReceptionBits bits;
+--- a/src/live_receptions.hpp
++++ b/src/live_receptions.hpp
+@@ -2,0 +3,2 @@
++#include "datapump/pattern_receiver.hpp"
++#include <bitset>
+@@ -11,0 +14,21 @@
++// Keep wire decisions before transfer masking or erasure substitution. Use the
++// same bounded prefix as Live diagnostics, with one validity bit per slot.
++// Absolute chunk positions make the pre-observation and publication passes
++// idempotent. A compact missing run needs no iteration or storage of its own.
++struct ReceptionBits {
++    static constexpr std::size_t capacity = 4096;
++    std::bitset<capacity> known, ones;
++
++    void record(const modem::PatternBurst& burst) {
++        if (burst.first_stream_symbol < burst.stream_first_symbol) return;
++        const auto offset = burst.first_stream_symbol - burst.stream_first_symbol;
++        if (offset >= capacity) return;
++        const auto count = std::min(burst.bits.size(), capacity - static_cast<std::size_t>(offset));
++        for (std::size_t i = 0; i < count; ++i) {
++            if (burst.bits[i] > 1) continue;
++            known[offset + i] = true;
++            ones[offset + i] = burst.bits[i] == 1;
++        }
++    }
++};
++
+@@ -32,0 +56 @@
++        ReceptionBits bits;
+@@ -76,0 +101,3 @@
++            // A losing profile can carry the old row ID from an earlier
++            // matching prefix. Allow it to split as soon as the bits diverge.
++            if (entries_[i].owner.id != observed.id && conflict(entries_[i].owner, observed)) continue;
+@@ -86,0 +114,19 @@
++        if (count > 1) {
++            // Compatibility through an unknown slot (or another symbol rate)
++            // is not transitive. An ambiguous bridge cannot erase two rows
++            // whose known decisions disagree, even with greater support.
++            for (std::size_t i = 0; i < size_; ++i) {
++                if (!matched[i]) continue;
++                for (std::size_t j = 0; j < i; ++j) {
++                    if (!matched[j] || !conflict(entries_[i].owner, entries_[j].owner)) continue;
++                    if (identity < size_ && entries_[identity].owner.id == observed.id) {
++                        auto& existing = entries_[identity];
++                        existing.owner = observed;
++                        existing.complete = observed.complete;
++                        return decision(existing, true);
++                    }
++                    const auto best = stronger(entries_[i].owner, entries_[j].owner) ? i : j;
++                    return decision(entries_[best], false);
++                }
++            }
++        }
+@@ -186,0 +233,26 @@
++    }
++    static bool conflict(const Candidate& a, const Candidate& b) {
++        if (!a.symbol_samples || a.symbol_samples != b.symbol_samples ||
++            a.first >= b.end || b.first >= a.end) return false;
++        const auto& earlier = a.first <= b.first ? a : b;
++        const auto& later = a.first <= b.first ? b : a;
++        std::uint64_t offset = 0;
++        if (earlier.burst_first || later.burst_first) {
++            // Scheduled Burst gaps are not multiples of the symbol length.
++            if (earlier.burst_first != later.burst_first) return false;
++        } else {
++            const auto symbol = earlier.symbol_samples;
++            const auto delta = later.first - earlier.first;
++            const auto remainder = delta % symbol;
++            const auto tolerance = std::min(std::max(earlier.timing_tolerance, later.timing_tolerance),
++                                            (symbol - 1) / 2);
++            offset = delta / symbol;
++            if (remainder > tolerance) {
++                if (symbol - remainder > tolerance) return false;
++                ++offset;
++            }
++        }
++        if (offset >= ReceptionBits::capacity) return false;
++        const auto shift = static_cast<std::size_t>(offset);
++        const auto shared = (earlier.bits.known >> shift) & later.bits.known;
++        return (shared & ((earlier.bits.ones >> shift) ^ later.bits.ones)).any();
+--- a/tests/test_live_receptions.cpp
++++ b/tests/test_live_receptions.cpp
+@@ -14,0 +15,102 @@
++void record_bits(History::Candidate& c, std::uint64_t offset, datapump::Bytes bits,
++                 std::size_t missing = 0) {
++    datapump::modem::PatternBurst chunk;
++    chunk.stream_first_symbol = 29;
++    chunk.first_stream_symbol = 29 + offset;
++    chunk.bits = std::move(bits);
++    chunk.missing_slots = missing;
++    c.bits.record(chunk);
++}
++void conflicting_equal_rate_receptions() {
++    for (bool stronger : {false, true}) {
++        History history; std::uint64_t ids = 0;
++        const auto allocate = [&] { return ++ids; };
++        auto a = candidate(1, 100, 1100, 90);
++        a.symbol_samples = 1000; a.timing_tolerance = 8;
++        auto b = a; b.id = 2; b.frequency += 2; b.score = 80;
++        record_bits(a, 0, {0}); record_bits(b, 0, {0});
++        const auto original = history.observe(a, allocate);
++        const auto prefix = history.observe(b, allocate);
++        check(!prefix.selected && prefix.signal_id == original.signal_id, "matching prefix was duplicated");
++        b.signal_id = prefix.signal_id;
++        a.end = b.end = 2100; a.score = 180; b.score = stronger ? 200 : 160;
++        record_bits(a, 1, {1}); record_bits(b, 1, {0});
++        check(history.observe(a, allocate).selected, "accepted owner progress was lost");
++        const auto split = history.observe(b, allocate);
++        check(split.selected && split.signal_id != original.signal_id && ids == 2 &&
++              history.size() == 2 && split.superseded_ids.empty(),
++              "a conflicting equal-rate message disappeared under its earlier shared prefix");
++        b.signal_id = split.signal_id;
++        // Earlier publication after the provisional pass and a bitless terminal
++        // event must retain the conflict, even through a stronger unknown fit.
++        record_bits(b, 0, {0}); record_bits(b, 2, {});
++        auto bridge = candidate(3, 100, 2100, 500); bridge.symbol_samples = 1000;
++        record_bits(bridge, 0, {0, datapump::modem::missing_pattern_bit});
++        const auto ambiguous = history.observe(bridge, allocate);
++        check(history.size() == 2 && ambiguous.superseded_ids.empty(),
++              "an unknown bridge merged contradictory receptions");
++        for (auto* c : {&a, &b}) {
++            c->complete = true;
++            const auto end = history.observe(*c, allocate);
++            check(end.selected && end.signal_id == (c == &a ? original.signal_id : split.signal_id) &&
++                  !history.observe(*c, allocate).selected, "conflicting messages did not finish separately");
++        }
++    }
++}
++void aligned_known_slots_only() {
++    constexpr auto unknown = datapump::modem::missing_pattern_bit;
++    struct Case {
++        std::uint8_t last_bit;
++        std::uint64_t symbol;
++        bool complete, conflict;
++    };
++    constexpr Case cases[] = {
++        {0, 1000, false, true}, {0, 1000, true, true}, {1, 1000, false, false},
++        {unknown, 1000, false, false}, {0, 500, false, false},
++    };
++    for (bool reverse : {false, true}) for (const auto& trial : cases) {
++        History history; std::uint64_t ids = 0;
++        const auto allocate = [&] { return ++ids; };
++        const auto start = std::numeric_limits<std::uint64_t>::max() - 8000;
++        auto a = candidate(1, start, start + 4000, 200);
++        a.symbol_samples = 1000; a.timing_tolerance = 8;
++        auto b = candidate(2, start + 1004, start + 4004, 100);
++        b.symbol_samples = trial.symbol;
++        a.amplitude_low_hz = 1498; a.amplitude_high_hz = 1502;
++        b.amplitude_low_hz = 1501; b.amplitude_high_hz = 1505; b.frequency = 1503;
++        a.frequency_tolerance = b.frequency_tolerance = .002;
++        // Relative slots [1,0,?,1] and [0,1,x] start one symbol apart.
++        // Only x can contradict a known overlapping decision.
++        record_bits(a, 0, {1, 0});
++        record_bits(a, 2, {}, 1);
++        record_bits(a, 3, {1});
++        record_bits(b, 0, {0, 1, trial.last_bit});
++        a.complete = b.complete = trial.complete;
++        const auto first = history.observe(reverse ? b : a, allocate);
++        const auto second = history.observe(reverse ? a : b, allocate);
++        check((second.signal_id != first.signal_id) == trial.conflict && ids == (trial.conflict ? 2 : 1),
++              "aligned known-slot comparison lost offset, erasure, completion or profile semantics");
++    }
++}
++void bounded_conflict_evidence() {
++    constexpr auto limit = datapump::live::detail::ReceptionBits::capacity;
++    auto a = candidate(1, 100, 100 + 1000 * limit, 800);
++    a.symbol_samples = 1000;
++    record_bits(a, 0, {0});
++    record_bits(a, 1, {}, limit - 2);
++    record_bits(a, limit - 1, {1, 0});
++    record_bits(a, limit, {}, std::numeric_limits<std::size_t>::max());
++    record_bits(a, limit + 5, {1});
++    check(a.bits.known.count() == 2 && a.bits.ones.count() == 1 && a.bits.ones[limit - 1],
++          "an out-of-prefix chunk or compact gap overwrote retained evidence");
++    auto b = candidate(2, a.first, a.end, 700);
++    b.symbol_samples = a.symbol_samples;
++    record_bits(b, 0, {0});
++    record_bits(b, limit - 1, {0});
++    History history; std::uint64_t ids = 0;
++    const auto allocate = [&] { return ++ids; };
++    const auto first = history.observe(a, allocate);
++    const auto second = history.observe(b, allocate);
++    check(second.selected && first.signal_id != second.signal_id,
++          "a late contradiction in the retained prefix was ignored");
++}
+@@ -529,0 +632,3 @@
++        conflicting_equal_rate_receptions();
++        aligned_known_slots_only();
++        bounded_conflict_evidence();

@@ -1,0 +1,229 @@
+--- a/src/live.cpp
++++ b/src/live.cpp
+@@ -2374,0 +2375,4 @@
++        candidate.nonuniform_clock=modem::scheduled_bursts(receiver.options.modem) ||
++            modem::deferred_symbols(receiver.options.modem);
++        display.prefix.record(burst);
++        candidate.prefix=display.prefix;
+--- a/src/live_receiver_layout.hpp
++++ b/src/live_receiver_layout.hpp
+@@ -6,0 +7 @@
++#include "live_receptions.hpp"
+@@ -47,0 +49 @@
++        ReceptionHistory::SymbolPrefix prefix;
+--- a/src/live_receptions.hpp
++++ b/src/live_receptions.hpp
+@@ -2,0 +3,2 @@
++#include "datapump/pattern_receiver.hpp"
++#include <bitset>
+@@ -18,0 +21,23 @@
++    // Keep the same 4096-slot prefix as Live's diagnostic view, but retain
++    // the unknown mask and use physical decisions before Data unmasking.
++    // Absolute chunk ordinals make the bank's two passes idempotent.
++    struct SymbolPrefix {
++        static constexpr std::size_t limit = 4096;
++        std::bitset<limit> known, ones;
++
++        void record(const modem::PatternBurst& burst) {
++            if (burst.first_stream_symbol < burst.stream_first_symbol) return;
++            const auto offset = burst.first_stream_symbol - burst.stream_first_symbol;
++            if (offset >= limit) return;
++            const auto count = std::min(burst.bits.size(), limit - static_cast<std::size_t>(offset));
++            for (std::size_t i = 0; i < count; ++i) {
++                if (burst.bits[i] > 1) continue;
++                known.set(offset + i);
++                ones.set(offset + i, burst.bits[i] == 1);
++            }
++        }
++        bool conflicts(const SymbolPrefix& later, std::uint64_t slots) const {
++            if (slots >= limit) return false;
++            return (((ones >> slots) ^ later.ones) & (known >> slots) & later.known).any();
++        }
++    };
+@@ -32,0 +58,2 @@
++        bool nonuniform_clock = false;
++        SymbolPrefix prefix;
+@@ -51 +78,4 @@
+-            if (candidate.signal_id && contains(entry, candidate.signal_id)) identity = i;
++            // Sharing a prefix can leave a losing producer with the winner's
++            // row ID. New contradictory evidence takes precedence over it.
++            if (candidate.signal_id && contains(entry, candidate.signal_id) &&
++                !incompatible(entry.owner, candidate)) identity = i;
+@@ -80,0 +111,17 @@
++        // An ambiguous observation (including a different-rate profile)
++        // cannot be used to merge mutually contradictory overlapping owners.
++        if (count > 1) {
++            for (std::size_t i = 0; i < size_; ++i) if (matched[i]) {
++                for (std::size_t j = 0; j < i; ++j) if (matched[j] &&
++                    incompatible(entries_[i].owner, entries_[j].owner)) {
++                    if (identity < size_ && entries_[identity].owner.id == observed.id) {
++                        auto& own = entries_[identity];
++                        own.owner = observed;
++                        own.complete = observed.complete;
++                        return decision(own, true);
++                    }
++                    const auto winner = stronger(entries_[i].owner, entries_[j].owner) ? i : j;
++                    return decision(entries_[winner], false);
++                }
++            }
++        }
+@@ -187,0 +235,23 @@
++    static bool incompatible(const Candidate& a, const Candidate& b) {
++        if (!a.symbol_samples || a.symbol_samples != b.symbol_samples ||
++            a.first >= b.end || b.first >= a.end) return false;
++        const auto& earlier = a.first <= b.first ? a : b;
++        const auto& later = a.first <= b.first ? b : a;
++        const auto duration = earlier.symbol_samples;
++        const auto distance = later.first - earlier.first;
++        const auto tolerance = std::min(std::max(a.timing_tolerance, b.timing_tolerance),
++                                        (duration - 1) / 2);
++        // Do not infer source slot distances from wall time across scheduled
++        // waits. Co-starting candidates still have comparable prefixes.
++        if (a.burst_first || b.burst_first || a.nonuniform_clock || b.nonuniform_clock) {
++            if (distance > tolerance) return false;
++            if (a.burst_first != b.burst_first) return true;
++            return earlier.prefix.conflicts(later.prefix, 0);
++        }
++        const auto remainder = distance % duration;
++        if (remainder > tolerance && duration - remainder > tolerance) return true;
++        // Round a near-boundary start to the correct overlapping slot without
++        // adding a tolerance to an absolute sample coordinate.
++        const auto slots = distance / duration + (remainder > tolerance);
++        return earlier.prefix.conflicts(later.prefix, slots);
++    }
+@@ -198 +268 @@
+-        if (candidate.first < owner.end && owner.first < candidate.end) return true;
++        if (candidate.first < owner.end && owner.first < candidate.end) return !incompatible(owner, candidate);
+--- a/tests/test_live_receptions.cpp
++++ b/tests/test_live_receptions.cpp
+@@ -14,0 +15,125 @@
++void overlapping_symbol_clocks() {
++    for (const bool reverse : {false, true}) {
++        History history;
++        std::uint64_t ids = 0;
++        const auto allocate = [&] { return ++ids; };
++        auto a = candidate(1, 100, 3100, 300);
++        a.symbol_samples = 1000; a.timing_tolerance = 8;
++        auto b = a; b.id = 2; b.frequency += 1; b.score = 200;
++        b.first += 400; b.end += 400;
++        const auto first = history.observe(reverse ? b : a, allocate);
++        const auto second = history.observe(reverse ? a : b, allocate);
++        check(first.selected && second.selected && first.signal_id != second.signal_id && ids == 2,
++              "overlapping same-rate receptions on independent symbol clocks lost a row");
++        auto alias = a; alias.id = 3; alias.first += 1008; alias.score = 100;
++        const auto duplicate = history.observe(alias, allocate);
++        check(!duplicate.selected && duplicate.signal_id == (reverse ? second : first).signal_id && ids == 2,
++              "an aligned, delayed profile became another reception");
++    }
++}
++void overlapping_symbol_decisions() {
++    // Real Live chunks start at a stable stream ordinal, are pre-observed,
++    // and are replayed for publication. A common prefix shares a row only
++    // until a different, known decision arrives at a comparable position.
++    using datapump::modem::PatternBurst;
++    for (const bool stronger : {false, true}) {
++        History history;
++        std::uint64_t ids = 0;
++        const auto allocate = [&] { return ++ids; };
++        auto a = candidate(1, 100, 2100, 200);
++        a.symbol_samples = 1000; a.timing_tolerance = 8;
++        PatternBurst chunk;
++        chunk.first_stream_symbol = chunk.stream_first_symbol = 12;
++        chunk.bits = {0, 1};
++        a.prefix.record(chunk);
++        auto b = a; b.id = 2; b.frequency += 1; b.score = 180;
++        const auto original = history.observe(a, allocate);
++        const auto common = history.observe(b, allocate);
++        check(!common.selected && common.signal_id == original.signal_id && ids == 1,
++              "matching same-rate decisions were duplicated");
++        b.signal_id = common.signal_id;
++        a.end = b.end = 4100; a.score = 300; b.score = stronger ? 400 : 250;
++        chunk.first_stream_symbol = 14;
++        chunk.bits = {datapump::modem::missing_pattern_bit, 1};
++        a.prefix.record(chunk);
++        check(history.observe(a, allocate).selected, "known owner progress was withheld");
++        chunk.bits = {1, 0};
++        b.prefix.record(chunk);
++        const auto split = history.observe(b, allocate);
++        check(split.selected && split.signal_id != original.signal_id && ids == 2 &&
++              split.superseded_ids.empty() && history.size() == 2,
++              "a remembered common prefix suppressed contradictory same-rate decisions");
++        b.signal_id = split.signal_id;
++        b.prefix.record(chunk);
++        const auto replay = history.observe(b, allocate);
++        check(replay.selected && replay.signal_id == split.signal_id && replay.revision == split.revision,
++              "bank replay moved the split reception");
++        auto bridge = candidate(3, 100, 4100, 900);
++        bridge.symbol_samples = 2000;
++        const auto ambiguous = history.observe(bridge, allocate);
++        check(!ambiguous.selected && ambiguous.superseded_ids.empty() && history.size() == 2,
++              "a different-rate fit retired mutually inconsistent overlapping owners");
++        a.complete = b.complete = true;
++        const auto done_a = history.observe(a, allocate);
++        const auto done_b = history.observe(b, allocate);
++        check(done_a.selected && done_a.signal_id == original.signal_id && done_b.selected &&
++              done_b.signal_id == split.signal_id && !history.observe(b, allocate).selected &&
++              !history.observe(a, allocate).selected && ids == 2,
++              "independent physical completions did not retain their rows exactly once");
++    }
++}
++void overlapping_suffix_decisions() {
++    using datapump::modem::PatternBurst;
++    for (const bool reverse : {false, true}) {
++        for (const bool conflict : {false, true}) {
++            History history;
++            std::uint64_t ids = 0;
++            const auto allocate = [&] { return ++ids; };
++            auto a = candidate(1, 100, 4100, 300);
++            a.symbol_samples = 1000; a.timing_tolerance = 8;
++            PatternBurst chunk;
++            chunk.bits = {0, 1, datapump::modem::missing_pattern_bit, 0};
++            a.prefix.record(chunk);
++            auto b = candidate(2, 1092, 4092, 200);
++            b.symbol_samples = 1000; b.timing_tolerance = 8;
++            chunk.bits = {1, 1, static_cast<std::uint8_t>(conflict)};
++            b.prefix.record(chunk);
++            const auto first = history.observe(reverse ? b : a, allocate);
++            const auto second = history.observe(reverse ? a : b, allocate);
++            check((first.signal_id != second.signal_id) == conflict && ids == (conflict ? 2U : 1U),
++                  "overlapping suffix decisions were compared at the wrong physical slots");
++        }
++    }
++}
++void completed_amplitude_overlap_with_sparse_decisions() {
++    History history;
++    std::uint64_t ids = 0;
++    const auto allocate = [&] { return ++ids; };
++    const auto first = std::numeric_limits<std::uint64_t>::max() - 4096000;
++    auto a = candidate(1, first, first + 4096000, 200);
++    a.symbol_samples = 1000; a.timing_tolerance = 8;
++    a.amplitude_low_hz = 1498; a.amplitude_high_hz = 1502;
++    a.frequency_tolerance = .002;
++    datapump::modem::PatternBurst chunk;
++    chunk.stream_first_symbol = chunk.first_stream_symbol = 7;
++    chunk.bits = {1};
++    a.prefix.record(chunk);
++    chunk.bits.clear(); ++chunk.first_stream_symbol; chunk.missing_slots = 4094;
++    a.prefix.record(chunk);
++    auto b = a; b.id = 2; b.frequency += 2;
++    b.amplitude_low_hz += 2; b.amplitude_high_hz += 2;
++    chunk.first_stream_symbol += chunk.missing_slots; chunk.missing_slots = 0;
++    chunk.bits = {0}; a.prefix.record(chunk);
++    a.complete = true;
++    const auto closed = history.observe(a, allocate);
++    chunk.bits = {1}; b.prefix.record(chunk);
++    b.signal_id = closed.signal_id;
++    const auto pending = history.observe(b, allocate);
++    check(closed.selected && pending.selected && pending.signal_id != closed.signal_id && ids == 2 &&
++          pending.superseded_ids.empty(), "a sparse conflicting passband alias lost a completed message");
++    chunk.bits.clear(); ++chunk.first_stream_symbol; chunk.complete = true;
++    b.prefix.record(chunk); b.complete = true;
++    const auto done = history.observe(b, allocate);
++    check(done.selected && done.signal_id == pending.signal_id && !history.observe(a, allocate).selected,
++          "an empty terminal chunk lost prior contradictory decisions");
++}
+@@ -529,0 +655,4 @@
++        overlapping_symbol_clocks();
++        overlapping_symbol_decisions();
++        overlapping_suffix_decisions();
++        completed_amplitude_overlap_with_sparse_decisions();

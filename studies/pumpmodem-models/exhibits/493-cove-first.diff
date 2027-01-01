@@ -1,0 +1,64 @@
+--- a/src/live_receptions.hpp
++++ b/src/live_receptions.hpp
+@@ -51 +51,4 @@
+-            if (candidate.signal_id && contains(entry, candidate.signal_id)) identity = i;
++            // A row alias can outlive an earlier cross-duration owner. It
++            // cannot override the independence of distinct same-rate tracks.
++            if (candidate.signal_id && contains(entry, candidate.signal_id) &&
++                (!candidate.symbol_samples || candidate.symbol_samples != entry.owner.symbol_samples)) identity = i;
+@@ -190,0 +194,6 @@
++        // Arbitration resolves alternate symbol-duration interpretations of
++        // the same media. Separate tracks at the same duration may carry
++        // different bits, even with indistinguishable carrier estimates and
++        // overlapping sample spans. Geometry and score cannot identify them.
++        // Existing producer identity is handled by observe(), before matching.
++        const bool same_rate = owner.symbol_samples && owner.symbol_samples == candidate.symbol_samples;
+@@ -198 +207 @@
+-        if (candidate.first < owner.end && owner.first < candidate.end) return true;
++        if (candidate.first < owner.end && owner.first < candidate.end) return !same_rate;
+@@ -214,0 +224,3 @@
++        // Exact Burst calendar continuation above supplies an independent
++        // identity; an ordinary same-rate gap supplies no such evidence.
++        if (same_rate) return false;
+--- a/tests/test_live_receptions.cpp
++++ b/tests/test_live_receptions.cpp
+@@ -14,0 +15,37 @@
++// Equal duration is not evidence that two tracks carry the same message.
++// Keep both even when their carrier estimates fall inside one FFT bin.
++void simultaneous_same_rate_tracks_remain_independent() {
++    for (const bool reverse : {false, true}) for (unsigned variant=0;variant<5;++variant) {
++        History history; std::uint64_t ids=0;
++        const auto allocate=[&]{return ++ids;};
++        auto a=candidate(1,100,3100,300);
++        auto b=candidate(2,100,3100,100);
++        a.symbol_samples=b.symbol_samples=1000;
++        a.timing_tolerance=b.timing_tolerance=8;
++        b.frequency+=1;
++        if(variant==1) {b.first+=500;b.end+=500;}
++        if(variant==2) {
++            a.amplitude_low_hz=1497;a.amplitude_high_hz=1501;
++            b.amplitude_low_hz=1499;b.amplitude_high_hz=1503;
++        }
++        if(variant==3)b.score=a.score;
++        auto first=history.observe(reverse?b:a,allocate);
++        // A remembered alias from an older cross-duration interpretation
++        // must not force these distinct same-rate producers back together.
++        if(variant==4) (reverse?a:b).signal_id=first.signal_id;
++        auto second=history.observe(reverse?a:b,allocate);
++        check(first.selected && second.selected && first.signal_id!=second.signal_id && ids==2,
++              "same-rate overlapping tracks suppressed an independent message");
++        a.signal_id=reverse?second.signal_id:first.signal_id;
++        b.signal_id=reverse?first.signal_id:second.signal_id;
++        a.end+=1000; a.score+=100;
++        b.end+=1000; b.score+=100;
++        check(history.observe(a,allocate).selected && history.observe(b,allocate).selected,
++              "one same-rate track hid the other's next accepted bit");
++        a.complete=true; b.complete=true;
++        auto da=history.observe(a,allocate),db=history.observe(b,allocate);
++        check(da.selected && db.selected && da.signal_id==a.signal_id && db.signal_id==b.signal_id &&
++              da.superseded_ids.empty() && db.superseded_ids.empty(),
++              "same-rate physical completions lost their individual pending rows");
++    }
++}
+@@ -529,0 +567 @@
++        simultaneous_same_rate_tracks_remain_independent();

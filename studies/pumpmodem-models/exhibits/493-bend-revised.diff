@@ -1,0 +1,158 @@
+--- a/src/live_receptions.hpp
++++ b/src/live_receptions.hpp
+@@ -76,0 +77,3 @@
++            // A remembered row ID may come from a losing hypothesis. Only
++            // the same producer can override a contradictory overlap clock.
++            if (incompatible_clocks(entries_[i].owner, observed)) continue;
+@@ -86,0 +90,18 @@
++        if (count > 1) {
++            // Tolerance is not transitive. A fit between two incompatible
++            // clocks cannot take over either owner or retire their row IDs.
++            for (std::size_t i = 0; i < size_; ++i) {
++                if (!matched[i]) continue;
++                for (std::size_t j = 0; j < i; ++j) {
++                    if (!matched[j] || !incompatible_clocks(entries_[i].owner, entries_[j].owner)) continue;
++                    if (identity < size_ && entries_[identity].owner.id == observed.id) {
++                        auto& existing = entries_[identity];
++                        existing.owner = observed;
++                        existing.complete = observed.complete;
++                        return decision(existing, true);
++                    }
++                    const auto best = stronger(entries_[i].owner, entries_[j].owner) ? i : j;
++                    return decision(entries_[best], false);
++                }
++            }
++        }
+@@ -187,0 +209,18 @@
++    static bool amplitude(const Candidate& c) {
++        return c.amplitude_high_hz > c.amplitude_low_hz;
++    }
++    static std::uint64_t clock_tolerance(const Candidate& a, const Candidate& b, std::uint64_t symbol) {
++        // Do not assign an exactly halfway observation to either slot.
++        return std::min(std::max(a.timing_tolerance, b.timing_tolerance), (symbol - 1) / 2);
++    }
++    static bool incompatible_clocks(const Candidate& a, const Candidate& b) {
++        // Only ordinary overlapping detections at a known common period
++        // share this clock model. Keep Burst calendar and amplitude aliases.
++        const auto symbol = a.symbol_samples;
++        if (a.id == b.id || !symbol || symbol != b.symbol_samples ||
++            a.first >= b.end || b.first >= a.end || a.burst_first || b.burst_first ||
++            (amplitude(a) && amplitude(b))) return false;
++        const auto distance = std::max(a.first, b.first) - std::min(a.first, b.first);
++        const auto remainder = distance % symbol;
++        return std::min(remainder, symbol - remainder) > clock_tolerance(a, b, symbol);
++    }
+@@ -191,3 +230 @@
+-        const bool amplitude_pair=owner.amplitude_high_hz>owner.amplitude_low_hz&&
+-            candidate.amplitude_high_hz>candidate.amplitude_low_hz;
+-        if(amplitude_pair) {
++        if (amplitude(owner) && amplitude(candidate)) {
+@@ -223,2 +260 @@
+-        const auto tolerance = std::min(std::max(earlier.timing_tolerance, later.timing_tolerance),
+-                                        (symbol - 1) / 2);
++        const auto tolerance = clock_tolerance(earlier, later, symbol);
+--- a/tests/test_live_receptions.cpp
++++ b/tests/test_live_receptions.cpp
+@@ -14,0 +15,98 @@
++void ordinary_overlap_clock_boundaries() {
++    // A detected prefix can start on any slot, including just before the
++    // nearest boundary. Exercise both sides on a large global sample clock.
++    constexpr auto origin = std::numeric_limits<std::uint64_t>::max() - 8000;
++    struct Case { std::uint64_t delta, tolerance; bool same; };
++    constexpr Case cases[] = {
++        {0, 0, true}, {1, 0, false}, {8, 8, true}, {9, 8, false},
++        {499, 1000, true}, {500, 1000, false}, {501, 1000, true},
++        {991, 8, false}, {992, 8, true}, {1000, 0, true}, {2008, 8, true}, {2009, 8, false},
++    };
++    for (bool reverse : {false, true}) for (bool complete : {false, true}) {
++        for (const auto [delta, tolerance, same] : cases) {
++            History history; std::uint64_t ids = 0;
++            const auto allocate = [&] { return ++ids; };
++            auto a = candidate(1, origin, origin + 4000, 90);
++            auto b = candidate(2, origin + delta, origin + delta + 4000, 80);
++            a.symbol_samples = b.symbol_samples = 1000;
++            a.timing_tolerance = tolerance; b.timing_tolerance = tolerance / 4;
++            a.complete = b.complete = complete;
++            b.frequency += 2;
++            const auto first = history.observe(reverse ? b : a, allocate);
++            const auto second = history.observe(reverse ? a : b, allocate);
++            check((second.signal_id == first.signal_id) == same && ids == (same ? 1 : 2) &&
++                  second.selected == (!same || reverse),
++                  "ordinary overlap ignored the nearest equal-rate symbol clock");
++        }
++    }
++}
++void independent_progress_and_ambiguous_bridge() {
++    for (bool reverse : {false, true}) for (bool stale_id : {false, true}) {
++        History history; std::uint64_t ids = 0;
++        const auto allocate = [&] { return ++ids; };
++        auto a = candidate(1, 100, 1100, 90);
++        auto b = candidate(2, 112, 1112, 80);
++        a.symbol_samples = b.symbol_samples = 1000;
++        a.timing_tolerance = b.timing_tolerance = 8;
++        b.frequency += 2;
++        if (reverse) std::swap(a, b);
++        const auto original = history.observe(a, allocate);
++        if (stale_id) b.signal_id = original.signal_id;
++        const auto other = history.observe(b, allocate);
++        check(original.selected && other.selected && original.signal_id != other.signal_id &&
++              ids == 2 && history.size() == 2, "off-clock equal-rate message was suppressed");
++        a.signal_id = original.signal_id;
++        b.signal_id = other.signal_id;
++
++        // Six samples from each clock is in tolerance, yet twelve samples
++        // separates the two independent originals. A stronger fit cannot
++        // supersede either owner just because it could represent either one.
++        auto bridge = candidate(3, 106, 2106, 500);
++        bridge.symbol_samples = 1000; bridge.timing_tolerance = 8;
++        if (stale_id) bridge.signal_id = original.signal_id;
++        const auto ambiguous = history.observe(bridge, allocate);
++        check(!ambiguous.selected && !ambiguous.limited && ambiguous.superseded_ids.empty() &&
++              history.size() == 2 && ids == 2, "ambiguous bridge merged two independent clocks");
++        bridge.signal_id = ambiguous.signal_id;
++        bridge.complete = true;
++        check(!history.observe(bridge, allocate).selected, "ambiguous bridge completed an original row");
++        for (auto* c : {&a, &b}) {
++            c->end += 1000; c->score += 90;
++            const auto update = history.observe(*c, allocate);
++            check(update.selected && update.signal_id == c->signal_id && update.superseded_ids.empty() &&
++                  update.revision == (c == &a ? original.revision : other.revision),
++                  "independent equal-rate progress changed identity or revision");
++            c->complete = true;
++            const auto end = history.observe(*c, allocate);
++            check(end.selected && end.signal_id == c->signal_id && end.superseded_ids.empty() &&
++                  !history.observe(*c, allocate).selected, "independent messages did not finish exactly once");
++        }
++    }
++}
++void overlap_clock_exceptions() {
++    for (int mode = 0; mode < 5; ++mode) {
++        History history; std::uint64_t ids = 0;
++        const auto allocate = [&] { return ++ids; };
++        auto a = candidate(1, 100, 2100, 100);
++        auto b = candidate(2, 500, 2500, 200);
++        a.symbol_samples = b.symbol_samples = 1000;
++        switch (mode) {
++        case 0: b.id = a.id; break; // continuing producer
++        case 1: b.symbol_samples = 0; break;
++        case 2: b.symbol_samples = 500; break;
++        case 3:
++            a.amplitude_low_hz = 1498; a.amplitude_high_hz = 1502;
++            b.amplitude_low_hz = 1501; b.amplitude_high_hz = 1505; b.frequency = 1503;
++            a.frequency_tolerance = b.frequency_tolerance = .002;
++            break;
++        case 4:
++            a.burst_first = b.burst_first = datapump::modem::SymbolBurstCoordinate{100,3};
++            a.burst_next = b.burst_next = datapump::modem::SymbolBurstCoordinate{190,3};
++            break;
++        }
++        const auto first = history.observe(a, allocate);
++        const auto second = history.observe(b, allocate);
++        check(second.selected && second.signal_id == first.signal_id && ids == 1,
++              "overlap clock filter changed an existing alias or owner path");
++    }
++}
+@@ -529,0 +628,3 @@
++        ordinary_overlap_clock_boundaries();
++        independent_progress_and_ambiguous_bridge();
++        overlap_clock_exceptions();

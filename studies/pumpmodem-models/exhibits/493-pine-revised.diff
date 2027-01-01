@@ -1,0 +1,125 @@
+--- a/src/live_receptions.hpp
++++ b/src/live_receptions.hpp
+@@ -51 +51,2 @@
+-            if (candidate.signal_id && contains(entry, candidate.signal_id)) identity = i;
++            if (candidate.signal_id && contains(entry, candidate.signal_id) &&
++                !incompatible_clocks(entry.owner, candidate)) identity = i;
+@@ -75,0 +77,4 @@
++            // An existing ordinary owner keeps progress when another row's
++            // wider timing allowance happens to cover its symbol clock.
++            if (i != identity && identity < size_ && entries_[identity].owner.id == observed.id &&
++                ordinary_same_period(entries_[i].owner, observed)) continue;
+@@ -80,0 +86,18 @@
++        // A new clock can fit two independent owners' individual tolerances.
++        // That is not evidence that their already distinct rows are aliases.
++        bool ambiguous = false;
++        for (std::size_t i = 0; i < size_; ++i)
++            for (std::size_t j = i + 1; matched[i] && j < size_; ++j)
++                if (matched[j] && (incompatible_clocks(entries_[i].owner,entries_[j].owner) ||
++                    (ordinary_same_period(entries_[i].owner,observed) &&
++                     ordinary_same_period(entries_[j].owner,observed)))) ambiguous = true;
++        if (ambiguous) {
++            matched.fill(false); count = 0; selected = size_;
++            if (identity < size_ && entries_[identity].owner.id == observed.id) {
++                matched[identity] = true; count = 1;
++            } else {
++                // Defer an ambiguous duplicate rather than making it a third
++                // stronger owner that could suppress either original later.
++                return {0,false,false,0,{}};
++            }
++        }
+@@ -187,0 +211,13 @@
++    static bool ordinary_same_period(const Candidate& a, const Candidate& b) {
++        return a.symbol_samples && a.symbol_samples == b.symbol_samples &&
++            a.amplitude_high_hz <= a.amplitude_low_hz && b.amplitude_high_hz <= b.amplitude_low_hz &&
++            !a.burst_first && !b.burst_first;
++    }
++    static bool incompatible_clocks(const Candidate& a, const Candidate& b) {
++        if (!ordinary_same_period(a,b)) return false;
++        const auto distance = a.first < b.first ? b.first-a.first : a.first-b.first;
++        const auto symbol = a.symbol_samples;
++        const auto tolerance = std::min(std::max(a.timing_tolerance,b.timing_tolerance), (symbol-1)/2);
++        const auto remainder = distance % symbol;
++        return remainder > tolerance && symbol-remainder > tolerance;
++    }
+@@ -190 +226,5 @@
+-        if (owner.family != candidate.family) return false;
++        if (owner.family != candidate.family || incompatible_clocks(owner,candidate)) return false;
++        // An already independent ordinary row cannot become an alias merely
++        // because a later broad-tolerance detector also fits its clock.
++        if (ordinary_same_period(owner,candidate) && candidate.signal_id &&
++            !contains(entry,candidate.signal_id)) return false;
+--- a/tests/test_live_receptions.cpp
++++ b/tests/test_live_receptions.cpp
+@@ -40,0 +41,67 @@
++void ordinary_clock_identity() {
++    for (bool reverse : {false, true}) {
++        History history; std::uint64_t ids=0; const auto allocate=[&]{return ++ids;};
++        auto a=candidate(1,100,3100,300);a.symbol_samples=1000;a.timing_tolerance=8;
++        auto b=a;b.id=2;b.first=130;b.end=3130;b.score=200;
++        const auto first=history.observe(reverse?b:a,allocate);
++        if (reverse) a.signal_id=first.signal_id; else b.signal_id=first.signal_id;
++        const auto second=history.observe(reverse?a:b,allocate);
++        check(first.selected && second.selected && first.signal_id!=second.signal_id && ids==2,
++              "incompatible equal-rate clocks merged without payload evidence");
++        a.end+=1000;b.end+=1000;
++        check(history.observe(a,allocate).selected && history.observe(b,allocate).selected,
++              "independent equal-rate clocks lost ordinary progress");
++        a.complete=b.complete=true;
++        check(history.observe(a,allocate).selected && history.observe(b,allocate).selected,
++              "independent equal-rate clocks lost completion");
++    }
++}
++void duplicate_clocks_and_ambiguous_bridge() {
++    for (const std::uint64_t drift : {0,4,8,992,996,1000,1004}) {
++        History history;std::uint64_t ids=0;const auto allocate=[&]{return ++ids;};
++        auto a=candidate(1,100,4100,100);a.symbol_samples=1000;a.timing_tolerance=8;
++        const auto original=history.observe(a,allocate);
++        auto duplicate=a;duplicate.id=2;duplicate.first+=drift;duplicate.score=200;
++        check(history.observe(duplicate,allocate).signal_id==original.signal_id && ids==1,
++              "compatible ordinary symbol clocks duplicated a row");
++    }
++    for (bool reverse : {false,true}) for (const std::uint64_t bridge_period : {1000,2000}) {
++        History history;std::uint64_t ids=0;const auto allocate=[&]{return ++ids;};
++        auto a=candidate(1,100,4100,300);a.symbol_samples=1000;a.timing_tolerance=8;
++        auto b=a;b.id=2;b.first=130;b.end=4130;b.score=200;
++        history.observe(reverse?b:a,allocate);history.observe(reverse?a:b,allocate);
++        auto bridge=a;bridge.id=3;bridge.first=115;bridge.end=4115;
++        bridge.timing_tolerance=16;bridge.score=1000;bridge.symbol_samples=bridge_period;
++        const auto observed=history.observe(bridge,allocate);
++        check(!observed.selected && observed.signal_id==0 && observed.superseded_ids.empty() && history.size()==2,
++              "a broad third symbol clock collapsed two independent rows");
++        bridge.complete=true;
++        check(!history.observe(bridge,allocate).selected && history.size()==2,
++              "ambiguous bridge completion retired original rows");
++        a.end+=1000;b.end+=1000;
++        const auto progress_a=history.observe(a,allocate),progress_b=history.observe(b,allocate);
++        check(progress_a.selected && progress_b.selected && progress_a.signal_id!=progress_b.signal_id,
++              "ambiguous third clock suppressed the original producers' progress");
++        a.complete=b.complete=true;
++        check(history.observe(a,allocate).selected && history.observe(b,allocate).selected,
++              "ambiguous third clock suppressed the original producers' completions");
++    }
++}
++void specialized_clocks_keep_existing_arbitration() {
++    for (bool burst : {false,true}) {
++        History history;std::uint64_t ids=0;const auto allocate=[&]{return ++ids;};
++        auto a=candidate(1,100,3100,100);a.symbol_samples=1000;a.timing_tolerance=8;
++        if (burst) {
++            a.burst_first=datapump::modem::SymbolBurstCoordinate{100,3};
++            a.burst_next=datapump::modem::SymbolBurstCoordinate{190,3};
++        } else {a.amplitude_low_hz=1490;a.amplitude_high_hz=1510;}
++        const auto original=history.observe(a,allocate);
++        auto b=a;b.id=2;b.first+=300;b.score=200;
++        if (burst) b.burst_first=datapump::modem::SymbolBurstCoordinate{130,3};
++        const auto alias=history.observe(b,allocate);
++        check(alias.selected && alias.signal_id==original.signal_id && ids==1,
++              "ordinary clock correction changed amplitude or Burst overlap arbitration");
++        b.complete=true;check(history.observe(b,allocate).selected,
++                             "specialized overlap lost physical completion");
++    }
++}
+@@ -530,0 +598,3 @@
++        ordinary_clock_identity();
++        duplicate_clocks_and_ambiguous_bridge();
++        specialized_clocks_keep_existing_arbitration();

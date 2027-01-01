@@ -1,0 +1,309 @@
+--- a/src/live_receiver_admission.hpp
++++ b/src/live_receiver_admission.hpp
+@@ -5,0 +6 @@
++#include "receiver_estimate_size.hpp"
+@@ -107 +108 @@
+-    return static_cast<std::size_t>(std::min(lead,static_cast<long double>(std::numeric_limits<std::size_t>::max())));
++    return modem::detail::EstimateSize::from_count(lead).value;
+--- a/src/pattern_correlator.cpp
++++ b/src/pattern_correlator.cpp
+@@ -1,0 +2 @@
++#include "receiver_estimate_size.hpp"
+@@ -518,6 +519,7 @@
+-        const auto clock_half=std::ceil(rr/out.clock_step_ppm);
+-        if(static_cast<long double>(clock_half)>static_cast<long double>((std::numeric_limits<std::size_t>::max()-1)/2))return fail("complex split clock count overflow");
+-        out.clock_hypotheses=rr?2*static_cast<std::size_t>(clock_half)+1:1;
+-        const auto origins=std::ceil(2*search.start_uncertainty_seconds*c.sample_rate/(chip/(2.L*(1+rr*1e-6L))/out.receiver_timing_subdivisions))+1;
+-        if(origins>std::numeric_limits<std::size_t>::max())return fail("complex split timing count overflow");
+-        out.timing_positions=static_cast<std::size_t>(origins);
++        using detail::EstimateSize;
++        const auto clocks=EstimateSize::from_count(std::ceil(rr/out.clock_step_ppm))*2+1;
++        if(clocks.overflow)return fail("complex split clock count overflow");
++        out.clock_hypotheses=clocks.value;
++        const auto timing=EstimateSize::from_count(std::ceil(2*search.start_uncertainty_seconds*c.sample_rate/
++            (chip/(2.L*(1+rr*1e-6L))/out.receiver_timing_subdivisions)))+1;
++        if(timing.overflow)return fail("complex split timing count overflow");
+@@ -549 +551 @@
+-        long double retained=0,full=0,enumerated=0;
++        EstimateSize retained=0,full=0,enumerated=0;
+@@ -555 +557 @@
+-        std::vector<long double> retained_by_rate(r.size(),-1);
++        std::vector<std::size_t> retained_by_rate(r.size(),EstimateSize::maximum);
+@@ -560,4 +562,6 @@
+-            const auto origins=std::ceil((upper-lower)/step)+1;
+-            if(origins>std::numeric_limits<std::size_t>::max())return fail("complex split origin count overflow");
+-            out.timing_positions=std::max(out.timing_positions,static_cast<std::size_t>(origins));
+-            full+=origins*out.phase_positions*frequencies;
++            const auto origins=EstimateSize::from_count(std::ceil((upper-lower)/step))+1;
++            if(origins.overflow)return fail("complex split origin count overflow");
++            out.timing_positions=std::max(out.timing_positions,origins.value);
++            const auto cells=origins*out.phase_positions*frequencies;
++            full=full+cells;
++            if(full.overflow)return fail("complex split lane count overflow");
+@@ -565 +569 @@
+-            if(!search.qualified_start_window){retained+=origins*out.phase_positions*frequencies;continue;}
++            if(!search.qualified_start_window){retained=retained+cells;continue;}
+@@ -568,4 +572,7 @@
+-            if(retained_by_rate[rate_index]>=0){retained+=retained_by_rate[rate_index]*frequencies;continue;}
+-            long double local_retained=0;
+-            enumerated+=origins;
+-            if(enumerated>10000000)return fail("complex split qualified lane enumeration exceeds bounded preflight");
++            if(retained_by_rate[rate_index]!=EstimateSize::maximum) {
++                retained=retained+EstimateSize(retained_by_rate[rate_index])*frequencies;continue;
++            }
++            // A rate's retained subset cannot exceed its checked full cells.
++            std::size_t local_retained=0;
++            enumerated=enumerated+origins;
++            if(!enumerated.fits(10000000))return fail("complex split qualified lane enumeration exceeds bounded preflight");
+@@ -575 +582 @@
+-            for(std::size_t i=0;i<static_cast<std::size_t>(origins);++i) {
++            for(std::size_t i=0;i<origins.value;++i) {
+@@ -578 +585 @@
+-                const auto next=i+1<origins?std::min(upper,lower+(i+1)*step):upper;
++                const auto next=i+1<origins.value?std::min(upper,lower+(i+1)*step):upper;
+@@ -596 +603 @@
+-            retained_by_rate[rate_index]=local_retained;retained+=local_retained*frequencies;
++            retained_by_rate[rate_index]=local_retained;retained=retained+EstimateSize(local_retained)*frequencies;
+@@ -598,4 +605,6 @@
+-        if(retained>std::numeric_limits<std::size_t>::max() || full>std::numeric_limits<std::size_t>::max())return fail("complex split lane count overflow");
+-        out.retained_hypotheses=static_cast<std::size_t>(retained);out.full_hypotheses=static_cast<std::size_t>(full);
+-        const auto minimum=retained*(4*sizeof(Fit)+sizeof(SchedHopCoordinate)+sizeof(long double)+3*sizeof(std::uint64_t));
+-        if(minimum<=std::numeric_limits<std::size_t>::max())out.workspace_lower_bound_bytes=static_cast<std::size_t>(minimum);
++        if(retained.overflow)return fail("complex split lane count overflow");
++        out.retained_hypotheses=retained.value;out.full_hypotheses=full.value;
++        // Keep geometry available to implicit acquisition even when the dense
++        // minimum exceeds the address space. A zero bound means no lanes.
++        out.workspace_lower_bound_bytes=(retained*(4*sizeof(Fit)+sizeof(SchedHopCoordinate)+
++            sizeof(long double)+3*sizeof(std::uint64_t))).value;
+@@ -2308 +2317,2 @@
+-        const long double lanes=g.retained_hypotheses;
++        using detail::EstimateSize;
++        const EstimateSize lanes=g.retained_hypotheses;
+@@ -2310,2 +2320,2 @@
+-        const long double frequency_capacity=std::max<long double>(s.frequency_offsets_hz.capacity(),2.L*frequencies);
+-        const long double fixed=sizeof(PatternCorrelator)+sizeof(Impl)+code_bytes+
++        const auto frequency_capacity=std::max(s.frequency_offsets_hz.capacity(),(EstimateSize(frequencies)*2).value);
++        const auto fixed=EstimateSize(sizeof(PatternCorrelator))+sizeof(Impl)+code_bytes+
+@@ -2316 +2326 @@
+-            static_cast<long double>(frequencies)*(sizeof(Bank)+
++            EstimateSize(frequencies)*(sizeof(Bank)+
+@@ -2318,9 +2328,7 @@
+-            static_cast<long double>(point_capacity)*sizeof(Complex)+
+-            static_cast<long double>(candidates)*sizeof(PatternEvidence)+
+-            static_cast<long double>(s.track_limit)*(sizeof(PatternBurst)+sizeof(Emission))+
+-            (frequency_capacity+std::max<std::size_t>(1,s.clock_errors_ppm.capacity()))*sizeof(double)+
+-            static_cast<long double>(s.hypotheses.capacity())*sizeof(PatternFrequencyRateHypothesis)+
+-            2*lanes+2.L*s.track_limit+2; // Minimum original per-owner bit retention.
+-        if(!std::isfinite(fixed) || fixed>=std::numeric_limits<std::size_t>::max())
+-            return std::numeric_limits<std::size_t>::max();
+-        return static_cast<std::size_t>(std::ceil(fixed));
++            EstimateSize(point_capacity)*sizeof(Complex)+
++            EstimateSize(candidates)*sizeof(PatternEvidence)+
++            EstimateSize(s.track_limit)*(sizeof(PatternBurst)+sizeof(Emission))+
++            (EstimateSize(frequency_capacity)+std::max<std::size_t>(1,s.clock_errors_ppm.capacity()))*sizeof(double)+
++            EstimateSize(s.hypotheses.capacity())*sizeof(PatternFrequencyRateHypothesis)+
++            2*lanes+EstimateSize(s.track_limit)*2+2; // Minimum original per-owner bit retention.
++        return fixed.value;
+--- /dev/null
++++ b/src/receiver_estimate_size.hpp
+@@ -0,0 +1,31 @@
++#pragma once
++#include <cstddef>
++#include <limits>
++
++namespace datapump::modem::detail {
++// Keep integer counts and byte charges exact after the physical geometry has
++// been rounded. Saturate diagnostics, but never admit an overflow at SIZE_MAX.
++struct EstimateSize {
++    static constexpr auto maximum=std::numeric_limits<std::size_t>::max();
++    std::size_t value;
++    bool overflow;
++    constexpr EstimateSize(std::size_t n,bool failed=false):value(n),overflow(failed) {}
++    constexpr bool fits(std::size_t budget)const {return !overflow && value<=budget;}
++
++    static constexpr EstimateSize from_count(long double n) {
++        // SIZE_MAX may round UP when long double is binary64 (MSVC).
++        // The exclusive power-of-two endpoint is exactly representable.
++        constexpr auto end=2.L*(maximum/2+1);
++        if(!(n>=0 && n<end))return {maximum,true};
++        return static_cast<std::size_t>(n);
++    }
++    friend constexpr EstimateSize operator+(EstimateSize a,EstimateSize b) {
++        if(a.overflow || b.overflow || a.value>maximum-b.value)return {maximum,true};
++        return a.value+b.value;
++    }
++    friend constexpr EstimateSize operator*(EstimateSize a,EstimateSize b) {
++        if(a.overflow || b.overflow || (b.value && a.value>maximum/b.value))return {maximum,true};
++        return a.value*b.value;
++    }
++};
++}
+--- a/src/receiver_strategy.cpp
++++ b/src/receiver_strategy.cpp
+@@ -14,0 +15 @@
++#include "receiver_estimate_size.hpp"
+@@ -25,0 +27,4 @@
++using detail::EstimateSize;
++std::size_t bank_count(long double epochs,std::size_t keys,std::size_t profiles) {
++    return (EstimateSize::from_count(epochs)*std::max<std::size_t>(1,keys)*std::max<std::size_t>(1,profiles)).value;
++}
+@@ -66,2 +71 @@
+-    const auto total=epochs*std::max<std::size_t>(1,keys)*std::max<std::size_t>(1,profiles);
+-    return static_cast<std::size_t>(std::min(total,static_cast<long double>(std::numeric_limits<std::size_t>::max())));
++    return bank_count(epochs,keys,profiles);
+@@ -98,2 +102,5 @@
+-    if(scheduled_bursts(c))return receiver_strategy_bank_count(c,
+-        static_cast<unsigned>(std::max(0.,search.start_uncertainty_seconds-1)),keys,profiles);
++    if(scheduled_bursts(c)) {
++        const auto radius=std::max(0.,search.start_uncertainty_seconds-1);
++        if(radius>std::numeric_limits<unsigned>::max())return EstimateSize::maximum;
++        return receiver_strategy_bank_count(c,static_cast<unsigned>(radius),keys,profiles);
++    }
+@@ -103,3 +110 @@
+-        const auto total=burst_amplitude_residency(c,search,g).epochs*
+-            std::max<std::size_t>(1,keys)*std::max<std::size_t>(1,profiles);
+-        return static_cast<std::size_t>(std::min(total,static_cast<long double>(std::numeric_limits<std::size_t>::max())));
++        return bank_count(burst_amplitude_residency(c,search,g).epochs,keys,profiles);
+@@ -117,2 +122 @@
+-    const auto total=epochs*std::max<std::size_t>(1,keys)*std::max<std::size_t>(1,profiles);
+-    return static_cast<std::size_t>(std::min(total,static_cast<long double>(std::numeric_limits<std::size_t>::max())));
++    return bank_count(epochs,keys,profiles);
+@@ -173,2 +177,2 @@
+-        const auto state=implicit.supported?static_cast<long double>(implicit.per_bank_required_bytes+implicit.local_capture_bytes):
+-            static_cast<long double>(g.workspace_lower_bound_bytes);
++        const auto state=implicit.supported?EstimateSize(implicit.per_bank_required_bytes)+implicit.local_capture_bytes:
++            EstimateSize(g.workspace_lower_bound_bytes);
+@@ -178 +182 @@
+-        const bool fits=implicit.requested?implicit.supported && state<=workspace:state<workspace;
++        const bool fits=implicit.requested?implicit.supported && state.fits(workspace):state.value<workspace;
+@@ -213 +217 @@
+-                state+1024*1024<workspace;
++                (state+1024*1024).value<workspace;
+@@ -225 +229 @@
+-            p.estimated_workspace_bytes=static_cast<std::size_t>(state);
++            p.estimated_workspace_bytes=state.value;
+@@ -355,5 +359,5 @@
+-    const auto core=static_cast<long double>(transform)*16*5+(4.L*n+2.L*hop)*16+
+-        2.L*n*16+(transform+1.L)*8+hypotheses.size()*512.L+512*1024;
+-    const auto axis_starts=search.qualified_start_window?std::min<std::size_t>(hop,
+-        static_cast<std::size_t>(std::ceil(2*search.qualified_start_window->half_width_samples/bin))+6):hop;
+-    const auto score_bytes=static_cast<long double>(axis_starts)*hypotheses.size()*sizeof(detail::FftSearchScore);
++    const auto core=EstimateSize(transform)*16*5+(EstimateSize(n)*4+EstimateSize(hop)*2)*16+
++        EstimateSize(n)*2*16+(EstimateSize(transform)+1)*8+EstimateSize(hypotheses.size())*512+512*1024;
++    const auto axis_starts=search.qualified_start_window?std::min(hop,
++        (EstimateSize::from_count(std::ceil(2*search.qualified_start_window->half_width_samples/bin))+6).value):hop;
++    const auto score_bytes=EstimateSize(axis_starts)*hypotheses.size()*sizeof(detail::FftSearchScore);
+@@ -364 +368,2 @@
+-        score_bytes<=64.L*1024*1024 && core+score_bytes+8.L*pow2(n+hypotheses.size())*16<workspace;
++        score_bytes.fits(64*1024*1024) &&
++        (core+score_bytes+EstimateSize(pow2(n+hypotheses.size()))*8*16).value<workspace;
+@@ -379 +384 @@
+-            workspace-static_cast<std::size_t>(core),workers);
++            workspace-core.value,workers);
+@@ -387 +392 @@
+-                workspace-static_cast<std::size_t>(core),1);
++                workspace-core.value,1);
+@@ -413 +418 @@
+-            p.estimated_workspace_bytes=static_cast<std::size_t>(core)+axis_requirements.score_bytes+axis_requirements.scratch_bytes;
++            p.estimated_workspace_bytes=(core+axis_requirements.score_bytes+axis_requirements.scratch_bytes).value;
+@@ -453,3 +458,2 @@
+-        p.estimated_workspace_bytes=static_cast<std::size_t>(std::min<long double>(core,
+-            std::numeric_limits<std::size_t>::max()));
+-        if(core>workspace) {
++        p.estimated_workspace_bytes=core.value;
++        if(!core.fits(workspace)) {
+@@ -525 +529 @@
+-        long double reserved_lanes=correlator_groups*std::max(starts,full_starts)*amplitude.clock_hypotheses;
++        auto reserved_lanes=EstimateSize::from_count(std::max(starts,full_starts))*correlator_groups*amplitude.clock_hypotheses;
+@@ -590 +594 @@
+-            lanes=0;p.scheduled_full_timing_positions=0;
++            lanes=0;reserved_lanes=0;p.scheduled_full_timing_positions=0;
+@@ -604 +608,3 @@
+-                    lanes+=lattice.retained_phase_count();
++                    const auto retained=lattice.retained_phase_count();
++                    lanes+=retained;
++                    reserved_lanes=reserved_lanes+retained;
+@@ -625 +630,0 @@
+-            reserved_lanes=lanes;
+@@ -637,2 +642,2 @@
+-        const auto base_bytes=192*1024.L+amplitude.fft_samples*36.L+
+-            (amplitude.bin_count+1.L)*sizeof(long double)+reserved_lanes*4096.L;
++        const auto base_bytes=192*1024+EstimateSize(amplitude.fft_samples)*36+
++            (EstimateSize(amplitude.bin_count)+1)*sizeof(long double)+reserved_lanes*4096;
+@@ -640,2 +645,2 @@
+-        const auto fit=amplitude_workspace>base_bytes?std::floor((amplitude_workspace-base_bytes)/per_channel):0.L;
+-        p.amplitude_channels=static_cast<std::size_t>(std::min(static_cast<long double>(amplitude.channel_count),fit));
++        if(base_bytes.fits(amplitude_workspace) && !per_channel.overflow)
++            p.amplitude_channels=std::min(amplitude.channel_count,(amplitude_workspace-base_bytes.value)/per_channel.value);
+@@ -703 +708 @@
+-        if(p.amplitude_channels && amplitude_bytes<=amplitude_workspace && ((scheduled && c.receiver_strategy==ReceiverStrategy::automatic) ||
++        if(p.amplitude_channels && amplitude_bytes.fits(amplitude_workspace) && ((scheduled && c.receiver_strategy==ReceiverStrategy::automatic) ||
+@@ -718 +723 @@
+-            p.estimated_workspace_bytes=static_cast<std::size_t>(amplitude_bytes);
++            p.estimated_workspace_bytes=amplitude_bytes.value;
+@@ -722 +727 @@
+-            p.estimated_workspace_bytes=static_cast<std::size_t>(base_bytes+per_channel);
++            p.estimated_workspace_bytes=(base_bytes+per_channel).value;
+--- a/tests/test_receiver_strategy.cpp
++++ b/tests/test_receiver_strategy.cpp
+@@ -11,0 +12 @@
++#include "../src/receiver_estimate_size.hpp"
+@@ -22,0 +24,35 @@
++void large_workspace_estimates() {
++    using detail::EstimateSize;
++    constexpr auto maximum=std::numeric_limits<std::size_t>::max();
++    // A binary64 representation of 2^64 must be rejected even on x87.
++    constexpr double end=2.*(maximum/2+1);
++    check(!EstimateSize::from_count(end).fits(maximum) && EstimateSize::from_count(end).value==maximum &&
++          (EstimateSize(maximum-1)+1).fits(maximum) && !(EstimateSize(maximum)+1).fits(maximum) &&
++          !(EstimateSize(maximum)*2).fits(maximum),"workspace overflow confused with an exact fit");
++    auto c=geometry();c.scramble=false;c.spreading_factor=64;
++    c.receiver_strategy=ReceiverStrategy::amplitude_only;
++    PatternSearch search;search.start_offset_seconds=0;search.worker_threads=1;search.hypotheses={{0,0}};
++    check(receiver_strategy_bank_count(c,1,maximum-2,1)==maximum-2 &&
++          receiver_strategy_bank_count(c,1,maximum,2)==maximum &&
++          receiver_strategy_amplitude_bank_count(c,search,maximum,2)==maximum,
++          "large bank counts rounded or wrapped");
++    search.amplitude_epoch_stride_seconds=64;
++    check(live::detail::amplitude_epoch_lookahead(c,search,end,0)==maximum,
++          "huge Live lookahead reduced the admission horizon");
++    search.start_uncertainty_seconds=1e15;
++    const auto huge=resolve_receiver_strategy(c,search,maximum);
++    check(!huge.supported && huge.workspace_limited && huge.estimated_workspace_bytes==maximum &&
++          !huge.amplitude_channels,"unrepresentable amplitude workspace was admitted or reported as small");
++    if constexpr(std::numeric_limits<std::size_t>::digits==64) {
++        search.start_uncertainty_seconds=1e12;
++        const auto g=pattern_amplitude_geometry(c,search);
++        const auto lanes=(static_cast<std::size_t>(8'000'000'000'001ULL))*g.clock_hypotheses;
++        const auto first=192*1024+g.fft_samples*36+(g.bin_count+1)*sizeof(long double)+
++            lanes*(4096+sizeof(std::array<detail::EnvelopeFit,2>))+sizeof(PatternAmplitudeChannel);
++        const auto below=resolve_receiver_strategy(c,search,first-1);
++        const auto exact=resolve_receiver_strategy(c,search,first);
++        check(!below.supported && below.workspace_limited && below.estimated_workspace_bytes==first &&
++              exact.supported && exact.amplitude_channels==1 && exact.estimated_workspace_bytes<=first,
++              "amplitude admission above binary64 precision lost its one-byte boundary");
++    }
++}
+@@ -23,0 +60 @@
++    large_workspace_estimates();
+@@ -181,0 +219,10 @@
++    if constexpr(std::numeric_limits<std::size_t>::digits==64) {
++        auto huge=narrow;huge.start_uncertainty_seconds=1e15;
++        const auto g=pattern_scheduled_complex_geometry(c,huge);
++        check(g.supported && g.retained_hypotheses==128000000000000001ULL &&
++              g.workspace_lower_bound_bytes==std::numeric_limits<std::size_t>::max(),
++              "scheduled geometry lost its last lane or reported zero dense workspace on overflow");
++        huge.start_uncertainty_seconds=1e17;huge.hypotheses.push_back({.001,0});
++        check(!pattern_scheduled_complex_geometry(c,huge).supported,
++              "overflowing scheduled lane sum was accepted");
++    }
+--- a/include/datapump/pattern_correlator.hpp
++++ b/include/datapump/pattern_correlator.hpp
+@@ -100,0 +101,2 @@
++    // Dense lower bounds saturate at SIZE_MAX. Implicit acquisition has a
++    // separate layout and can still use representable logical lane counts.
+--- a/include/datapump/receiver_strategy.hpp
++++ b/include/datapump/receiver_strategy.hpp
+@@ -20,0 +21,2 @@
++    // Unrepresentable workspace estimates saturate at SIZE_MAX. An overflow
++    // cannot qualify a backend, even when the supplied budget is SIZE_MAX.

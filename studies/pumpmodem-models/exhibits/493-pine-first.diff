@@ -1,0 +1,190 @@
+--- a/src/live.cpp
++++ b/src/live.cpp
+@@ -2376,0 +2377,4 @@
++        if (burst.first_stream_symbol >= burst.stream_first_symbol)
++            display.evidence.append(burst.first_stream_symbol-burst.stream_first_symbol,
++                                    burst.bits,burst.missing_slots);
++        candidate.evidence=display.evidence;
+--- a/src/live_receiver_layout.hpp
++++ b/src/live_receiver_layout.hpp
+@@ -6,0 +7 @@
++#include "live_receptions.hpp"
+@@ -45,0 +47 @@
++        ReceptionHistory::Evidence evidence;
+--- a/src/live_receptions.hpp
++++ b/src/live_receptions.hpp
+@@ -18,0 +19,25 @@
++    // Bounded raw detector decisions, before masking or source interpretation.
++    // Slot coordinates survive drained chunks; 2 denotes an unknown position.
++    struct Evidence {
++        static constexpr std::size_t capacity = 128;
++        std::array<std::uint8_t, capacity> bits{};
++        std::uint64_t first = 0;
++        std::size_t count = 0;
++        void append(std::uint64_t offset, std::span<const std::uint8_t> chunk,
++                    std::size_t missing = 0) {
++            const auto length = chunk.empty() ? missing : chunk.size();
++            if (!length || length > UINT64_MAX - offset) return;
++            const auto end = offset + length;
++            const auto previous_end = first + count;
++            const auto next_end = std::max(end, previous_end);
++            const auto next_first = next_end > capacity ? next_end - capacity : 0;
++            std::array<std::uint8_t, capacity> next;
++            next.fill(2);
++            for (std::size_t i = 0; i < count; ++i)
++                if (first + i >= next_first) next[first + i - next_first] = bits[i];
++            for (std::size_t i = 0; i < chunk.size(); ++i)
++                if (offset + i >= next_first && chunk[i] < 2)
++                    next[offset + i - next_first] = chunk[i];
++            bits = next; first = next_first; count = next_end - next_first;
++        }
++    };
+@@ -32,0 +58 @@
++        Evidence evidence;
+@@ -51 +77,2 @@
+-            if (candidate.signal_id && contains(entry, candidate.signal_id)) identity = i;
++            if (candidate.signal_id && contains(entry, candidate.signal_id) &&
++                !conflicting_payload(entry.owner, candidate)) identity = i;
+@@ -80,0 +108,14 @@
++        // An erasure-bearing third interpretation can agree separately with
++        // contradictory owners. It cannot serve as proof that those rows alias.
++        bool ambiguous = false;
++        for (std::size_t i = 0; i < size_; ++i)
++            for (std::size_t j = i + 1; matched[i] && j < size_; ++j)
++                if (matched[j] && (conflicting_payload(entries_[i].owner, entries_[j].owner) ||
++                    (observed.symbol_samples && entries_[i].owner.symbol_samples == observed.symbol_samples &&
++                     entries_[j].owner.symbol_samples == observed.symbol_samples))) ambiguous = true;
++        if (ambiguous) {
++            matched.fill(false); count = 0; selected = size_;
++            if (identity < size_ && entries_[identity].owner.id == observed.id) {
++                matched[identity] = true; count = 1;
++            }
++        }
+@@ -187,0 +229,36 @@
++    static bool conflicting_payload(const Candidate& a, const Candidate& b) {
++        if (!a.symbol_samples || a.symbol_samples != b.symbol_samples ||
++            !a.evidence.count || !b.evidence.count) return false;
++        // Disjoint continuation retains its existing absence/calendar rules.
++        if (a.end <= b.first || b.end <= a.first) return false;
++        // Burst slots need a shared calendar origin; contiguous sample spacing
++        // must not be assumed across scheduled silence.
++        if ((a.burst_first || b.burst_first) && a.burst_first != b.burst_first) return true;
++        const auto& earlier = a.first <= b.first ? a : b;
++        const auto& later = a.first <= b.first ? b : a;
++        const auto symbol = a.symbol_samples;
++        const auto distance = later.first - earlier.first;
++        auto shift = distance / symbol;
++        const auto remainder = distance % symbol;
++        const auto tolerance = std::min(std::max(a.timing_tolerance, b.timing_tolerance),
++                                        (symbol - 1) / 2);
++        if (remainder > tolerance) {
++            if (symbol - remainder > tolerance) return true;
++            ++shift;
++        }
++        bool compared = false;
++        for (std::size_t i = 0; i < earlier.evidence.count; ++i) {
++            const auto slot = earlier.evidence.first + i;
++            if (slot < shift) continue;
++            const auto local = slot - shift;
++            if (local < later.evidence.first || local - later.evidence.first >= later.evidence.count) continue;
++            const auto x = earlier.evidence.bits[i];
++            const auto y = later.evidence.bits[local - later.evidence.first];
++            if (x < 2 && y < 2) {
++                compared = true;
++                if (x != y) return true;
++            }
++        }
++        // Equal-rate suppression needs actual common known decisions.
++        return !compared;
++    }
+@@ -190 +267,5 @@
+-        if (owner.family != candidate.family) return false;
++        if (owner.family != candidate.family || conflicting_payload(owner, candidate)) return false;
++        // Once equal-rate streams own distinct rows, later equal tails cannot
++        // erase an earlier demonstrated distinction as evidence rolls over.
++        if (candidate.symbol_samples && owner.symbol_samples == candidate.symbol_samples &&
++            candidate.signal_id && !contains(entry, candidate.signal_id)) return false;
+--- a/tests/test_live_receptions.cpp
++++ b/tests/test_live_receptions.cpp
+@@ -40,0 +41,78 @@
++void conflicting_same_rate_messages() {
++    for (const bool reverse : {false, true}) {
++        History history; std::uint64_t ids = 0;
++        const auto allocate = [&] { return ++ids; };
++        auto a = candidate(1, 100, 3100, 300);
++        a.symbol_samples = 1000;
++        a.evidence.append(0, std::array<std::uint8_t, 3>{0, 0, 1});
++        auto b = a; b.id = 2; b.score = 200; b.frequency += 1;
++        b.evidence = {}; b.evidence.append(0, std::array<std::uint8_t, 3>{0, 1, 1});
++        const auto first = history.observe(reverse ? b : a, allocate);
++        const auto second = history.observe(reverse ? a : b, allocate);
++        check(first.selected && second.selected && first.signal_id != second.signal_id && ids == 2,
++              "different equal-rate overlapping messages suppressed one another");
++    }
++}
++void payload_evidence_boundaries() {
++    History history; std::uint64_t ids = 0;
++    const auto allocate = [&] { return ++ids; };
++    auto a = candidate(1, 100, 2100, 300); a.symbol_samples = 1000;
++    a.evidence.append(0, std::array<std::uint8_t, 2>{0, 1});
++    const auto original = history.observe(a, allocate);
++    auto b = a; b.id = 2; b.score = 200;
++    const auto alias = history.observe(b, allocate);
++    check(!alias.selected && alias.signal_id == original.signal_id, "matching same-rate alias duplicated a row");
++    b.signal_id = alias.signal_id; b.end += 1000; b.score += 50;
++    b.evidence.append(2, std::array<std::uint8_t, 1>{0});
++    a.end += 1000; a.evidence.append(2, std::array<std::uint8_t, 1>{1});
++    history.observe(a, allocate);
++    const auto split = history.observe(b, allocate);
++    check(split.selected && split.signal_id != original.signal_id && ids == 2,
++          "remembered row alias swallowed a later contradictory decision");
++    a.signal_id = original.signal_id; b.signal_id = split.signal_id;
++    std::array<std::uint8_t, 129> matching_tail{};
++    a.evidence.append(3, matching_tail); b.evidence.append(3, matching_tail);
++    a.end += 129000; b.end += 129000;
++    check(history.observe(a, allocate).signal_id == original.signal_id &&
++          history.observe(b, allocate).signal_id == split.signal_id && history.size() == 2,
++          "rolling evidence erased an established same-rate distinction");
++    b.complete = true;
++    check(history.observe(b, allocate).selected, "independent conflicting message could not finish");
++    a.complete = true;
++    check(history.observe(a, allocate).selected, "first conflicting message could not finish");
++
++    History ambiguous; ids = 0;
++    a.complete = b.complete = false; a.signal_id = b.signal_id = 0;
++    a.evidence = {}; a.evidence.append(0, std::array<std::uint8_t, 3>{0, 0, 1});
++    b.evidence = {}; b.evidence.append(0, std::array<std::uint8_t, 3>{0, 1, 1});
++    ambiguous.observe(a, allocate); ambiguous.observe(b, allocate);
++    auto bridge = a; bridge.id = 9; bridge.score = 1000;
++    bridge.evidence = {}; bridge.evidence.append(0, std::array<std::uint8_t, 3>{0, 2, 1});
++    const auto joined = ambiguous.observe(bridge, allocate);
++    check(joined.selected && joined.superseded_ids.empty() && ambiguous.size() == 3,
++          "unknown raw decision bridged contradictory same-rate messages");
++
++    History shifted; ids = 0;
++    a.complete = false; a.score = 300;
++    a.evidence = {}; a.evidence.append(0, std::array<std::uint8_t, 3>{0, 1, 1});
++    const auto first = shifted.observe(a, allocate);
++    b = a; b.id = 3; b.first += 1000; b.score = 400; b.signal_id = 0;
++    b.evidence = {}; b.evidence.append(0, std::array<std::uint8_t, 2>{1, 0});
++    check(shifted.observe(b, allocate).signal_id != first.signal_id,
++          "shifted overlapping raw-bit conflict was compared at the wrong slot");
++
++    History::Evidence evidence;
++    std::array<std::uint8_t, 200> long_chunk{};
++    long_chunk.back() = 1;
++    evidence.append(0, long_chunk);
++    check(evidence.count == 128 && evidence.first == 72 && evidence.bits.back() == 1,
++          "raw evidence exceeded its bounded trailing window");
++    evidence.append(0, std::array<std::uint8_t, 1>{1});
++    check(evidence.first == 72 && evidence.bits.back() == 1, "stale replay rewound raw evidence");
++    evidence.append(200, {}, 129);
++    check(evidence.first == 201 && evidence.count == 128 && evidence.bits.front() == 2,
++          "compact missing run fabricated known raw decisions");
++    evidence.append(329, std::array<std::uint8_t, 2>{2, 1});
++    check(evidence.bits[126] == 2 && evidence.bits[127] == 1,
++          "unknown raw slots lost position during evidence rollover");
++}
+@@ -530,0 +609,2 @@
++        conflicting_same_rate_messages();
++        payload_evidence_boundaries();
