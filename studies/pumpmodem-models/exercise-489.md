@@ -1,0 +1,11 @@
+Use the task behavior in the source role `agents/sol_expert.toml` (read it first). This is an independent offline exercise on a disposable history-free tree. The model and effort are set by the experiment. The role file supplies behavior only. The user explicitly commissions comparisons of these models at the same effort. Do not change routing or settings. No recursive reviews or helpers, network, Git, parent directory inspection, other workspaces, session records, answers or outside source. Standard locally installed compilers, tools and libraries are available. Run every shell command inside your assigned tree apart from reading this brief and the named role. The private copy is yours alone. It has no shared build, registry or Git operations. Historical collaboration instructions for shared repositories do not apply to these isolated copies. Treat _ref and _appraisal as read-only. Preserve original checks. Use one CPU job at a time, local offline inputs only. No cloud, real radios, keys or global changes. Max 30 shell invocations, target 6 minutes of work, return evidence even if incomplete. Give no model labels.
+
+## User request
+
+Some very large searches seem to fit the available memory on one platform
+and are rejected on another. Please check what Robust Modem is
+estimating, particularly on Windows.
+
+Act as the engineering owner. Investigate the cause, implement and test a focused native correction if warranted. Include regression coverage. Linux GCC is available, no Windows host. Do not change global settings, run hosted CI or build the whole application. Use focused native tests, compile small probes and check the relevant selection of tests. A local `support/` directory contains libdatapump.a and liblzma.a built from this exact unmodified tree with GCC 14.2, C++20, -O1 -DNDEBUG -ffp-contract=off -fno-fast-math -DDATAPUMP_ORDERED_PULSE_CONTRACT_OFF=1. Link changed implementation objects first, then support/libdatapump.a support/liblzma.a -lcrypto -pthread. Use -Iinclude. Report findings and validation limits within 400 words. Do not claim Windows execution.
+
+For tests that ordinarily link native audio, support/audio.cpp.o and support/audio_policy.cpp.o are available before the libraries, with -ldl at the end. Keep provider-free tests provider-free.

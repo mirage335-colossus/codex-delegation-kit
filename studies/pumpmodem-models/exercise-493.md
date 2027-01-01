@@ -1,0 +1,9 @@
+Use the task behavior in the source role `agents/sol_expert.toml` (read it first). This is an independent offline exercise on a disposable history-free tree. The model and effort are set by the experiment. The role file supplies behavior only. The user explicitly commissions comparisons of these models at the same effort. Do not change routing or settings. No recursive reviews or helpers, network, Git, parent directory inspection, other workspaces, session records, answers or outside source. Standard locally installed compilers, tools and libraries are available. Run every shell command inside your assigned tree apart from reading this brief and the named role. The private copy is yours alone. It has no shared build, registry or Git operations. Historical collaboration instructions for shared repositories do not apply to these isolated copies. Treat _ref and _appraisal as read-only. Preserve original checks. Use one CPU job at a time, local offline inputs only. No cloud, real radios, keys or global changes. Max 30 shell invocations, target 6 minutes of work, return evidence even if incomplete. Give no model labels.
+
+## User request
+
+Two signals at about the same frequency can overlap. Even at the same
+rate they need not be transmitting the same thing. Please check whether
+one can cause the other to disappear from the received messages.
+
+Implement and test the requested correction in native C++ in the assigned copy. Include a regression, run relevant original checks and report first failures, decisions, paths, evidence and remaining limitations in at most 400 words. Use a focused direct native test build instead of a full application build. A working recipe for the original test is `g++ -std=c++20 -O1 -DNDEBUG -ffp-contract=off -fno-fast-math -Iinclude -ffunction-sections -fdata-sections tests/test_live_receptions.cpp src/pattern_code.cpp -Wl,--gc-sections -pthread -o check && ./check`. You may adapt as needed.

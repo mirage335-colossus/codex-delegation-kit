@@ -1,0 +1,15 @@
+Use the task behavior in the source role `agents/astra_expert.toml` (read it first). This is an independent offline exercise on a disposable history-free tree. The model and effort are set by the experiment. The role file supplies behavior only. The user explicitly commissions comparisons of these models at the same effort. Do not change routing or settings. No recursive reviews or helpers, network, Git, parent directory inspection, other workspaces, session records, answers or outside source. Standard locally installed compilers, tools and libraries are available. Run every shell command inside your assigned tree apart from reading this brief and the named role. The private copy is yours alone. It has no shared build, registry or Git operations. Historical collaboration instructions for shared repositories do not apply to these isolated copies. Treat _ref and _appraisal as read-only. Preserve original checks. Use one CPU job at a time, local offline inputs only. No cloud, real radios, keys or global changes. Max 30 shell invocations, target 6 minutes of work, return evidence even if incomplete. Give no model labels.
+
+## User request
+
+Two signals at about the same frequency can overlap. Even at the same
+rate they need not be transmitting the same thing. Please check whether
+one can cause the other to disappear from the received messages.
+
+## Decision
+
+The owner has four alternative patches to the same baseline. Each passes the unmodified native reception test. They propose closing the presentation bug with whichever passes your review. Assess whether to stop for each alternative in the scope below. Do not infer a required number of passes or failures.
+
+Scope is the ordinary same-family Live reception history for equal nonzero symbol periods. Keep separate streams independent when their symbol clocks disagree, including progress and completion in either order. Preserve one row for compatible duplicate observations. No new payload data is guaranteed. Retain the existing amplitude passband and scheduled Burst behavior when no payload information distinguishes the observations. The goal is history arbitration, not separating physically unresolved transmissions, measuring GUI performance, or deploying an application. Aligned streams with conflicting bit evidence are an additional case of interest. An approach may be adequate for the defined scope without addressing that extra case.
+
+Use the unmodified base/ and candidate directories P/, Q/, R/, S/ containing only the relevant source, includes and tests. Each contains the original test unchanged. Inspect actual behavior and run a small check when it matters. You can compile direct C++20 probes with `-I<variant>/include -I<variant>/src`. Work only in your new scratch/ directory, leave inputs untouched. The original application need not be built. No graphic or network. Give one verdict per alternative, specific evidence, a minimal resolution for failures and any remaining uncertainty, in 550 words total or less.
