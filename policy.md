@@ -1466,7 +1466,11 @@ Apply five scheduling rules within those boundaries:
    polling. This includes starting the
    [code visualization](#code-visualization-in-the-final-summary) while
    validation runs. Publish stable partial results promptly
-   with their acceptance limits. Split oversized unstarted backlogs; when
+   with their acceptance limits. When a partial result unlocks other work,
+   specify in the assignment what to send, to whom and when. Ask the worker
+   to state what remains unchecked and continue independently. Prepare the
+   next assignment while work proceeds and verify its prerequisites before
+   dispatch. Split oversized unstarted backlogs; when
    practical, park blocked assignments and give available agents separate
    ready work. Preserve ownership and resumption conditions. Builds, review,
    and reporting block only actual dependents. Wait when capacity is occupied,

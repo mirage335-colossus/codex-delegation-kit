@@ -35,6 +35,8 @@ We then tested a less explicit handoff. Twelve Luna workers knew the coordinator
 
 **The wording alone showed no measurable speedup.** The coordinator can act on a known snapshot. Counting on workers to volunteer it would be unreliable. These small, related exercises cannot support a 10–20% general forecast.
 
+The [next exercise](handoff.md) tested what happened when the coordinator asked for the snapshot in the worker’s assignment.
+
 ## Usage across the exercises
 
 | Model | Input tokens | Of which cached | Output tokens |
