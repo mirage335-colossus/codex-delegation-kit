@@ -109,15 +109,29 @@
 | 548–551 | [Three-carrier calculations](pumpmodem-benchmark/triadmodels.md) | Correlated samples, frequency windows, timing searches |
 | 552–555 | [Three-carrier Helper studies](pumpmodem-benchmark/triadband.md) | Bandwidth, experiment coverage, incomplete blocks |
 | 556–559 | [Live audio and receiver diagnostics](pumpmodem-benchmark/stopping.md) | Display updates, slow stops, callback stalls |
+| 560–564 | [GPU work in triple Robust Modem](pumpmodem-benchmark/receiverservice.md) | Low rates, CPU demand, whole-waveform searches |
+| 565–567 | [Signed audio and hand-sent Morse](pumpmodem-benchmark/signedaudio.md) | Airtime, missing verification, irregular timing |
+| 568–570 | [Power and gaps in satellite returns](pumpmodem-benchmark/returnedpower.md) | Narrow tones, AO-73 power sweep, SONATE-2 replay |
+| 571–573 | [Fast Modem comparisons](pumpmodem-benchmark/fastcomparisons.md) | Cable throughput, fading, microphone gain |
+| 574–576 | [CPU capacity and a continuous receiver](pumpmodem-benchmark/cpucapacity.md) | GPU forecasts, thread limits, sustained backlog |
+| 577–580 | [How realistic are the radio paths?](pumpmodem-benchmark/physicalpaths.md) | Transoceanic signals, groundwave, Moon bounce |
+| 581–585 | [Helper Carrier acquisition and tracking](pumpmodem-benchmark/helperacquisition.md) | Loss of assistance, long symbols, retuning |
+| 586–589 | [Weak messages and missing bits](pumpmodem-benchmark/hfrecovery.md) | VLF, two-hop HF, frequency changes |
+| 590–595 | [HF skywave reception](pumpmodem-benchmark/skypaths.md) | Changing paths, fading, premature endings |
+| 596–601 | [Matrix weak-signal studies](pumpmodem-benchmark/matrixbounds.md) | Four-bit arithmetic, repeated tones, airtime |
+| 602–606 | [Long symbols, shaped pulses and replay](pumpmodem-benchmark/pulseboundaries.md) | Workspace, clipping, missing bits and messages |
+| 607–612 | [Very slow signals and large files](pumpmodem-benchmark/earlyreception.md) | Long simulations, changing phase, error correction |
+| 613–616 | [Tracing receiver and GUI test failures](pumpmodem-benchmark/replaydiagnostics.md) | Missing coverage, package tests, Burst audio |
+| 617–619 | [Two passes across New Year](pumpmodem-benchmark/passarchives.md) | SONATE-2 replies, RS-44 signal levels and audio continuity |
 
 ### Historical prompts
 
 Tasks **317–327, 334, 338–345, 376–400, 409–424, 431–435, 442–447,
-450–452, 482–502, 512, 515, 517–521 and 536–559** start with
-reconstructed prompts.
+450–452, 482–502, 512, 515, 517–521, 536–559, 583, 585, 587, 589–590,
+592–595, 597–598, 601–616 and 619** start with reconstructed prompts.
 They draw on pumpModem’s [original specification](https://github.com/mirage335-colossus/pumpModem/blob/ae06e105bfa4d7f46e8d6dda9fa4c67ae415727b/docs/original-specification.md),
 commit descriptions, development notes and regression tests. Report these
-127 tasks separately from the 432 remixed user requests.
+155 tasks separately from the 464 remixed user requests.
 
 ### Running a task
 
@@ -171,11 +185,15 @@ or [HF trials](pumpmodem-benchmark/weaktrials.md#offline-setup) for the selected
 Use local fixtures for 477–484. Do not publish releases or start hosted jobs.
 For 494–502, see the [three-carrier tests](pumpmodem-benchmark/threecarriers.md#offline-setup)
 and [clock and audio fixtures](pumpmodem-benchmark/pilottracking.md#offline-setup).
-For 503–559 check the selected set’s offline setup before handing over
+For 503–619 check the selected set’s offline setup before handing over
 the task. When inputs first appear at **After**, supply only the listed
 recordings, parameters or measurements. Keep results and fitted values
 with the evaluator. In [557–558](pumpmodem-benchmark/stopping.md#offline-setup)
 keep the original GUI test separate from the diagnostic tools.
+For [569–570](pumpmodem-benchmark/returnedpower.md#offline-setup) and
+[617–619](pumpmodem-benchmark/passarchives.md#offline-setup) include
+the raw pass inputs. For [615](pumpmodem-benchmark/replaydiagnostics.md#offline-setup)
+include the application snapshot separately from the diagnostic tools.
 
 **Use separate starting trees** for [293](pumpmodem-benchmark/relayaccess.md#running-task-293),
 [310](pumpmodem-benchmark/stationmonitor.md#310-one-shared-transceiver-row),
