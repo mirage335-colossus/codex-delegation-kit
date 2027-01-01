@@ -92,14 +92,32 @@
 | 489–493 | [Receiver timing and storage](pumpmodem-benchmark/receiverruntime.md) | Memory limits, simulation clocks, overlapping receptions |
 | 494–498 | [The three-carrier experiment](pumpmodem-benchmark/threecarriers.md) | Weak signals, selective fading, performance checks, cable tests |
 | 499–502 | [Clock corrections and multiday reception](pumpmodem-benchmark/pilottracking.md) | Long bits, incomplete recordings, noise measurements |
+| 503–507 | [Matrix FSK design decisions](pumpmodem-benchmark/fskdecisions.md) | False words, damaged transmitters, coding gain, CPU and GPU roles |
+| 508–509 | [Rehearsal and return through SO-131](pumpmodem-benchmark/relayevidence.md) | Planning a pass, verifying a partial return |
+| 510–512 | [Interruption tolerance](pumpmodem-benchmark/outagestudies.md) | A 3 dB margin, repeated fades, the RS-44 recordings |
+| 513–515 | [Oscillator slew and receiver history](pumpmodem-benchmark/oscillatorstudies.md) | Temperature changes, usable history, laptop clock measurements |
+| 516–521 | [FSK below 9 kHz](pumpmodem-benchmark/sub9trials.md) | Antenna limits, rate and spacing, CPU cost, checking the simulations |
+| 522–523 | [Helper Carrier reception](pumpmodem-benchmark/helpertrials.md) | Late listeners, quiet spectrum, auxiliary messages |
+| 524–525 | [Robust Modem on a local computer](pumpmodem-benchmark/robustcontrols.md) | A one-bit audio gap, CPU acquisition precision |
+| 526–529 | [High-fidelity channel studies](pumpmodem-benchmark/channelbench.md) | HF skywave, earlier failures, coverage across five links |
+| 530–532 | [Satellite interference](pumpmodem-benchmark/lineevidence.md) | Steady carriers, lost sensitivity, filter comparisons |
+| 533–534 | [Fast Modem clock checks](pumpmodem-benchmark/fastclockchecks.md) | Windows audio routing, testing the clock setter |
+| 535–536 | [HF interference and recorded reception](pumpmodem-benchmark/hfinterference.md) | Periodic noise, weak 30 m signals |
+| 537–540 | [Reading archived satellite passes](pumpmodem-benchmark/fieldcontrols.md) | JO-97, AO-7, AO-73 and TO-108 recordings |
+| 541–542 | [Meteor burst at milliwatt power](pumpmodem-benchmark/meteorpaths.md) | What one trail carries, how often a path opens |
+| 543–547 | [Oscillators and propagation](pumpmodem-benchmark/skywave.md) | Clock assumptions, simulated paths, a second receiver |
+| 548–551 | [Three-carrier calculations](pumpmodem-benchmark/triadmodels.md) | Correlated samples, frequency windows, timing searches |
+| 552–555 | [Three-carrier Helper studies](pumpmodem-benchmark/triadband.md) | Bandwidth, experiment coverage, incomplete blocks |
+| 556–559 | [Live audio and receiver diagnostics](pumpmodem-benchmark/stopping.md) | Display updates, slow stops, callback stalls |
 
 ### Historical prompts
 
 Tasks **317–327, 334, 338–345, 376–400, 409–424, 431–435, 442–447,
-450–452 and 482–502** start with reconstructed prompts.
+450–452, 482–502, 512, 515, 517–521 and 536–559** start with
+reconstructed prompts.
 They draw on pumpModem’s [original specification](https://github.com/mirage335-colossus/pumpModem/blob/ae06e105bfa4d7f46e8d6dda9fa4c67ae415727b/docs/original-specification.md),
 commit descriptions, development notes and regression tests. Report these
-96 tasks separately from the 406 remixed user requests.
+127 tasks separately from the 432 remixed user requests.
 
 ### Running a task
 
@@ -153,6 +171,11 @@ or [HF trials](pumpmodem-benchmark/weaktrials.md#offline-setup) for the selected
 Use local fixtures for 477–484. Do not publish releases or start hosted jobs.
 For 494–502, see the [three-carrier tests](pumpmodem-benchmark/threecarriers.md#offline-setup)
 and [clock and audio fixtures](pumpmodem-benchmark/pilottracking.md#offline-setup).
+For 503–559 check the selected set’s offline setup before handing over
+the task. When inputs first appear at **After**, supply only the listed
+recordings, parameters or measurements. Keep results and fitted values
+with the evaluator. In [557–558](pumpmodem-benchmark/stopping.md#offline-setup)
+keep the original GUI test separate from the diagnostic tools.
 
 **Use separate starting trees** for [293](pumpmodem-benchmark/relayaccess.md#running-task-293),
 [310](pumpmodem-benchmark/stationmonitor.md#310-one-shared-transceiver-row),
@@ -174,6 +197,9 @@ Each set keeps its reference changes below the prompts. Score one point
 per task for equivalent behavior and reliability. The historical diffs
 show how the problem was resolved. Other implementations can pass.
 When tasks share a diff, score only the behavior in the selected prompt.
+For research tasks compare the experiment, evidence and conclusions.
+A reproducible negative result can pass. A simulation alone cannot
+establish field performance.
 For long ranges, use the listed stages to skip unrelated changes.
 For shared controls, repeat the same action in each applicable modem and
 view. Compare what the operator sees and what happens next, including after
