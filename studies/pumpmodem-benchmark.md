@@ -93,7 +93,7 @@
 | 494–498 | [The three-carrier experiment](pumpmodem-benchmark/threecarriers.md) | Weak signals, selective fading, performance checks, cable tests |
 | 499–502 | [Clock corrections and multiday reception](pumpmodem-benchmark/pilottracking.md) | Long bits, incomplete recordings, noise measurements |
 | 503–507 | [Matrix FSK design decisions](pumpmodem-benchmark/fskdecisions.md) | False words, damaged transmitters, coding gain, CPU and GPU roles |
-| 508–509 | [Rehearsal and return through SO-131](pumpmodem-benchmark/relayevidence.md) | Planning a pass, verifying a partial return |
+| 508–509 | [Rehearsal and return through SO-131](pumpmodem-benchmark/relayevidence.md) | Planning a pass, recovering the recorded word |
 | 510–512 | [Interruption tolerance](pumpmodem-benchmark/outagestudies.md) | A 3 dB margin, repeated fades, the RS-44 recordings |
 | 513–515 | [Oscillator slew and receiver history](pumpmodem-benchmark/oscillatorstudies.md) | Temperature changes, usable history, laptop clock measurements |
 | 516–521 | [FSK below 9 kHz](pumpmodem-benchmark/sub9trials.md) | Antenna limits, rate and spacing, CPU cost, checking the simulations |
@@ -105,7 +105,7 @@
 | 535–536 | [HF interference and recorded reception](pumpmodem-benchmark/hfinterference.md) | Periodic noise, weak 30 m signals |
 | 537–540 | [Reading archived satellite passes](pumpmodem-benchmark/fieldcontrols.md) | JO-97, AO-7, AO-73 and TO-108 recordings |
 | 541–542 | [Meteor burst at milliwatt power](pumpmodem-benchmark/meteorpaths.md) | What one trail carries, how often a path opens |
-| 543–547 | [Oscillators and propagation](pumpmodem-benchmark/skywave.md) | Clock assumptions, simulated paths, a second receiver |
+| 543–547 | [Oscillators and propagation](pumpmodem-benchmark/skywave.md) | Shared oscillator controls, calibration, simulated paths |
 | 548–551 | [Three-carrier calculations](pumpmodem-benchmark/triadmodels.md) | Correlated samples, frequency windows, timing searches |
 | 552–555 | [Three-carrier Helper studies](pumpmodem-benchmark/triadband.md) | Bandwidth, experiment coverage, incomplete blocks |
 | 556–559 | [Live audio and receiver diagnostics](pumpmodem-benchmark/stopping.md) | Display updates, slow stops, callback stalls |
@@ -186,8 +186,9 @@ keep the original GUI test separate from the diagnostic tools.
 [380](pumpmodem-benchmark/audiocontinuity.md#380-adjusting-the-soundcard-output-across-modems),
 [404](pumpmodem-benchmark/stationchoices.md#404-working-a-satellite-in-real-time),
 [426](pumpmodem-benchmark/fastchoices.md#426-which-hf-spread-is-which),
-[440](pumpmodem-benchmark/operatorreference.md#440-what-would-a-morse-operator-recognize)
-and [477](pumpmodem-benchmark/releaserehearsal.md#477-can-every-frontend-ship).
+[440](pumpmodem-benchmark/operatorreference.md#440-what-would-a-morse-operator-recognize),
+[477](pumpmodem-benchmark/releaserehearsal.md#477-can-every-frontend-ship)
+and [546](pumpmodem-benchmark/skywave.md#546-which-oscillator-is-in-the-radio).
 Later stages need features or data absent from the first tree. The table
 shows the full span of each task. For each start, give only the
 indicated paragraphs and a fresh copy of that start’s **Before** tree.

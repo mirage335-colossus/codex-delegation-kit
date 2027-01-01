@@ -6,9 +6,13 @@ agent only the quoted prompt and the **Before** tree without Git history.
 ## 535. Could the repeating interference be detected?
 
 > There is a momentary interference on shortwave frequencies approximately
-> every two seconds. Could this or similar interference, if regular enough,
-> be detected at long distance after 150dB of path loss and on a typical
-> 10MHz HF noise floor, if transmitted at maybe 2mW power?
+> every two seconds.
+>
+> Please use the two minute recording from the IC-7100 wide IF over USB.
+> Please create a simulation to determine whether this or similar
+> interference if regular enough could be detected far below the noise
+> floor, after 150dB of path loss and on a typical 10MHz HF noise floor, at
+> long distance, if transmitted at maybe 2mW power.
 >
 > Please include receiving this through HF Worst spread as well.
 

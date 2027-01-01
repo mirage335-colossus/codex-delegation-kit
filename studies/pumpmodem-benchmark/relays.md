@@ -52,6 +52,9 @@ Use the synthetic pass and audio fixtures for these reception checks.
 **Evaluator only.** Compare behavior at **After**. Run each command as shown.
 Where options are listed separately, run one case per option.
 
+For 227, [task 509](relayevidence.md#509-what-came-back-from-so-131)
+checks the same receiver change against the recorded SO-131 pass.
+
 | Task | Before → After | What to check at After |
 |---|---|---|
 | 225 | [`764dd73d` → `cd07c153`][diff225] | Run `test_satellite_link`, `test_satellite_legacy`, `test_matrix_wire_vectors` and `test_satellite_panel --radio`. Vary Doppler and fine tuning at each end. Verify matching contexts agree, different spacecraft and operating contexts stay separate, and aliases agree. Check terrestrial tuning and FEC selection are unaffected. |

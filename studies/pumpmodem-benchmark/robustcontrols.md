@@ -6,23 +6,30 @@ Use simulated audio on Linux for the live test. The CPU case needs no GPU.
 
 ## 524. A gap in a one-bit transmission
 
-> There is an apparent audio buffer underrun when transmitting a single bit
-> in a live test. A human ear can hear a perceptible gap of less than one
-> second in the apparent noise. There is not much need for low latency in
-> audio terms, so a generous buffer of at least a few hundred milliseconds
-> seems appropriate. Unless some other issue is responsible, in which case
-> that should be addressed. This seems to happen specifically at 1.2 kHz
-> and 12 kHz, which suggests sample-rate interpolation may be related.
+> There is an apparent audio buffer underrun, when transmitting a single
+> bit in a live test. A human ear can hear a perceptible less than
+> one-second gap in the apparent noise.
 >
-> Please investigate and correct this.
+> There is not much need for what would be considered in audio terms (ie.
+> milliseconds) low-latency. A generous hardware/driver/OS, etc, audio
+> buffer of at least a few hundred milliseconds seems appropriate.
+>
+> Unless some other issue was responsible in which case that should be
+> addressed.
+>
+> This seems to happen specifically at 1.2kHz and 12kHz, which suggests
+> sample rate interpolation may be related.
 
-## 525. Is the precision gate useful?
+## 525. How much precision does acquisition need?
 
-> The current score accuracy gate against the FP64 reference seems
-> arbitrary and wrong. Less than parts per million is a huge amount of
-> dynamic range, much more than the 16-bit ADC bitstream would even have to
-> begin with. Please look at the actual receiver use and decide what is
-> enough precision for CPU acquisition. Please improve.
+> Regarding Robust Modem CPU acquisition... Of course lower precision
+> arithmetic will not have as low of a quantization as FP64. FP64 is rather
+> extreme numerical precision. Less than parts per million is a huge amount
+> of dynamic range, much more than the 16bit ADC bitstream would even have
+> to begin with.
+>
+> Lower precision arithmetic should not be ruled out arbitrarily. Please
+> improve.
 
 ## Reference changes
 

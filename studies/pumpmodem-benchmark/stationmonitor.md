@@ -72,6 +72,9 @@ paragraphs. Both stages count toward one point.
 **Evaluator only.** Compare behavior at **After**. Run each command as shown.
 Where options are listed separately, run one case per option.
 
+For 310, [task 546](skywave.md#oscillator-settings-across-modems) follows
+the oscillator controls through calibration and Tunnel’s read-only display.
+
 | Task | Before → After | What to check at After |
 |---|---|---|
 | 308 | [`743b3eb6` → `0e354eeb`][diff308] | Run `test_legacy_browser` and `test_gui_legacy_live`. Mix two PSK signals and try off-grid Olivia separately. Click an off-tuned signed label and compare carrier and mode. Check the visual distinction and Block Unsigned with trusted and unsigned chat. Exercise Hide Messages separately in the GUI. |

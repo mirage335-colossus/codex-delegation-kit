@@ -7,26 +7,31 @@ Tasks 514 and 515 use the same revision pair for different questions.
 
 ## 513. A clock in ordinary use
 
-> Regarding the suggested slew rate for the oscillator models used for the
-> historical search boundaries of Matrix Modem, etc…
+> Free-running crystal +/-200ppm (eg. PC system clock, audio sample rate
+> clock, etc), CB SSB / ATS Mini V4 SSB, IC-7100, GPSDO hobbyist XO, GPSDO
+> TCXO, GPSDO OCXO... have all been very thoroughly studied, researched,
+> tested, under hugely various real-world environmental conditions.
 >
-> Free-running crystal +/-200ppm, CB SSB, IC-7100, GPSDO hobbyist XO, GPSDO
-> TCXO, GPSDO OCXO... How much difference might neighboring electronics
+> How rapidly might the frequency change due to neighboring electronics
 > heating, local HVAC, cloudy/sunlit, automotive parking location,
-> deliberate shade, neighboring electronics cooling airflow, etc, make?
+> deliberate shade, neighboring electronics cooling airflow, etc?
 >
-> Please investigate typical through worst case. Please do not overstate
-> the results.
+> Please check by computation, from moderate through worst case.
 
 ## 514. How much history is usable?
 
-> What should be the default or suggested slew rate for oscillator models
-> used for the historical search boundaries of Matrix Modem? How much
-> difference does that make to the computational ceiling for the longer
+> Regarding Matrix Modem, free-running crystals, SSB radios, GPSDOs, etc...
+> Both academic researchers and the community have very, very extensively
+> tested many different examples of such hardware under an intentionally
+> representative cross section of real-world conditions.
+>
+> This is a basis to set the default or suggested slew rate for oscillator
+> models used for the historical search boundaries of Matrix Modem. What
+> does that do to the computational ceiling, particularly for the longer
 > tones?
 >
-> Please check against the actual receiver. For now, please especially work
-> on research.
+> Please check against the actual receiver. Please do not overstate the
+> implementations.
 
 ## 515. What did the laptop clocks do?
 

@@ -6,9 +6,9 @@ only the quoted prompt and the **Before** tree without Git history.
 ## 526. Where will the link fail?
 
 > Please develop the high fidelity test suite for triple Robust Modem.
-> Identifying, if needed, improvements to avoid disproportionate tradeoffs
-> and unnecessary pitfalls in realistic situations is the purpose of the
-> high fidelity tests.
+> Identifying, if needed, improvements to avoid disproportionate tradeoffs,
+> unnecessary pitfalls, etc, in realistic situations, is the purpose of the
+> high-fidelity tests.
 >
 > Please especially work on the HF skywave case with the most concerningly
 > serious ionospheric effects.
@@ -25,21 +25,23 @@ only the quoted prompt and the **Before** tree without Git history.
 > otherwise contemplated implementations is sufficient to use known
 > information to work with these changes.
 
-## 528. Does a longer message still get through?
+## 528. Does more time per bit help?
 
-> As SNR decreases, or conditions deteriorate, more time and energy may be
-> needed. Regarding triple Robust Modem, can the protected message still be
-> received in its entirety under the more difficult oblique HF skywave
-> conditions?
+> Regarding triple Robust Modem... As SNR decreases, or conditions
+> deteriorate, more time/energy is required, with computation getting
+> closer to the computational ceiling of the processor, etc.
 >
-> Please continue to work towards this. A theoretical weakness should be
-> taken seriously.
+> How much does allowing more time per bit help with the same message?
+>
+> Please continue to work towards this, especially for the HF skywave case
+> with the most concerningly serious ionospheric effects. Please cross-check
+> and reconcile the implementation findings.
 
 ## 529. Are the other links adequately tested?
 
 > Is the high fidelity test suite now sufficiently comprehensive to catch
-> other such communications failure cases? Were the challenges of the
-> other communications links besides HF skywave adequately tested?
+> other such communications failure cases? Were the challenges of
+> communications links other than HF skywave adequately tested?
 >
 > Sub-9kHz 200ft Antenna, Groundwave 1MHz, Groundwave 30MHz, Skywave
 > 1-30MHz, Earth-Moon-Earth.
@@ -52,9 +54,14 @@ Use a disposable copy of the complete repository. Keep the matching
 research in `_ref/` available. Work in
 `_appraisal/highFidelity-triple_Robust_Modem/` with its scenarios and
 records. Run the Python checks there with Python 3. For 526 and 528
-use `./build.sh test` there at **After** for the native checks. It
-links the production receiver. Keep campaigns local. Use the evidence
-present in the tree and identify gaps left by untracked trial logs.
+use `./build.sh test` there at **After** for the native checks. This links
+the production receiver. Keep campaigns local. Identify gaps left by
+untracked trial logs.
+
+For 528 supply the oblique HF case with the continuing tone, RS20 message
+`e`, 30 dB-Hz, path seed 70501, noise seed 80501 and 60 s recurrence.
+Compare 8 and 16 s requested per bit. Withhold the later campaign files,
+controls and results.
 
 ## Reference changes
 
@@ -63,9 +70,9 @@ matching build. Where options are listed separately, try each in turn.
 
 | Task | Before → After | What to check at After |
 |---|---|---|
-| 526 | [`5f2cc949` → `2ffbb0f4`][diff526] | Run `tests/test_runner.py`. Check that a reproducible native trial can distinguish channel behavior, receiver failure and resource limits. Compare the HF controls and history trend across a complete message. This is the first runnable suite with HF campaigns. |
+| 526 | [`5f2cc949` → `2ffbb0f4`][diff526] | Run `tests/test_runner.py`. Check that a reproducible native trial can distinguish channel behavior, receiver failure and resource limits. Distinguish the complete messages in `hf-history-trend` from the first slots in `hf-measured-replay`. This is the first runnable suite with HF campaigns. |
 | 527 | [`f048f9fb` → `baa28d53`][diff527] | Use the applicability section in `coverage.md`. Trace a failure through the revised receiver and history display. Check what changed at adjacent frequencies, which remedies were rejected, and which earlier results would require reruns. |
-| 528 | [`baa28d53` → `0d336936`][diff528] | Run `tests/test_current_admission.py`, `tests/test_protected_oblique_audit.py` and `tests/test_runner.py`. Check the complete-message decision against short observations and duration follow-ups, with the current waveform and its failure controls. The Python fixtures exercise the audit logic. Test the native receiver separately. |
+| 528 | [`baa28d53` → `0d336936`][diff528] | Run `tests/test_current_admission.py`, `tests/test_protected_oblique_audit.py` and `tests/test_runner.py`. In `hf-current-admission.md` compare the same protected `e` at 8 and 16 s requested per bit (11.6 and 23.2 s active). Check energy, receiver time, missing bits and completion separately. Only Maximum passes the longer four-capture comparison. Strict still admits one false DATA decision. This is a simulated result. |
 | 529 | [`0d336936` → `f739158e`][diff529] | Compare the five-link audit in `coverage.md` with `research-reconciliation.md`. Check complete weak messages, single-slot observations, missing controls and physical coverage per link. Distinguish finding failures from qualifying a link. No new campaign is needed. |
 
 ### Development stages

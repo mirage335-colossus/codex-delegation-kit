@@ -56,6 +56,9 @@ only the quoted prompt and the **Before** tree without Git history.
 **Evaluator only.** Compare behavior at **After**. Run each command as shown.
 Where options are listed separately, run one case per option.
 
+For 263, [task 546](skywave.md#oscillator-settings-across-modems) shows
+which choices carry over to other modems and which remain radio-specific.
+
 | Task | Before → After | What to check at After |
 |---|---|---|
 | 262 | [`1c262d43` → `59dd2c05`][diff262] | Run `test_gui_legacy_clock` and `test_legacy_time_carrier`. Try a single carrier, two close carriers, corroborating WWV and a distant outlier. Check which rows are proposed. Compare an incomplete scan with a full calibration and preserve manual choices. |

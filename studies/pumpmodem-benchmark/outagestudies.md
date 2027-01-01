@@ -6,13 +6,16 @@ Task 512 is a [reconstructed brief](../pumpmodem-benchmark.md#historical-prompts
 
 ## 510. Is a 3 dB margin enough?
 
-> Preferably, the operator should be able to choose a margin in decibels,
-> and interleaving should do the remainder. If there was 3dB margin beyond
-> the SNR otherwise needed, preferably, losing any half of the message
-> should still be enough for reception.
+> Regarding Matrix Modem FSK... Preferably, the operator should be able to
+> choose a margin in decibels, and interleaving should do the remainder to
+> ensure that no matter how some decibels are attenuated or otherwise lost,
+> the message gets through as long as the overall signal is not lost more
+> than the margin allowed for.
 >
-> How closely can Matrix Modem FSK achieve that? Please research
-> thoroughly. Please do not overstate the implementations.
+> If there was 3dB margin beyond the SNR otherwise needed, preferably,
+> losing any half of the message should still be enough for reception.
+>
+> How closely can we achieve that? Please research thoroughly.
 
 ## 511. Repeated interruptions
 
