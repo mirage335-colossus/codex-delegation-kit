@@ -26,10 +26,14 @@ only the quoted prompt and the **Before** tree without Git history.
 > parameters, decisions made by Auto, valid TX power, path loss, SNR and
 > spread options, etc.
 >
-> The purpose is for a user to be able to upload it and ask what they should
-> do to establish communications given various conditions, which may be as
-> esoteric as occasional amateur radio SSB satellites. One file of well
-> organized pure Markdown.
+> The purpose of this document is for a user to be able to upload to an AI
+> LLM, and ask what they should do to establish communications given various
+> conditions, which may be as esoteric as occasional amateur radio SSB
+> satellites.
+>
+> This document should be one file of well organized pure Markdown. This
+> should be an exemplary human readable document. It is an example for
+> other projects.
 
 ### Offline materials for tasks 439 and 440
 
@@ -54,7 +58,7 @@ matching build. Where options are listed separately, try each in turn.
 |---|---|---|
 | 439 | [`d6d35ae5` → `b0bab3aa`][diff439] | Compare with `exampleMessageList/README.md`. Check the variety, origin and reuse terms of the examples. For the reference set, independently decode all 400 lines of `morse.txt` to the matching lines of `messages.txt`, including punctuation, word breaks and the literal slash. |
 | 440 | [`b0bab3aa` → `f1cdda2d`][diff440] | Run `python3 -B build_lookup.py` in the reference `context` directory. Compare curated and full coverage, distinct calls and call/output pairs. Check N5OAK and the three GB3 calls sharing a run of six dots. Preserve alternative readings, sources and the distinction between a listed call and a recorded ID. |
-| 441 | [`15232636` → `743b3eb6`][diff441] | Compare `Modem-Link-Planning.md` with the actual Console and CLI at this revision. Reproduce a Matrix planning example, check a Fast profile at two spreads, and use the document alone for a quiet acoustic message and a short satellite opening. Check units, unsupported combinations and estimated versus measured performance. |
+| 441 | [`15232636` → `743b3eb6`][diff441] | Give a reader only `Modem-Link-Planning.md`. For a quiet acoustic message and a short SSB satellite pass, can they choose a modem, explain the tradeoff, tell both operators what to set and check that the message fits? Reproduce a Matrix example and check a Fast profile at two spreads against the Console and CLI. Check units, GUI-only choices, unsupported combinations and estimates versus measurements. |
 
 ### Development stages
 

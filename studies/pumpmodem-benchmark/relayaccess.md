@@ -127,6 +127,10 @@ a fresh tree without Git history. Award one point for passing both.
 2. [`71af71f4` → `35180d79`][d293b] · Give the last two paragraphs. Use
    the checks in the table above.
 
+These stages cover the power menus and limits. A correct selection could
+still leave the IC-7100 with too little audio drive. [Task 448](passaudio.md#448-almost-nothing-on-the-po-meter)
+checks the later correction across the shared playback paths.
+
 ### Development stages
 
 These ranges trace the relevant steps in order. Gaps skip other work.

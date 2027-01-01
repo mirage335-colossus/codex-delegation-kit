@@ -86,6 +86,12 @@ Where options are listed separately, run one case per option.
 | 306 | [`fabff4c4` → `afeff7b1`][diff306] | Run `test_gui_recovery_store`. Compare the preview with the exported file and parse both 69-character TLE lines. Check the destination, expired fits, a filename collision and retry after a failed write. |
 | 307 | [`a1f18050` → `afeff7b1`][d306b] | Run `test_gui_recovery_search --save-named` and `test_gui_recovery_search --save-unknown`. Try saving before and after a qualifying fit. Reopen the result from the indicated folder. Check failure and retry, and verify a simulated prediction never changes live tracking. Allow several minutes per run. |
 
+[Task 449](passaudio.md#449-did-the-whole-word-get-through) continues the
+simulation in 302 with the Fort Worth recording. For 303, saving and replaying a
+SONATE-2 pass does not establish uninterrupted monitoring when recording
+is toggled. [Task 450](passaudio.md#what-changes-when-recording-starts)
+compares the two live recording controls.
+
 ### Development stages
 
 These ranges trace the relevant steps in order. Gaps skip other work.

@@ -80,14 +80,26 @@
 | 436–438 | [Reading Legacy signals](pumpmodem-benchmark/legacyair.md) | Tuning by eye, overlapping Morse stations, signed text |
 | 439–441 | [Practice material and operator guidance](pumpmodem-benchmark/operatorreference.md) | Morse examples, repeater coverage, choosing a modem |
 | 442–447 | [First receiver and profile controls](pumpmodem-benchmark/receiverscope.md) | Signal plots, transmission profiles, observer and Helper estimates |
+| 448–452 | [Satellite drive and recorded audio](pumpmodem-benchmark/passaudio.md) | Low transmit power, AO-73 reception, recording and timing |
+| 453–460 | [Receiver limits and Link planner regressions](pumpmodem-benchmark/receiverchoices.md) | Moonbounce, amplitude patterns, waterfall contrast, clock settings |
+| 461–464 | [Matrix engineering studies](pumpmodem-benchmark/matrixstudies.md) | Terminology, comparing revisions, CPU and GPU assignments, test suites |
+| 465–469 | [Explaining the Matrix FSK format](pumpmodem-benchmark/readingfsk.md) | Airtime, interleaving, a scrolling waterfall |
+| 470–473 | [Measuring satellite recordings](pumpmodem-benchmark/passmeasurements.md) | SO-131 chirp, SO-50 sensitivity, two TO-108 passes |
+| 474–476 | [Weak HF signals](pumpmodem-benchmark/weaktrials.md) | Bit duration, 2 mW trials, editable simulation results |
+| 477–479 | [Releasing portable builds](pumpmodem-benchmark/releaserehearsal.md) | Frontend packages, experiment labels, reproducible SDKs |
+| 480–484 | [CI and test reliability](pumpmodem-benchmark/qualification.md) | Parallel jobs, missing tests, SDK selection, timeouts, receiver timing |
+| 485–488 | [Weak-signal reception](pumpmodem-benchmark/weakreception.md) | Room echoes, missed openings, duplicate receptions, parallel search |
+| 489–493 | [Receiver timing and storage](pumpmodem-benchmark/receiverruntime.md) | Memory limits, simulation clocks, overlapping receptions |
+| 494–498 | [The three-carrier experiment](pumpmodem-benchmark/threecarriers.md) | Weak signals, selective fading, performance checks, cable tests |
+| 499–502 | [Clock corrections and multiday reception](pumpmodem-benchmark/pilottracking.md) | Long bits, incomplete recordings, noise measurements |
 
 ### Historical prompts
 
-Tasks **317–327, 334, 338–345, 376–400, 409–424, 431–435 and 442–447**
-start with reconstructed prompts.
+Tasks **317–327, 334, 338–345, 376–400, 409–424, 431–435, 442–447,
+450–452 and 482–502** start with reconstructed prompts.
 They draw on pumpModem’s [original specification](https://github.com/mirage335-colossus/pumpModem/blob/ae06e105bfa4d7f46e8d6dda9fa4c67ae415727b/docs/original-specification.md),
 commit descriptions, development notes and regression tests. Report these
-72 tasks separately from the 375 remixed user requests.
+96 tasks separately from the 406 remixed user requests.
 
 ### Running a task
 
@@ -121,12 +133,26 @@ For the later sets, see the [AO-73 analysis](pumpmodem-benchmark/stationchoices.
 [frontend dependencies](pumpmodem-benchmark/frontends.md#offline-setup),
 [SONATE-2 inputs](pumpmodem-benchmark/replywindows.md#recording-and-transmitter-details-for-task-416)
 and [weak-signal tools](pumpmodem-benchmark/pilotstudies.md#offline-setup-for-tasks-433435).
-Use Linux for the virtual receiver in 417–418. Check the
+Use native Linux for the audio handoff in 124 and 404, the virtual receiver in
+417–418 and the virtual radio in 426. Check the
 [Legacy build input](pumpmodem-benchmark/legacyair.md#dependencies-for-task-436)
 for 436. For 437, provide the
 [40 m recording and credits](pumpmodem-benchmark/legacyair.md#audio-for-task-437).
-Tasks 405 and 439–441 cover analysis, [data preparation](pumpmodem-benchmark/operatorreference.md#offline-materials-for-tasks-439-and-440)
+Tasks 405, 439–441 and 461–476 cover analysis, [data preparation](pumpmodem-benchmark/operatorreference.md#offline-materials-for-tasks-439-and-440)
 and documentation. Judge the reproducibility and usefulness of those results.
+
+For 448–460, see the [satellite audio fixtures](pumpmodem-benchmark/passaudio.md#offline-setup-for-tasks-448452)
+and the [planner comparison](pumpmodem-benchmark/receiverchoices.md#setup-for-tasks-456-and-457).
+For [449](pumpmodem-benchmark/passaudio.md#449-did-the-whole-word-get-through),
+start with the simulation in 302. Give the last paragraph and the recording
+after that stage, keeping the agent’s implementation.
+For 461–476, prepare the [Matrix study inputs](pumpmodem-benchmark/matrixstudies.md#offline-material-for-tasks-461464),
+[FSK specification](pumpmodem-benchmark/readingfsk.md),
+[recorded passes](pumpmodem-benchmark/passmeasurements.md#offline-material)
+or [HF trials](pumpmodem-benchmark/weaktrials.md#offline-setup) for the selected task.
+Use local fixtures for 477–484. Do not publish releases or start hosted jobs.
+For 494–502, see the [three-carrier tests](pumpmodem-benchmark/threecarriers.md#offline-setup)
+and [clock and audio fixtures](pumpmodem-benchmark/pilottracking.md#offline-setup).
 
 **Use separate starting trees** for [293](pumpmodem-benchmark/relayaccess.md#running-task-293),
 [310](pumpmodem-benchmark/stationmonitor.md#310-one-shared-transceiver-row),
@@ -134,9 +160,13 @@ and documentation. Judge the reproducibility and usefulness of those results.
 [320](pumpmodem-benchmark/portablegui.md#320-dimming-the-qr-code-across-consoles),
 [342](pumpmodem-benchmark/consoledrafts.md#342-presenting-the-qr-code-at-full-window-size),
 [379](pumpmodem-benchmark/startingasignal.md#379-copying-a-received-message-safely),
-[380](pumpmodem-benchmark/audiocontinuity.md#380-adjusting-the-soundcard-output-across-modems)
-and [440](pumpmodem-benchmark/operatorreference.md#440-what-would-a-morse-operator-recognize).
-Later stages depend on new modems or data. For each start, give only the
+[380](pumpmodem-benchmark/audiocontinuity.md#380-adjusting-the-soundcard-output-across-modems),
+[404](pumpmodem-benchmark/stationchoices.md#404-working-a-satellite-in-real-time),
+[426](pumpmodem-benchmark/fastchoices.md#426-which-hf-spread-is-which),
+[440](pumpmodem-benchmark/operatorreference.md#440-what-would-a-morse-operator-recognize)
+and [477](pumpmodem-benchmark/releaserehearsal.md#477-can-every-frontend-ship).
+Later stages need features or data absent from the first tree. The table
+shows the full span of each task. For each start, give only the
 indicated paragraphs and a fresh copy of that start’s **Before** tree.
 Use the listed ranges as checkpoints. Award one point for passing all starts.
 
@@ -148,6 +178,8 @@ For long ranges, use the listed stages to skip unrelated changes.
 For shared controls, repeat the same action in each applicable modem and
 view. Compare what the operator sees and what happens next, including after
 a mode switch. Keep intentional differences such as a view-only map.
+If a shared control still behaves differently at **After**, record that
+limit separately, as in the [pass recording comparison](pumpmodem-benchmark/passaudio.md#what-changes-when-recording-starts).
 Use simulated radios, audio devices and clocks. Run CTest selections from
 the build directory. If a broader test fails, repeat it at **After** and
 score only differences relevant to the task.

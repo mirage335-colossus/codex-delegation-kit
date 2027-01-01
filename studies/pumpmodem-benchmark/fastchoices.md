@@ -2,6 +2,8 @@
 
 Follow the [benchmark instructions](../pumpmodem-benchmark.md). Give the agent
 only the quoted prompt and the **Before** tree without Git history.
+For task 426, give paragraphs 1–2 together, then 3 and 4 separately.
+Use a fresh tree for each of these three starts. All three must pass for one point.
 
 ## 425. A long pause on first selection
 
@@ -16,6 +18,16 @@ only the quoted prompt and the **Before** tree without Git history.
 >
 > HF common 1Hz 2ms should be ordered in the dropdown after HF typical
 > before HF moderate. The abbreviation matters for screen real estate.
+>
+> Regarding the Legacy Modem Morse test suites... Doppler / delay dropdown
+> should include all the spread declarations, etc, available to Fast Modem.
+> Please keep these consistent with Matrix Modem as well.
+>
+> If not tuned to a satellite, virtual transceivers should have a spread
+> declaration on the transceiver control row, with all the shared spread
+> declarations used by Fast Modem, etc. This is hidden if tuned to a
+> satellite, specifically to preserve enough screen real estate for the
+> satellite tuning bar.
 
 ## 427. Too long for the cable test
 
@@ -57,7 +69,7 @@ matching build. Where options are listed separately, try each in turn.
 | Task | Before → After | What to check at After |
 |---|---|---|
 | 425 | [`4259cc3b` → `b3ef1f9b`][diff425] | Run `test_gui_fast`. In fresh Release processes time the first SSB selection via the application callback with no device open. Compare like for like, including the selected 64-tone profile and HF common default. Use the cold timings in `docs/validation.md` as context, not a portable deadline. |
-| 426 | [`bae78c74` → `b3ef1f9b`][diff426] | Run `test_gui_fast` and `test_fast_simulation`. Check displayed order, actual selected channel parameters, the absence of the retired Fast choice and reselection after a profile change. Preserve independent amplitude controls. |
+| 426 | [`bae78c74` → `38b0195b`][diff426] | Use the three starts below. Score only the spread choices and their effects. Reuse matching checks from tasks 370 and 301. |
 | 427 | [`d82092f9` → `fb66dde8`][diff427] | Run `test_fast_loopback_budget_contract`, `test_fast_configuration_contract --admission-only` and `test_gui_fast`. Try slow SSB and FM sources exceeding 75 seconds and one too long for the radio test. Compare the cable limit, actual rate, displayed units and preflight decision. |
 | 428 | [`fb66dde8` → `5a3d6969`][diff428] | Run `test_fast_fsk_profile_contract`, `test_fast_fsk_waveform_contract` and `test_fast_fsk_modem_contract --case=0 --tail=ssb-band --snr-db=13`. Repeat with `--tail=ssb-white`. Check active transitions, both tone counts, exact authenticated data and physical quiet. The modeled cases do not identify the original radio fault. |
 | 429 | [`d82092f9` → `187be791`][diff429] | Run `test_fast_presets`, `test_gui_fast` and `test_fast_ssb_marker_contract`. Compare Auto at 20, 26 and 40 dB on HF Common and Typical, then a flat path. Check the matching rates and exact protected transfers against the seeded conditions in `docs/validation.md`. Keep throughput estimates separate from delivery. |
@@ -70,8 +82,10 @@ Tasks without a list below have a single solution commit.
 
 #### 426. Which HF spread is which? · changes
 
-- [`bae78c74` → `4259cc3b`][d426a] Change the available Fast spread models and their presentation.
-- [`4259cc3b` → `b3ef1f9b`][diff425] Correct the order and check the selected effects in simulation.
+- [`bae78c74` → `4259cc3b`][d426a] Give paragraphs 1–2. Check the Fast labels and removal of the retired choice. Continue on the same tree through the ordering fix below.
+- [`4259cc3b` → `b3ef1f9b`][diff425] Run `test_gui_fast` and `test_fast_simulation`. Check the order, actual channel parameters and reselection after a profile change. Preserve independent amplitude controls.
+- [`137aebcb` → `fd5775f8`][d426b] Give paragraph 3. Run `test_gui_legacy_morse_sim`, `test_legacy_morse_channels`, `test_gui_fast` and `test_gui_matrix`. Compare [Legacy Morse](practiceandplanning.md#370-changing-conditions-between-morse-tests) and Matrix with the Fast acoustic list. Check option IDs, labels, order and availability. Keep the narrower Fast cable and FM choices.
+- [`200e46d5` → `38b0195b`][d426c] Give paragraph 4. On Linux run `ctest -R '^virtual_gui$'` and `ctest -R '^virtual_scene$'`. Repeat the [task 301 menu and impulse checks](virtualaudio.md#301-changing-spread-on-a-virtual-radio). Satellite tuning should hide the spread control. Leaving it should restore the previous selection.
 
 #### 429. A better SSB signal · changes
 
@@ -80,8 +94,10 @@ Tasks without a list below have a single solution commit.
 - [`5a3d6969` → `187be791`][d429c] Extend the SNR choices and validate faster QAM on the stronger paths.
 
 [diff425]: https://github.com/mirage335-colossus/pumpModem/compare/4259cc3b0ad0e0c7994bc1e10c7366fbfc6a1b68...b3ef1f9b4db9173c3101df94fdf648c6f20bc35d
-[diff426]: https://github.com/mirage335-colossus/pumpModem/compare/bae78c7495e0c0204775adb73a44e4458f330534...b3ef1f9b4db9173c3101df94fdf648c6f20bc35d
+[diff426]: https://github.com/mirage335-colossus/pumpModem/compare/bae78c7495e0c0204775adb73a44e4458f330534...38b0195b68b418564bbf8d7e2cd28c6fc7208e4b
 [d426a]: https://github.com/mirage335-colossus/pumpModem/compare/bae78c7495e0c0204775adb73a44e4458f330534...4259cc3b0ad0e0c7994bc1e10c7366fbfc6a1b68
+[d426b]: https://github.com/mirage335-colossus/pumpModem/compare/137aebcbbe9246c73fa6062b4b68bd27217a48c2...fd5775f8ae93c0504c103786a7b2786e41f0db9f
+[d426c]: https://github.com/mirage335-colossus/pumpModem/compare/200e46d54d942b05403b744aa763bd7e14cdcab0...38b0195b68b418564bbf8d7e2cd28c6fc7208e4b
 [diff427]: https://github.com/mirage335-colossus/pumpModem/compare/d82092f92205a1a44c93c29d77e19b771fdf597e...fb66dde832a4815b72bb5b88774ac5463e504773
 [diff428]: https://github.com/mirage335-colossus/pumpModem/compare/fb66dde832a4815b72bb5b88774ac5463e504773...5a3d69698704d381341588214c0de19bcfa52464
 [diff429]: https://github.com/mirage335-colossus/pumpModem/compare/d82092f92205a1a44c93c29d77e19b771fdf597e...187be791f624ee6ad5f7a02c2c64397ea1fddb44
