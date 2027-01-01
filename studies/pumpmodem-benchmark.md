@@ -127,8 +127,8 @@
 ### Historical prompts
 
 Tasks **317–327, 334, 338–345, 376–400, 409–424, 431–435, 442–447,
-450–452, 482–502, 512, 515, 517–521, 536–559, 583, 585, 587, 589–590,
-592–595, 597–598, 601–616 and 619** start with reconstructed prompts.
+450–452, 482–502, 512, 515, 517–521, 536–559, 582–583, 585, 587,
+589–590, 592–595, 598, 601–616 and 619** start with reconstructed prompts.
 They draw on pumpModem’s [original specification](https://github.com/mirage335-colossus/pumpModem/blob/ae06e105bfa4d7f46e8d6dda9fa4c67ae415727b/docs/original-specification.md),
 commit descriptions, development notes and regression tests. Report these
 155 tasks separately from the 464 remixed user requests.
@@ -194,6 +194,7 @@ For [569–570](pumpmodem-benchmark/returnedpower.md#offline-setup) and
 [617–619](pumpmodem-benchmark/passarchives.md#offline-setup) include
 the raw pass inputs. For [615](pumpmodem-benchmark/replaydiagnostics.md#offline-setup)
 include the application snapshot separately from the diagnostic tools.
+Use a new local capture. The original failed run cannot be reconstructed.
 
 **Use separate starting trees** for [293](pumpmodem-benchmark/relayaccess.md#running-task-293),
 [310](pumpmodem-benchmark/stationmonitor.md#310-one-shared-transceiver-row),
@@ -205,8 +206,10 @@ include the application snapshot separately from the diagnostic tools.
 [404](pumpmodem-benchmark/stationchoices.md#404-working-a-satellite-in-real-time),
 [426](pumpmodem-benchmark/fastchoices.md#426-which-hf-spread-is-which),
 [440](pumpmodem-benchmark/operatorreference.md#440-what-would-a-morse-operator-recognize),
-[477](pumpmodem-benchmark/releaserehearsal.md#477-can-every-frontend-ship)
-and [546](pumpmodem-benchmark/skywave.md#546-which-oscillator-is-in-the-radio).
+[477](pumpmodem-benchmark/releaserehearsal.md#477-can-every-frontend-ship),
+[546](pumpmodem-benchmark/skywave.md#546-which-oscillator-is-in-the-radio),
+[573](pumpmodem-benchmark/fastcomparisons.md#573-did-the-volume-adjustment-help)
+and [616](pumpmodem-benchmark/replaydiagnostics.md#616-waiting-for-burst-audio-to-drain).
 Later stages need features or data absent from the first tree. The table
 shows the full span of each task. For each start, give only the
 indicated paragraphs and a fresh copy of that start’s **Before** tree.

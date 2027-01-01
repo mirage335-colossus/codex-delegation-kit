@@ -6,26 +6,29 @@ Task 619 is a [reconstructed brief](../pumpmodem-benchmark.md#historical-prompts
 
 ## 617. The evening SONATE-2 pass
 
-> Regarding the 31 December SONATE-2 pass, 23:26 UTC, Balanced...
+> 31 December SONATE-2, 23:26 UTC, Balanced...
 >
 > Not yet hearing any replies back from the satellite.
 >
 > Is the normal GUI able to analog decode the message transmitted? If not,
-> why were the replies not decodable as analog? Please check with the web
-> radio recordings as well.
+> why were the replies not decodable as analog?
+>
+> Please check with the web radio recordings as well. Please ensure all
+> information, lessons learned, web radio recordings, data points, etc, are
+> saved in the repository.
 
 ## 618. Near zenith on RS-44
 
 > Regarding the 1 January RS-44 recordings from multiple sites...
 >
-> This was nearly a zenith pass. Recording continuously from multiple sites
-> may help gather significant information about the unpredictable
-> combination of less than ideal vertical antenna and nearby terrain,
-> trees, etc.
+> This was nearly a zenith pass. Recording continuously from multiple
+> sites, ensuring best coverage, may help gather significant information
+> about the unpredictable combination of less than ideal vertical antenna
+> and nearby terrain, trees, etc.
 >
-> Please plot a detailed line graph of downlink power from the satellite
-> throughout the pass, based on SNR ratio for the tones at their expected
-> frequencies and amplitudes.
+> Preferably enough to plot a detailed line graph of downlink power from
+> the satellite throughout the pass, based on SNR ratio for the tones at
+> their expected frequencies and amplitudes.
 
 ## 619. Did the GUI keep the whole recording?
 
@@ -68,7 +71,7 @@ matching build. Where options are listed separately, try each in turn.
 
 | Task | Before → After | What to check at After |
 |---|---|---|
-| 617 | [`03d9b189` → `47ace51f`][diff617] | Use Satellite Tunnel → Simulation → Replay pass with channel 0, AMATEUR zeros, Balanced and then Auto. Check the 63 gaps and distinguish 50 strong local positions from 54 combined. The actual page required 56 correct positions. No trial verified it. Compare played, quiet and missed slots. |
+| 617 | [`03d9b189` → `47ace51f`][diff617] | Use Satellite Tunnel → Simulation → Replay pass with channel 0, AMATEUR zeros, Balanced and then Auto. Check the 63 gaps and distinguish 50 strong local positions from 54 combined. The actual page required 56 correct positions. No trial verified it. Compare played, quiet and missed slots. Check that the saved audio, maps and settings suffice to repeat the analysis offline. |
 | 618 | [`47ace51f` → `fc42d764`][diff618] | Follow `REPRODUCE.md` to remeasure the tones and regenerate the graph. Check Colorado and New York, off-frequency controls and both sides of the peak. Compare the change at 40–50° with the range prediction. The recordings support relative SNR, not absolute radiated power. |
 | 619 | [`47ace51f` → `fc42d764`][diff618] | Use `analysis/check-record.cpp` and `analysis/session-check.py` as in `REPRODUCE.md`. Match all 39,945,600 frames and locate the −99 ms timestamp revision. Check the word decision, lack of five scored quiet slots and later capture failure independently. The archived inputs support a recording audit, not an exact rerun of the live GUI. |
 

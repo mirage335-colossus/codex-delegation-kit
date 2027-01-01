@@ -5,8 +5,8 @@ only the quoted prompt and the **Before** tree without Git history.
 
 ## 560. Where does the receiver spend its time?
 
-> For triple Robust Modem... Please attempt to achieve more of the full
-> multi-petaflop performance of the FP4 hardware available.
+> For triple Robust Modem... Please attempt to identify and achieve more of
+> the full multi-petaflop performance of the FP4 hardware available.
 >
 > Please ensure all information needed to continue improving FP4 Tensor
 > Core hardware utilization, etc, is documented in the repository. Please
@@ -28,16 +28,17 @@ only the quoted prompt and the **Before** tree without Git history.
 
 ## 562. How much CPU does the GPU still need?
 
-> For triple Robust Modem... After all, it might be nice to use a GPU,
-> instead of just trying to find a computer with something like 128
-> hardware threads.
+> After all, it might be nice to use a GPU, instead of just trying to find
+> a computer with something like 128 hardware threads.
 >
 > If tensor GPU utilization remains low, CPU still slows down getting
 > through simulation/backlog processing, or GPU bandwidth slows down the
 > pipeline, etc, then it may be very worthwhile to move more processing to
-> the GPU side.
+> the GPU side, particularly to use both tensor and non-tensor processing
+> as fully as possible.
 >
-> How much difference does the number of CPU cores make?
+> How much difference does the number of CPU cores make for triple Robust
+> Modem?
 
 ## 563. Could the receiver run almost entirely on the GPU?
 

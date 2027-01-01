@@ -14,15 +14,16 @@ remixes a user request. The other prompts reconstruct the recorded experiments.
 
 ## 591. Is the improvement general?
 
-> Please include HF skywave cases where the ionosphere acts as a lens,
-> and where the signal is scattered more than once.
+> The high fidelity test suite and supporting research includes information
+> to the point of plasma physics modeling.
+>
+> Please try triple Robust Modem with HF skywave where the ionosphere acts
+> as a lens, and where the signal is scattered more than once.
 >
 > Have the resulting suggested receiver improvements from these tests
 > addressed improvements to the generic algorithms, without adding more
 > candidates for every particular atmospheric, plasma, etc, deterioration
 > of conditions, etc?
->
-> Please try this with triple Robust Modem.
 
 ## 592. During a long transmission
 

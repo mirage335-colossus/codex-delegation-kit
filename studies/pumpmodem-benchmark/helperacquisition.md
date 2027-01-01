@@ -2,12 +2,13 @@
 
 Follow the [benchmark instructions](../pumpmodem-benchmark.md). Give the agent
 only the quoted prompt and the **Before** tree without Git history.
-Tasks 583 and 585 are [reconstructed briefs](../pumpmodem-benchmark.md#historical-prompts).
+Tasks 582, 583 and 585 are [reconstructed briefs](../pumpmodem-benchmark.md#historical-prompts).
 
 ## 581. A strong reference for a weak message
 
-> A helper carrier at high power (1.5kW) received strongly above the
-> noise floor should narrow frequency search for reception of Robust
+> A helper carrier at high power (1.5kW) received strongly above the noise
+> floor, may offer a consistent reference to measure phase shifts, and
+> should narrow frequency search, CPU ceiling, etc, for reception of Robust
 > Modem messages at low power (4W).
 >
 > Please implement and test this with the ordinary receiver. Does it
@@ -15,10 +16,13 @@ Tasks 583 and 585 are [reconstructed briefs](../pumpmodem-benchmark.md#historica
 
 ## 582. The carrier stops first
 
-> Please ensure established reception still completes correctly after
-> Helper loss. What if that happens part way through the last symbol?
+> Regarding Robust Modem with Helper Carrier...
 >
-> Preserve exact bit progress and pending-row identity.
+> What if the Helper Carrier disappears part way through the last symbol,
+> but the message itself is still coming through?
+>
+> Please ensure reception still completes correctly. Please also check what
+> happens to the message already showing as partially received.
 
 ## 583. When is a long symbol affordable?
 
@@ -32,17 +36,19 @@ Tasks 583 and 585 are [reconstructed briefs](../pumpmodem-benchmark.md#historica
 > the need for any GPS DO at HF frequency and improve frequency precision
 > at microwave frequency with GPS DO still enabled?
 >
-> Please test this with FHSS, especially the HF GPS DO alternative use
-> case. How well does the phase reference work after each hop?
+> Prioritize the usefulness of Helper Carrier for frequency and phase
+> narrowing for the HF GPS DO alternative and microwave GPS DO
+> supplementation cases, especially the HF GPS DO alternative use case.
+>
+> How well does the phase reference work after each FHSS hop?
 
 ## 585. The beginning of each hop
 
 > How much of each 0.4s FHSS dwell is actually usable? Please get the
-> entire corrected signal through, including the beginning of the dwell
-> before the phase measurement is available.
+> entire corrected signal through, including the beginning of the dwell.
 >
-> Can the auxiliary tone still help with dwell timing if the callsign
-> can't be decoded? Please test this.
+> Can the auxiliary tone still help with dwell timing if the callsign can't
+> be decoded? Please test this.
 
 ## Reference changes
 
@@ -52,7 +58,7 @@ The last two use the three-tone waveform in standalone experiments.
 
 | Task | Before → After | What to check at After |
 |---|---|---|
-| 581 | [`b47c7a0e` → `dc9e7caf`][diff581] | Run `test_helper_live_assistance` with `--calendar-only` and `--realistic-only` separately. Compare the same offset with Helper off and on. Check actual acquisition work, exact bits and physical END. The 1.5 kW rolling case and the weaker fixed-epoch case have different link budgets. |
+| 581 | [`b47c7a0e` → `dc9e7caf`][diff581] | Run `test_helper_live_assistance` with `--calendar-only` and `--realistic-only` separately. Compare the same offset with Helper off and on. Check actual acquisition work, exact bits and physical END. Report phase tracking separately from any saving in receiver work. The 1.5 kW rolling case and the weaker fixed-epoch case have different link budgets. |
 | 582 | [`2e7f3fa6` → `227be26a`][diff582] | Run `ctest -R '^helper_normal_loss$'`. Compare continuous and interrupted Helper reception. Require the same 64 bits and stable row within each run, with six seconds of scored absence before END. Check that later receiver work really ran and that the capture stayed open. |
 | 583 | [`227be26a` → `8355e640`][diff583] | Run `ctest -R '^helper_compact_cpu_'` and `ctest -R '^simulation_estimate$'`. Compare waiting and reentry with wide and narrow measured search ranges. Check worker counts, existing receptions, forced strategies and Helper off. Score the admission estimate only. |
 | 584 | [`ec8a573d` → `3fd6b876`][diff584] | Run `test_helper_tracking --case 180 901 hf clean` and repeat with `microwave`. Run `ctest -R '^helper_(refinement_study\|frequency_eme_regression)$'`. Separate the estimate available at 36 seconds from fresh phase after retuning. Include weak cases and state the clock and Doppler assumptions. Score standalone measurements only. |

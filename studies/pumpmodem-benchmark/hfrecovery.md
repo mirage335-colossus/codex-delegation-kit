@@ -10,6 +10,9 @@ tree without Git history. Tasks 587 and 589 use
 > Regarding triple Robust Modem, Sub-9kHz 200ft Antenna, please try
 > receiving the entire message `e`.
 >
+> Has tolerance for the vagaries of ionospheric, etc, deleterious
+> conditions, been adequately tested and demonstrated?
+>
 > Please use the high fidelity test suite and results, to, as practical,
 > develop actionable generic implementation improvements to eliminate
 > failures.
@@ -26,11 +29,15 @@ tree without Git history. Tasks 587 and 589 use
 
 > Regarding triple Robust Modem with Helper Carrier...
 >
+> Doppler/delay spread, etc, may be modeled for simulation purposes as
+> vaguely constant, despite in practice being essentially random space
+> weather phenomena.
+>
 > If the atmospheric frequency modulation applied by the real atmosphere
 > actually randomly changes frequency, triple Robust Modem should
 > appropriately receive the message/data bits.
 >
-> A theoretical weakness should be taken seriously. Please improve.
+> What if that happens between Helper and DATA? Please improve.
 
 ## 589. A zero that takes nearly twelve minutes
 

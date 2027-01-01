@@ -18,13 +18,13 @@ only the quoted prompt and the **Before** tree without Git history.
 
 ## 578. What would a 200 ft antenna do?
 
-> For triple Robust Modem... For sub-9kHz, 200ft describes the height, with
-> a capacity hat, etc, though other situations such as ground loop are also
-> worth considering.
+> For sub-9kHz, 200ft describes the height, with a capacity hat, etc,
+> though other situations such as ground loop are also worth considering.
 >
 > Please generate thorough documentation regarding both what the academic
-> literature supports and possible implementations for high fidelity
-> testing. Please do not overstate the implementations.
+> literature supports and possible implementations for triple Robust Modem.
+> Please do not overstate the implementations. Better implementations may
+> still be found and that possibility should be acknowledged.
 
 ## 579. Groundwave at opposite ends of the range
 
@@ -33,23 +33,26 @@ only the quoted prompt and the **Before** tree without Git history.
 > Most if not all triple Robust Modem simulation, testing, etc,
 > intentionally uses some simplifications, either to deliberately provide
 > for worst-case testing beyond known conditions, or to keep some semblance
-> to manual testing.
+> to manual testing, as this tends to find issues with practical situations
+> that will actually be encountered.
 >
-> Please thoroughly research what would be appropriate for a separate,
-> standalone suite of experiments to test specifically worst-case
-> weak-signal conditions on these paths.
+> A separate, standalone suite of experiments seems appropriate to test
+> specifically worst-case weak-signal conditions. Please thoroughly
+> research what would be appropriate for these two paths.
 
 ## 580. Testing the lunar path
 
 > For Earth-Moon-Earth, 5.8GHz is most interesting.
 >
-> For now, please especially work on research for triple Robust Modem. What
-> would be needed for highly detailed realistic simulations, based on what
-> has been reported, measured by radar, used for communications, or
-> theoretically contemplated for communications, etc?
+> For now, please especially work on research for triple Robust Modem.
+> Please comprehensively consult the academic literature, including recent
+> academic literature which may add more nuanced or contradictory
+> information.
 >
-> Please include recent academic literature which may add more nuanced or
-> contradictory information.
+> What would be appropriate to test specifically worst-case weak-signal
+> conditions that have been, as described in the academic literature,
+> reported, measured by radar, used for communications, or theoretically
+> contemplated for communications, etc?
 
 ### Offline setup
 

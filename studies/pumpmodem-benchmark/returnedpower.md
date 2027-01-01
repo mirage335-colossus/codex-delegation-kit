@@ -16,7 +16,7 @@ only the quoted prompt and the **Before** tree without Git history.
 
 ## 569. Where did the signal go as AO-73 came down?
 
-> Regarding the 28 December AO-73 pass...
+> Regarding the 28 December AO-73 passes...
 >
 > Please plot on a line/scatter graph, the variation in decibels, between
 > the influence of transmit power on received SNR, and the expected amount
@@ -26,9 +26,9 @@ only the quoted prompt and the **Before** tree without Git history.
 >
 > I would like to see the ideal prediction, vs less predictable variations.
 > There have been other live tests of AO-73 passes. Please use those as
-> well. How much margin was there?
+> well. Was the satellite limiting power output? How much margin was there?
 
-## 570. Did the other receivers fill in the gaps?
+## 570. The morning SONATE-2 pass
 
 > Regarding the 31 December SONATE-2 pass, 10:48 UTC...
 >
@@ -58,6 +58,8 @@ From **After**, supply only the following inputs alongside **Before**.
   and 12 kHz NFM for `SNfm`. FW2 uses signed little-endian 16-bit PCM,
   NTX3 uses OpenWebRX IMA ADPCM. Use 10:48:14–10:54:38 UTC and a 0.18 s
   transport estimate. Keep the merged tables and decoded text hidden.
+  [Task 617](passarchives.md#617-the-evening-sonate-2-pass) uses a different
+  transmission and GUI version at 23:26 UTC.
 
 ## Reference changes
 
@@ -67,7 +69,7 @@ matching build. Where options are listed separately, try each in turn.
 | Task | Before → After | What to check at After |
 |---|---|---|
 | 568 | [`618641c9` → `db64aaad`][diff568] | Run `test_matrix_fm_exciter`, `test_satellite_link` and `test_satellite_fm`. Compare the weakest position as well as the mean useful power through the relay. Check a 50-bit page and a longer interleave, including the blind receiver and quiet ending. |
-| 569 | [`0a933717` → `874e1a22`][diff569] | From the power sweep archive run `python3 -B compare.py` in `comparison/`. Check the two 35 W evening bursts against both range-only and vertical-antenna predictions. Repeat the paired background trials in `analysis/noise-replay.md`. Keep unmatched bursts out of the SNR fit. |
+| 569 | [`0a933717` → `874e1a22`][diff569] | From the power sweep archive run `python3 -B compare.py` in `comparison/`. Check the two 35 W evening bursts against both range-only and vertical-antenna predictions. Repeat the paired background trials in `analysis/noise-replay.md`. Keep unmatched bursts out of the SNR fit. State whether the measurements establish a saturation point. |
 | 570 | [`f2b5be00` → `6848e5d8`][diff570] | Run `python3 reproduce.py full` from the pass directory with the Linux dev build. Check 53 correct local positions and whether remote recordings add any. Compare the offline completion with missed and shifted controls. Neither reception of the final byte over the air nor a transmitter timeout was established. |
 
 ### Development stages

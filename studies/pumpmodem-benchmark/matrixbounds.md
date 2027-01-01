@@ -2,35 +2,43 @@
 
 Follow the [benchmark instructions](../pumpmodem-benchmark.md). Give the agent
 only the quoted prompt and the **Before** tree without Git history.
-Tasks 597, 598 and 601 are [reconstructed briefs](../pumpmodem-benchmark.md#historical-prompts).
+Tasks 598 and 601 are [reconstructed briefs](../pumpmodem-benchmark.md#historical-prompts).
 
 ## 596. Will four bits suffice?
 
 > For Matrix Modem... INT4 arithmetic precision will suffice.
 >
-> Or will it? Spectrum is quiet except for the intended signal, so after
-> baseband (eg. audio) is filtered and direct downconverted, all subsequent
-> processing, including the narrowed and filtered baseband itself, could
-> use INT4, etc, precision.
+> Spectrum is quiet except for intended signal, so after baseband (eg.
+> audio) is filtered and direct downconverted, all subsequent processing
+> (including the narrowed and filtered baseband itself) will be INT4, etc,
+> precision (depending on hardware support).
 >
-> How much sensitivity would actually be lost? What if the spectrum isn't
-> quiet?
+> Or will it? How much sensitivity would actually be lost? What if the
+> spectrum isn't quiet?
 
 ## 597. Can one reception help with the next?
 
-> If we were to transmit the same tone twice, could the receiver make
-> good use of what it heard the first time as a reference the second
-> time? Please experiment. It would be unfortunate to need still more
-> signal energy if the path changed in the meantime.
+> For Matrix Modem... A cross-correlation of recently received signal, with
+> previously received signal, to find some FSK repetitions, seems worth
+> considering.
+>
+> It is important however that such repetitions not multiply the parallel
+> steps required such that the benefits are lost due to more transmit time
+> required, losing transmitted energy, etc.
+>
+> Please try this with just one tone repeated twice. How much does it help
+> if the path has changed?
 
 ## 598. A hard limit in disturbed channels?
 
-> What matters is how much signal energy arrives within one fading
-> coherence interval. No waveform or extra computation beats this.
+> There is a hard limit in disturbed channels. What matters is how much
+> signal energy arrives within one fading coherence interval. No waveform
+> or extra computation beats this, assuming Rayleigh fading and a smooth
+> Doppler spectrum.
 >
 > Is that indeed the case? Please independently check the figures at
-> −10dB-Hz. How much does this depend on what we have assumed about
-> the ionosphere?
+> −10dB-Hz. How much does this depend on what we have assumed about the
+> ionosphere?
 
 ## 599. How close could a receiver get?
 
@@ -38,17 +46,23 @@ Tasks 597, 598 and 601 are [reconstructed briefs](../pumpmodem-benchmark.md#hist
 > phase coding, could match a system with phase information.
 >
 > Would merely transmitting long pure tones have been almost as good?
-> Please compare with PSK, etc, for Matrix Modem, with 2.2kHz available and
-> varying amounts of Doppler spread. How close could we actually get?
+>
+> For this sort of weak-signal transmission with deleterious (eg.
+> ionospheric) conditions, such as HF, have any academic studies shown
+> something substantially better than MFSK in receiver computation, or
+> sensitivity, or both? Please compare with PSK, etc, for Matrix Modem,
+> with 2.2kHz available.
 
 ## 600. More than a day is acceptable
 
-> HF communications at low transmit power (2mW-100mW), high path loss (over
-> 150dB), and typical deleterious (eg. ionospheric) conditions, is an
+> HF communications at low transmit power (2mW-100mW), high path loss
+> (>150dB), and typical deleterious (eg. ionospheric) conditions, is an
 > important use case for Matrix Modem.
 >
-> Although it may be merely theoretical, given the changing nature of the
-> HF path, transmit time of one day or more days is still interesting.
+> Hours of transmit time required at such path loss under deleterious
+> conditions is expected. Although it may be merely theoretical, given the
+> changing nature of the HF path, transmit time of one day or more days is
+> still interesting.
 >
 > For 100bits, how much time? Conversely, how much signal for 15 minutes,
 > an hour, a few hours, a day?
@@ -75,13 +89,16 @@ intact. For 598–599 the earlier comparison is in
 **Evaluator only.** Run the studies under `_appraisal/algorithms-matrixModem/`
 at **After**. Use each directory’s README and saved results. For 598–600
 also consult `_ref/algorithms-matrixModem/Sol-6.2/fading-limit-and-mfsk-alternatives.md`.
+For 599 compare the computation and sensitivity claims with
+`mfsk-alternatives-practice-and-computation.md` in the same directory.
+Use the literature reviews already in **Before** for the offline task.
 Treat the calculations as model predictions. Score equivalent experiments
 on matched inputs and allow for sampling error.
 
 | Task | Before → After | What to check at After |
 |---|---|---|
 | 596 | [`8a09f5a9` → `3c233c60`][diff596] | Run `calc/quantization.cpp` and `coherence-limits/literature-checks/quantization_losses.py`. Compare losses for samples and templates separately and together against the 512-sample weak tone. Check clipping, block scaling and strong interference before filtering. Keep the white-error approximation distinct from measured receiver sensitivity. |
-| 597 | [`84dd706d` → `00d8dba7`][diff597] | Run `repetition_screen results.csv` in `repetition-screen/`. Compare energy, cross products and the known-channel-statistics reference at equal total energy. Check independent, partly correlated and persistent fades, separate 1% thresholds, held-out noise and detection intervals. The timing and frequency are known. |
+| 597 | [`84dd706d` → `00d8dba7`][diff597] | Run `repetition_screen results.csv` in `repetition-screen/`. Compare energy, cross products and the known-channel-statistics reference at equal total energy. Check independent, partly correlated and persistent fades, separate 1% thresholds, held-out noise and detection intervals. Timing and frequency are known. Vary only how much of the fade persists. This does not measure an on-air search. |
 | 598 | [`778428d7` → `fc7645db`][diff598] | Reproduce `coherence-limits/results/bound_shapes.md` with `bound_shapes.cpp`. Check 0.1, 1, 10 and 30 Hz at the same width convention, then change spectral shape and add a stable component. Apply the study’s corrected limits for the Jakes spectrum and distinguish a change of shape from a change of width. |
 | 599 | [`778428d7` → `ae675a1e`][diff599] | Compare `wideband_receivers.cpp` and `psk_lowsnr.py` in `coherence-limits/` with `finite_alphabet_mc 10000` and `summarize_mc.py`. Check differential and longer PSK blocks, tone leakage, worst spread at fixed settings and the price of estimating spread. Preserve unresolved rates. Separate extra time at fixed power from extra power at fixed rate. |
 | 600 | [`5cb6c275` → `667311d0`][diff600] | Run `deadline_cn0.py` and `scenario_airtime.py` in `coherence-limits/`. Check all four deadlines, the no-fading control and a weak path at −20 dB-Hz. Reconcile the 4 dB time allowance and two-thirds availability with continuous transmission and time lost during closures. Neither allowance is a field measurement. |

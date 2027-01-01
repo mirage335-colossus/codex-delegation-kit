@@ -17,26 +17,29 @@ only the quoted prompt and the **Before** tree without Git history.
 
 ## 575. Which threads should the receiver use?
 
-> Regarding triple Robust Modem... By default the receiver should use all
-> available hardware threads, to ensure all available resources in case of
-> other CPUs, slightly different algorithmic situations, etc, are used to
-> keep up with the received analog backlog, etc.
+> Regarding triple Robust Modem...
 >
-> Please ensure this is sufficiently prominently documented regarding
-> thermal power limits, etc. To use less threads due to temporary or minor
-> effects, while less thermally limited computers would still benefit,
-> would be a serious regression.
+> By default the receiver should use all available hardware threads, to
+> ensure all available resources in case of other CPUs, slightly different
+> algorithmic situations, etc, are used to keep up with the received analog
+> backlog, etc.
+>
+> Please ensure it is sufficiently prominently documented regarding thermal
+> power limits, etc. To use less threads due to temporary or minor effects,
+> while less thermally limited computers would still benefit, or while this
+> computer itself may benefit from more threads in other unpredictable
+> situations, would be a serious regression.
 
 ## 576. Can one busy receiver use the whole machine?
 
-> For triple Robust Modem... The regular use case is a continuously running
-> receiver, which is mostly receiving noise, occasionally picks up valid
-> message/data, and returns to mostly receiving noise.
+> The regular use case is a continuously running receiver, which is mostly
+> receiving noise, occasionally picks up valid message/data, and returns to
+> mostly receiving noise. And it is important that hardware threads that
+> could be used to keep up with the backlog, are used.
 >
 > Latency is not critical for Robust Modem. Please brainstorm, research,
 > contemplate, etc, solutions, drastic if needed, to greatly improve
-> performance by greatly improving utilization. Please correct the receiver
-> to make good use of all available hardware threads.
+> performance by greatly improving utilization.
 >
 > Please do one short sustained test of the final implementation, with
 > sufficient same-stream backlog and startup reported separately.
