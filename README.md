@@ -18,6 +18,9 @@ coordination, review, evidence, safety boundaries, and interruptions.
 Denied or unavailable capabilities remain permission holds; they do not
 authorize a model, account, or backend fallback.
 
+For authorized commands blocked by Linux Desktop’s `NoNewPrivs` flag, see the
+[sudo workaround for CLI, X11 and Wayland](policy.md#linux-desktop-sudo).
+
 **Practical numerical work starts with the lowest useful arithmetic precision.**
 Automatic mode should maximize useful capacity on challenging supported workloads
 and prevent backlog; higher precision needs a demonstrated application benefit or

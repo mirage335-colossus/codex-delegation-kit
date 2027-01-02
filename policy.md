@@ -48,6 +48,29 @@ without a concrete workload, availability, or total-turnaround reason. Apply the
 [GPU selection and performance evidence](#gpu-selection-and-performance-evidence)
 criteria, including precision, exact variant, and measured utilization.
 
+## Linux Desktop sudo
+
+When [Desktop’s `NoNewPrivs` bug](https://github.com/openai/codex/issues/63924)
+blocks an authorized local sudo command, tell the user what will run as root
+and use the systemd user manager to launch it outside Desktop’s process tree.
+Obtain any required tool approval for the full invocation first. Never use
+this temporary service to bypass a sandbox or a denial.
+
+```sh
+systemd-run --user --wait --pipe --collect --no-ask-password -- sudo -n /usr/bin/id -u
+```
+
+Replace `/usr/bin/id -u` with the approved command and arguments. Use absolute
+paths. For literal `$` arguments add `--expand-environment=no` before `--`.
+For an authorized root GUI on a trusted desktop, insert the matching session
+values after `sudo -n` (include `GDK_BACKEND` only for GTK).
+
+- X11 — `DISPLAY="$DISPLAY" XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}" GDK_BACKEND=x11`
+- Wayland — `WAYLAND_DISPLAY="$WAYLAND_DISPLAY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" GDK_BACKEND=wayland`
+
+If the user manager, noninteractive sudo or display access is unavailable,
+report the blocker. Never relax sudo or display permissions.
+
 ## Applicability and operating modes
 
 Engineering allocation and coordination mechanism are independent choices:
